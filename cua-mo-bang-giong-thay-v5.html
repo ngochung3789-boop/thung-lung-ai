@@ -11636,7 +11636,7 @@ function dungThanhPho(){
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillStyle = '#E8C95A';
       let fsT = 110; g.font = '800 ' + fsT + 'px "Be Vietnam Pro", Arial, sans-serif';
-      while (g.measureText('NHÀ SÀN VĂN HÓA').width > 920 && fsT > 44) { fsT -= 4; g.font = '800 ' + fsT + 'px "Be Vietnam Pro", Arial, sans-serif'; }
+      while (g.measureText('NHÀ SÀN VĂN HÓA').width > 780 && fsT > 44) { fsT -= 4; g.font = '800 ' + fsT + 'px "Be Vietnam Pro", Arial, sans-serif'; }
       g.fillText('NHÀ SÀN VĂN HÓA', 512, 96);
       g.fillStyle = 'rgba(232,201,90,0.7)'; g.fillRect(112, 160, 800, 4);
       const dong = [
@@ -12163,6 +12163,267 @@ function dungThanhPho(){
     const tan = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), laMat);
     tan.position.set(45.3, 1.35, -43.4); tan.scale.y = 0.85; tan.castShadow = true; nhom.add(tan);
     nhom.traverse(o=>{ o.userData.doiDoHoa = 54; });
+    sceneCity.add(nhom);
+  })();
+
+/* DOI-DO-HOA #55 (29/11, muc 54): Tram sua xe dap + bom hoi gan khu de xe
+     dap #22. O x -26.5..-21.2, z -17.5..-14 (tam (-23.85,-15.75)), phia nam
+     khu de xe: nen be tong + mai che ton xanh duong 4 cot + gia sua xe co xe
+     dap do treo tren gia + bang dung cu (co le, tua vit, kim, mo let, bom
+     mini, luc giac, hop va sam) mat ve bac + hop dung cu do + bom hoi dung
+     co dong ho + banh/sam du phong + bien go 2 mat 'TRAM SUA XE' o mep dong
+     mat ve cong khu PH1 + hang rao go co cong mo phia bac + 2 phien da noi
+     ra nen khu xe + 2 bang ten 'GIA SUA XE' / 'BOM HOI' + 1 cay nho. Cach
+     nen khu xe 0.5m; khong chan loi doan / robot, khong che thap / bien
+     KHOI / san khau khen; cao toi da ~2.4m. */
+  (function(){
+    const nhom = new THREE.Group();
+    const Y0 = 0.04; /* mat dat tai o tram */
+    const beMat = new THREE.MeshStandardMaterial({color:0xC9C2B4, roughness:0.95});
+    const thepMat = new THREE.MeshStandardMaterial({color:0x4A6B8A, roughness:0.4, metalness:0.6});
+    const tonMat = new THREE.MeshStandardMaterial({color:0x2471A3, roughness:0.45, metalness:0.35});
+    const vienMat = new THREE.MeshStandardMaterial({color:0xF2E8D5, roughness:0.7});
+    const vangMat = new THREE.MeshStandardMaterial({color:0xC9A227, roughness:0.35, metalness:0.6});
+    const denMat = new THREE.MeshStandardMaterial({color:0x222222, roughness:0.6});
+    const bacMat = new THREE.MeshStandardMaterial({color:0xC0C0C0, roughness:0.3, metalness:0.7});
+    const goMat = new THREE.MeshStandardMaterial({color:0x8B5A2B, roughness:0.75});
+    const goDamMat = new THREE.MeshStandardMaterial({color:0x6B4423, roughness:0.75});
+    const goNhatMat = new THREE.MeshStandardMaterial({color:0xA67C52, roughness:0.75});
+    const treMat = new THREE.MeshStandardMaterial({color:0xC8A96A, roughness:0.8});
+    const treDamMat = new THREE.MeshStandardMaterial({color:0xA8894F, roughness:0.8});
+    const daMat = new THREE.MeshStandardMaterial({color:0xCFC8BC, roughness:0.9});
+    const vienTrangMat = new THREE.MeshStandardMaterial({color:0xF5F7FA, roughness:0.85});
+    const laMat = new THREE.MeshStandardMaterial({color:0x2E7D32, roughness:0.8});
+    const chauMat = new THREE.MeshStandardMaterial({color:0xA8542E, roughness:0.8});
+    const doMat = new THREE.MeshStandardMaterial({color:0xC0392B, roughness:0.5, metalness:0.4});
+    const trangMat = new THREE.MeshStandardMaterial({color:0xF5F7FA, roughness:0.35});
+    const NX = -23.85, NZ = -15.75; /* tam o tram sua xe */
+    function them(mesh, x, y, z){
+      mesh.position.set(x, y, z); mesh.castShadow = true; nhom.add(mesh);
+      return mesh;
+    }
+    /* Ong noi 2 diem (khung xe dap). */
+    function ong(p1, p2, r, mat){
+      const a = new THREE.Vector3(p1[0], p1[1], p1[2]);
+      const b = new THREE.Vector3(p2[0], p2[1], p2[2]);
+      const d = new THREE.Vector3().subVectors(b, a);
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d.length(), 8), mat);
+      m.position.copy(a).addScaledVector(d, 0.5);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+      m.castShadow = true; return m;
+    }
+    /* Texture bien: nhu #54 — tieu de + 2 dong cung 1 co chu theo dong dai
+       nhat, gioi han 780px (2 cot bien che 2 mep tu ~946px, bai hoc #51). */
+    function textureBien(){
+      const c = document.createElement('canvas'); c.width = 1024; c.height = 576;
+      const g = c.getContext('2d');
+      const grd = g.createLinearGradient(0, 0, 0, 576);
+      grd.addColorStop(0, '#7A4A21'); grd.addColorStop(1, '#5D3517');
+      g.fillStyle = grd; g.fillRect(0, 0, 1024, 576);
+      g.strokeStyle = '#C9A227'; g.lineWidth = 14; g.strokeRect(10, 10, 1004, 556);
+      g.strokeStyle = 'rgba(232,201,90,0.55)'; g.lineWidth = 4; g.strokeRect(26, 26, 972, 524);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#E8C95A';
+      let fsT = 110; g.font = '800 ' + fsT + 'px "Be Vietnam Pro", Arial, sans-serif';
+      while (g.measureText('TRẠM SỬA XE').width > 780 && fsT > 44) { fsT -= 4; g.font = '800 ' + fsT + 'px "Be Vietnam Pro", Arial, sans-serif'; }
+      g.fillText('TRẠM SỬA XE', 512, 96);
+      g.fillStyle = 'rgba(232,201,90,0.7)'; g.fillRect(112, 160, 800, 4);
+      const dong = [
+        'Vá săm · Bơm hơi · Siết ốc',
+        'Học sinh tự sửa · Thầy hướng dẫn'
+      ];
+      g.textAlign = 'left';
+      let fsDong = 52;
+      g.font = '800 ' + fsDong + 'px "Be Vietnam Pro", Arial, sans-serif';
+      while (dong.some(d => g.measureText(d).width > 780) && fsDong > 30) {
+        fsDong -= 2; g.font = '800 ' + fsDong + 'px "Be Vietnam Pro", Arial, sans-serif';
+      }
+      dong.forEach((d, i) => {
+        const y = 260 + i * 110;
+        g.fillStyle = '#E8C95A';
+        g.beginPath(); g.arc(92, y, 14, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#FDF6E3';
+        g.font = '800 ' + fsDong + 'px "Be Vietnam Pro", Arial, sans-serif';
+        g.fillText(d, 128, y);
+      });
+      return new THREE.CanvasTexture(c);
+    }
+    function textureBangTen(chu){
+      const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+      const g = c.getContext('2d');
+      g.fillStyle = '#8B5A2B'; g.fillRect(0, 0, 512, 256);
+      g.strokeStyle = '#C9A227'; g.lineWidth = 8; g.strokeRect(6, 6, 500, 244);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = '#FFF8E7';
+      let fs = 84; g.font = '800 ' + fs + 'px "Be Vietnam Pro", Arial, sans-serif';
+      while (g.measureText(chu).width > 460 && fs > 30) { fs -= 4; g.font = '800 ' + fs + 'px "Be Vietnam Pro", Arial, sans-serif'; }
+      g.fillText(chu, 256, 132);
+      return new THREE.CanvasTexture(c);
+    }
+    /* --- Nen be tong + vien trang (5.3x3.5m). --- */
+    them(new THREE.Mesh(new THREE.BoxGeometry(5.3, 0.12, 3.5), beMat), NX, Y0 + 0.06, NZ);
+    const vien = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 3.8), vienTrangMat);
+    vien.rotation.x = -Math.PI / 2; vien.position.set(NX, Y0 + 0.005, NZ);
+    vien.receiveShadow = true; nhom.add(vien);
+    /* --- Mai che: 4 cot thep + mai ton xanh duong nghieng nhe ve nam. --- */
+    [[-26.2, -14.4], [-22.0, -14.4], [-26.2, -17.1], [-22.0, -17.1]].forEach(p => {
+      them(new THREE.Mesh(new THREE.BoxGeometry(0.14, 2.2, 0.14), thepMat), p[0], Y0 + 1.1, p[1]);
+    });
+    const mai = them(new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.1, 3.3), tonMat), -24.1, Y0 + 2.34, -15.75);
+    mai.rotation.x = 0.06;
+    them(new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.12, 0.1), vienMat), -24.1, Y0 + 2.28, -14.12);
+    them(new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.12, 0.1), vienMat), -24.1, Y0 + 2.42, -17.38);
+    /* --- GIA SUA XE o tay-bac (-25.5,-15.2): de + tru + tay kep. --- */
+    const GX = -25.5, GZ = -15.2;
+    them(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 0.08, 14), denMat), GX, Y0 + 0.04, GZ);
+    them(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.1, 10), thepMat), GX, Y0 + 0.59, GZ);
+    const kep = them(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.4, 8), bacMat), GX, Y0 + 1.12, GZ - 0.12);
+    kep.rotation.x = Math.PI / 2;
+    /* --- Xe dap do treo tren gia (truc doc z, dau xe huong nam). --- */
+    function taoXeDap(mauThan){
+      const g = new THREE.Group();
+      const thanXe = new THREE.MeshStandardMaterial({color:mauThan, roughness:0.5, metalness:0.4});
+      [-0.55, 0.55].forEach(z => {
+        const b = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.03, 8, 20), denMat);
+        b.position.set(0, 0.34, z); b.rotation.y = Math.PI / 2; b.castShadow = true; g.add(b);
+        const nan = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.62, 6), bacMat);
+        nan.position.set(0, 0.34, z); nan.rotation.x = Math.PI / 2; g.add(nan);
+      });
+      g.add(ong([0, 0.34, -0.55], [0, 0.85, -0.15], 0.025, thanXe));
+      g.add(ong([0, 0.85, -0.15], [0, 0.82, 0.45], 0.025, thanXe));
+      g.add(ong([0, 0.35, 0.05], [0, 0.34, -0.55], 0.025, thanXe));
+      g.add(ong([0, 0.35, 0.05], [0, 0.85, -0.15], 0.025, thanXe));
+      g.add(ong([0, 0.35, 0.05], [0, 0.7, 0.48], 0.025, thanXe));
+      g.add(ong([0, 0.7, 0.48], [0, 0.34, 0.55], 0.02, bacMat));
+      const ghiDong = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.5, 8), bacMat);
+      ghiDong.rotation.z = Math.PI / 2; ghiDong.position.set(0, 0.95, 0.48); ghiDong.castShadow = true; g.add(ghiDong);
+      const yen = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.04, 0.26), denMat);
+      yen.position.set(0, 0.88, -0.15); yen.castShadow = true; g.add(yen);
+      const banDap = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.04, 0.08), denMat);
+      banDap.position.set(0, 0.35, 0.05); g.add(banDap);
+      return g;
+    }
+    const xeSua = taoXeDap(0xC0392B);
+    xeSua.position.set(GX, Y0 + 0.45, GZ);
+    xeSua.traverse(o => { o.castShadow = true; }); nhom.add(xeSua);
+    /* --- BANG DUNG CU o phia nam (-24.1,1.5,-17.05), mat ve bac. --- */
+    const BX = -24.1, BZ = -17.05;
+    them(new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.0, 0.05), goDamMat), BX, Y0 + 1.5, BZ);
+    const ZF = BZ + 0.035; /* mat truoc bang (ve bac) */
+    const bacNho = new THREE.MeshStandardMaterial({color:0xB0BEC5, roughness:0.3, metalness:0.7});
+    const doNho = new THREE.MeshStandardMaterial({color:0xC0392B, roughness:0.6});
+    const vangNho = new THREE.MeshStandardMaterial({color:0xF1C40F, roughness:0.6});
+    /* Co le. */
+    them(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.32, 0.03), bacNho), BX - 0.6, Y0 + 1.62, ZF);
+    /* Tua vit: can do + than bac. */
+    them(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.12, 8), doNho), BX - 0.28, Y0 + 1.68, ZF);
+    them(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.2, 6), bacNho), BX - 0.28, Y0 + 1.52, ZF);
+    /* Kim: 2 ham cheo. */
+    const kim1 = them(new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.28, 0.03), bacNho), BX + 0.02, Y0 + 1.62, ZF);
+    kim1.rotation.z = 0.25;
+    const kim2 = them(new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.28, 0.03), bacNho), BX + 0.02, Y0 + 1.62, ZF);
+    kim2.rotation.z = -0.25;
+    /* Mo let. */
+    them(new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.3, 0.03), bacNho), BX + 0.32, Y0 + 1.62, ZF);
+    /* Bom mini nam ngang. */
+    const bomMini = them(new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.34, 8), vangNho), BX - 0.6, Y0 + 1.22, ZF);
+    bomMini.rotation.z = Math.PI / 2;
+    /* Bo luc giac: 3 cay nho. */
+    [-0.32, -0.24, -0.16].forEach(dx => {
+      them(new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.16, 6), bacNho), BX + dx, Y0 + 1.22, ZF);
+    });
+    /* Hop va sam. */
+    them(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.03), doNho), BX + 0.32, Y0 + 1.22, ZF);
+    /* Ke nho phia duoi bang. */
+    them(new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.04, 0.16), goNhatMat), BX, Y0 + 0.95, BZ + 0.08);
+    /* --- Hop dung cu do duoi dat (-23.5,-16.5). --- */
+    them(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.26, 0.3), doMat), -23.5, Y0 + 0.13, -16.5);
+    them(new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.06, 0.32), denMat), -23.5, Y0 + 0.29, -16.5);
+    /* --- BOM HOI DUNG o dong-nam (-22.3,-16.8). --- */
+    const PX = -22.3, PZ = -16.8;
+    them(new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 0.06, 12), denMat), PX, Y0 + 0.03, PZ);
+    them(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.65, 10), vangMat), PX, Y0 + 0.38, PZ);
+    const tayBom = them(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.4, 8), denMat), PX, Y0 + 0.72, PZ);
+    tayBom.rotation.z = Math.PI / 2;
+    const voi = them(new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.55, 6), denMat), PX + 0.22, Y0 + 0.32, PZ);
+    voi.rotation.z = 0.9;
+    const dongHo = them(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.03, 12), trangMat), PX, Y0 + 0.78, PZ + 0.06);
+    dongHo.rotation.x = Math.PI / 2 - 0.4;
+    /* --- Banh xe du phong dua cot dong-nam + sam du phong treo rao dong. --- */
+    const banhDu = them(new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.03, 8, 20), denMat), -23.0, Y0 + 0.38, -17.32);
+    banhDu.rotation.x = -0.18;
+    const samDu = them(new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.03, 8, 16), denMat), -22.0, Y0 + 0.9, -17.42);
+    /* --- Bien go o mep dong (-21.6,-15.75), mat ve dong (ve cong khu PH1). --- */
+    const SX = -21.6, SZ = -15.75;
+    [-16.7, -14.8].forEach(dz => {
+      them(new THREE.Mesh(new THREE.BoxGeometry(0.12, 1.9, 0.12), goDamMat), SX, Y0 + 0.95, dz);
+      them(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.14, 0.34), daMat), SX, Y0 + 0.07, dz);
+      them(new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), vangMat), SX, Y0 + 1.97, dz);
+    });
+    them(new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.2, 2.2), goDamMat), SX, Y0 + 1.25, SZ);
+    const texBien = textureBien();
+    const matBien = new THREE.MeshStandardMaterial({map: texBien, roughness: 0.6});
+    const matDongB = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.14), matBien);
+    matDongB.position.set(SX + 0.04, Y0 + 1.25, SZ); matDongB.rotation.y = Math.PI / 2; matDongB.castShadow = true; nhom.add(matDongB);
+    const matTayB = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.14), matBien);
+    matTayB.position.set(SX - 0.04, Y0 + 1.25, SZ); matTayB.rotation.y = -Math.PI / 2; matTayB.castShadow = true; nhom.add(matTayB);
+    /* --- 2 chau hoa 2 ben bien. --- */
+    [[-21.75, -17.15], [-21.75, -14.35]].forEach(p => {
+      them(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.25, 0.45, 12), chauMat), p[0], Y0 + 0.405, p[1]);
+      [[0xE74C3C, -0.12, -0.1], [0xF1C40F, 0.12, -0.08], [0xE91E63, 0, 0.12]].forEach(f => {
+        const cuong = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.3, 6), laMat);
+        cuong.position.set(p[0] + f[1], Y0 + 0.75, p[1] + f[2]); cuong.castShadow = true; nhom.add(cuong);
+        const bong = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6),
+          new THREE.MeshStandardMaterial({color:f[0], roughness:0.7}));
+        bong.position.set(p[0] + f[1], Y0 + 0.92, p[1] + f[2]); bong.castShadow = true; nhom.add(bong);
+      });
+    });
+    /* --- Hang rao go thap: coc + thanh ngang + coc goc + cong bac. --- */
+    const X0 = -26.5, X1 = -21.2, ZN = -14, ZB = -17.5;
+    function cocGo(x, z, h){
+      them(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, h, 8), treMat), x, Y0 + h / 2, z);
+    }
+    [-26.1, -25.35, -23.1, -22.35, -21.6].forEach(x => cocGo(x, ZN, 0.65));
+    [-26.1, -25.35, -24.6, -23.85, -23.1, -22.35, -21.6].forEach(x => cocGo(x, ZB, 0.65));
+    [-16.7, -15.9, -15.1, -14.3].forEach(z => { cocGo(X0, z, 0.65); cocGo(X1, z, 0.65); });
+    function thanhNgang(x, y, z, dai, doc){
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, dai, 8), treDamMat);
+      if(doc) t.rotation.x = Math.PI / 2; else t.rotation.z = Math.PI / 2;
+      them(t, x, Y0 + y, z);
+    }
+    [0.25, 0.5].forEach(y => {
+      thanhNgang(-25.75, y, ZN, 1.5, false);
+      thanhNgang(-22.1, y, ZN, 1.8, false);
+      thanhNgang(-23.85, y, ZB, 5.3, false);
+      thanhNgang(X0, y, NZ, 3.5, true);
+      thanhNgang(X1, y, NZ, 3.5, true);
+    });
+    [[X0, ZN], [X1, ZN], [X0, ZB], [X1, ZB]].forEach(p => {
+      them(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.85, 8), treDamMat), p[0], Y0 + 0.425, p[1]);
+    });
+    [[-25, -14], [-23, -14]].forEach(p => {
+      them(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.95, 8), treDamMat), p[0], Y0 + 0.475, p[1]);
+    });
+    /* --- 2 phien da tu cong bac noi ra nen khu xe dap. --- */
+    them(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.08, 1.0), daMat), -24.5, Y0 + 0.04, -13.75);
+    them(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.08, 1.0), daMat), -23.5, Y0 + 0.04, -13.75);
+    /* --- 2 bang ten nho 'GIA SUA XE' / 'BOM HOI'. --- */
+    [['GIÁ SỬA XE', -25.5, -16.2], ['BƠM HƠI', -23.2, -16.8]].forEach(cfg => {
+      const chu = cfg[0], bx = cfg[1], bz = cfg[2];
+      them(new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.5, 8), treDamMat), bx, Y0 + 0.25, bz);
+      them(new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.45, 0.9), goDamMat), bx, Y0 + 0.65, bz);
+      const tex = textureBangTen(chu);
+      const mat = new THREE.MeshStandardMaterial({map: tex, roughness: 0.6});
+      const mDong = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.39), mat);
+      mDong.position.set(bx + 0.035, Y0 + 0.65, bz); mDong.rotation.y = Math.PI / 2; mDong.castShadow = true; nhom.add(mDong);
+      const mTay = new THREE.Mesh(new THREE.PlaneGeometry(0.84, 0.39), mat);
+      mTay.position.set(bx - 0.035, Y0 + 0.65, bz); mTay.rotation.y = -Math.PI / 2; mTay.castShadow = true; nhom.add(mTay);
+    });
+    /* --- 1 cay nho goc tay-nam. --- */
+    them(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.1, 8), treDamMat), -26.25, Y0 + 0.55, -17.25);
+    const tan = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), laMat);
+    tan.position.set(-26.25, Y0 + 1.35, -17.25); tan.scale.y = 0.85; tan.castShadow = true; nhom.add(tan);
+    nhom.traverse(o=>{ o.userData.doiDoHoa = 55; });
     sceneCity.add(nhom);
   })();
 
@@ -25537,6 +25798,7 @@ v56: VUON UOM CAY GIONG CUA HOC SINH GAN VUON RAU #50
 v57: VUON NGO + RUONG LUA NUONG BAC THANG MINI CUA HOC SINH GAN VUON RAU #51
 v58: NHA SAN VAN HOA DAN TOC MONG MINI GAN THU VIEN #52
 v59: GOC THIEN VAN MINI GAN GOC STEM #53
+v60: TRAM SUA XE DAP + BOM HOI GAN KHU DE XE DAP #54
 · v26a: SUA BIEN CONG (dong 1 gioi han 1500px, het cat chu T/H)
 · v26b: TACH CUA SO TRON (nhom cuaSoXe luon hien; sua loi an cua so khi xuong xe)
 · v26c: GIU BONG BONG TRAM (gan lai khi doan dung lai do doi lop bat dong bo) =================
