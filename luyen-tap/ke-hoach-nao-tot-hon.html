@@ -1,0 +1,1028 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Kế hoạch nào tốt hơn?</title>
+    <script id="hatch-space-target">
+      (() => {
+        const params = new URLSearchParams(location.hash.slice(1));
+        const root = document.documentElement;
+        if (params.get("hatch_target") === "tv") root.dataset.hatchTarget = "tv";
+        const widget = params.get("hatch_view") === "widget";
+        root.dataset.hatchView = widget ? "widget" : "app";
+        if (widget) {
+          root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+          root.dataset.hatchInstance = params.get("hatch_instance") || "";
+          const sizes = ["small", "medium", "large", "watch", "watch_round"];
+          root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+          const style = document.createElement("style");
+          style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+          document.head.prepend(style);
+        }
+      })();
+    </script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --navy:#1B2A6B;
+        --navy-dark:#121D4A;
+        --ink:#1c2333;
+        --muted:#55607a;
+        --green:#1E9E4F;
+        --green-dark:#14753A;
+        --green-bg:#EAF7EE;
+        --red:#E4572E;
+        --red-dark:#B23A17;
+        --red-bg:#FDF0E9;
+        --amber:#F5A623;
+        --line:#d8deee;
+        --soft:#F2F5FC;
+        --danger:#C62828;
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; padding:0; }
+      body{
+        font-family:"Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background:#ffffff;
+        color:var(--ink);
+        -webkit-text-size-adjust:100%;
+      }
+      button{ font-family:inherit; cursor:pointer; }
+      button:focus-visible, input:focus-visible, a:focus-visible{
+        outline:4px solid var(--amber);
+        outline-offset:2px;
+      }
+
+      /* ---------- THANH TAB ---------- */
+      .tabs{
+        display:flex; gap:8px; flex-wrap:wrap;
+        padding:10px 12px;
+        background:var(--navy);
+        position:sticky; top:0; z-index:20;
+      }
+      .tab-btn{
+        flex:1 1 auto;
+        min-height:52px;
+        padding:10px 14px;
+        font-size:clamp(16px, 2.4vw, 22px);
+        font-weight:700;
+        color:#dfe6ff;
+        background:transparent;
+        border:2px solid rgba(255,255,255,.35);
+        border-radius:12px;
+      }
+      .tab-btn[aria-selected="true"]{
+        background:#ffffff; color:var(--navy); border-color:#ffffff;
+      }
+
+      .conn-warn{
+        display:none;
+        margin:10px 12px 0;
+        padding:12px 16px;
+        background:#FFF3E0;
+        border:2px solid var(--amber);
+        border-radius:12px;
+        font-size:clamp(15px,2.2vw,20px);
+        font-weight:700;
+        color:#7a4d00;
+      }
+      .conn-warn.show{ display:block; }
+
+      main{ max-width:1200px; margin:0 auto; padding:16px 14px 40px; }
+      section[hidden]{ display:none !important; }
+
+      /* ---------- TRÌNH CHIẾU ---------- */
+      .slide{ display:none; }
+      .slide.active{ display:block; }
+      .slide h1{
+        color:var(--navy);
+        font-size:clamp(30px, 5.2vw, 58px);
+        line-height:1.15;
+        margin:6px 0 14px;
+        font-weight:900;
+      }
+      .slide h2{
+        color:var(--navy);
+        font-size:clamp(24px, 4vw, 42px);
+        margin:0 0 12px;
+        font-weight:800;
+      }
+      .big-text{ font-size:clamp(20px, 3.4vw, 34px); line-height:1.45; }
+      .mid-text{ font-size:clamp(18px, 2.8vw, 28px); line-height:1.5; }
+
+      .stat-row{ display:flex; gap:12px; flex-wrap:wrap; margin:14px 0; }
+      .stat-chip{
+        flex:1 1 220px;
+        background:var(--red-bg);
+        border:3px solid var(--red);
+        border-radius:16px;
+        padding:14px 18px;
+        text-align:center;
+      }
+      .stat-chip .num{ font-size:clamp(38px,6vw,64px); font-weight:900; color:var(--red-dark); line-height:1; }
+      .stat-chip .lbl{ font-size:clamp(17px,2.6vw,26px); font-weight:700; margin-top:6px; }
+      .stat-chip.neutral{ background:var(--soft); border-color:var(--navy); }
+      .stat-chip.neutral .num{ color:var(--navy); }
+
+      .q-card{
+        background:var(--soft);
+        border:2px solid var(--line);
+        border-radius:16px;
+        padding:16px 20px;
+        margin:12px 0;
+        font-size:clamp(19px, 3vw, 30px);
+        line-height:1.45;
+      }
+      .q-card .q-num{
+        display:inline-block;
+        background:var(--navy); color:#fff;
+        font-weight:800;
+        border-radius:999px;
+        padding:2px 14px;
+        margin-right:10px;
+        font-size:.85em;
+        vertical-align:middle;
+      }
+      .guide-line{
+        font-size:clamp(19px,3vw,30px);
+        font-weight:800; color:var(--navy);
+        margin:16px 0 4px;
+      }
+      .hint-line{ font-size:clamp(16px,2.4vw,24px); color:var(--muted); margin-top:14px; }
+
+      .timer-box{
+        display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+        margin-top:18px;
+        background:#fff;
+        border:3px dashed var(--navy);
+        border-radius:16px;
+        padding:14px 18px;
+      }
+      .timer-display{
+        font-size:clamp(40px, 7vw, 76px);
+        font-weight:900; color:var(--navy);
+        font-variant-numeric:tabular-nums;
+        line-height:1;
+        min-width:2.6em; text-align:center;
+      }
+      .timer-display.done{ color:var(--danger); }
+      .btn{
+        min-height:56px;
+        padding:12px 26px;
+        font-size:clamp(18px, 2.6vw, 26px);
+        font-weight:800;
+        border-radius:14px;
+        border:3px solid var(--navy);
+        background:var(--navy); color:#fff;
+      }
+      .btn.secondary{ background:#fff; color:var(--navy); }
+      .btn:disabled{ opacity:.45; cursor:not-allowed; }
+      .btn.danger{ background:var(--danger); border-color:var(--danger); color:#fff; }
+      .btn.green{ background:var(--green); border-color:var(--green-dark); color:#fff; }
+
+      .story-box{
+        background:var(--soft);
+        border:2px solid var(--line);
+        border-radius:18px;
+        padding:22px 24px;
+      }
+      .team-row{ display:flex; gap:14px; flex-wrap:wrap; margin-top:18px; }
+      .team-mini{
+        flex:1 1 240px;
+        border-radius:16px; padding:16px 20px;
+        font-size:clamp(20px,3vw,30px); font-weight:800; text-align:center;
+      }
+      .team-mini.a{ background:var(--green-bg); border:3px solid var(--green); color:var(--green-dark); }
+      .team-mini.b{ background:var(--red-bg); border:3px solid var(--red); color:var(--red-dark); }
+
+      .plan-card{ border-radius:20px; padding:20px 22px; }
+      .plan-card.a{ border:4px solid var(--green); background:var(--green-bg); }
+      .plan-card.b{ border:4px solid var(--red); background:var(--red-bg); }
+      .plan-card h2{ margin-bottom:6px; }
+      .plan-card.a h2{ color:var(--green-dark); }
+      .plan-card.b h2{ color:var(--red-dark); }
+      .plan-tag{ font-size:clamp(16px,2.4vw,24px); font-weight:700; margin:0 0 10px; }
+      .plan-card.a .plan-tag{ color:var(--green-dark); }
+      .plan-card.b .plan-tag{ color:var(--red-dark); }
+      ol.plan-list, ul.plan-list{ margin:8px 0 4px; padding-left:1.4em; }
+      .plan-list li{
+        font-size:clamp(18px, 2.9vw, 29px);
+        line-height:1.45;
+        margin:10px 0;
+      }
+      .plan-list li b{ color:var(--navy); }
+      .plan-card.a .plan-list li b{ color:var(--green-dark); }
+      .plan-card.b .plan-list li b{ color:var(--red-dark); }
+
+      /* Bình chọn trên TV */
+      .vote-row{ display:flex; gap:16px; flex-wrap:wrap; margin-top:16px; }
+      .vote-card{
+        flex:1 1 260px;
+        border-radius:20px;
+        padding:20px;
+        text-align:center;
+      }
+      .vote-card.a{ border:4px solid var(--green); background:var(--green-bg); }
+      .vote-card.b{ border:4px solid var(--red); background:var(--red-bg); }
+      .vote-card .letter{ font-size:clamp(56px,9vw,110px); font-weight:900; line-height:1; }
+      .vote-card.a .letter{ color:var(--green-dark); }
+      .vote-card.b .letter{ color:var(--red-dark); }
+      .vote-card .who{ font-size:clamp(19px,2.8vw,28px); font-weight:800; margin-top:6px; }
+      .vote-card .hand{ font-size:clamp(17px,2.4vw,24px); margin-top:2px; }
+      .vote-card .count{ font-size:clamp(30px,5vw,52px); font-weight:900; margin-top:10px; color:var(--navy); }
+      .group-chips{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+      .g-chip{
+        flex:1 1 120px;
+        border:2px solid var(--line);
+        background:#fff;
+        border-radius:12px;
+        padding:10px 12px;
+        text-align:center;
+        font-size:clamp(16px,2.4vw,23px);
+        font-weight:700;
+      }
+      .g-chip .g-choice{ font-weight:900; }
+      .g-chip.voted-a{ border-color:var(--green); background:var(--green-bg); }
+      .g-chip.voted-a .g-choice{ color:var(--green-dark); }
+      .g-chip.voted-b{ border-color:var(--red); background:var(--red-bg); }
+      .g-chip.voted-b .g-choice{ color:var(--red-dark); }
+      .g-chip.none .g-choice{ color:var(--muted); font-weight:600; }
+      .vote-status{
+        font-size:clamp(18px,2.8vw,28px); font-weight:800; margin-top:14px;
+      }
+      .vote-status.open{ color:var(--green-dark); }
+      .vote-status.closed{ color:var(--red-dark); }
+
+      /* Kết quả */
+      .result-total{
+        font-size:clamp(26px,4.6vw,48px);
+        font-weight:900; color:var(--navy);
+        text-align:center;
+        margin:18px 0 6px;
+      }
+      .closing-box{
+        background:var(--navy); color:#fff;
+        border-radius:18px;
+        padding:20px 24px;
+        margin-top:20px;
+        text-align:center;
+      }
+      .closing-box .closing{
+        font-size:clamp(22px,3.8vw,38px); font-weight:900; line-height:1.35;
+      }
+      .notebook-box{
+        border:3px solid var(--amber);
+        background:#FFF8E6;
+        border-radius:16px;
+        padding:16px 20px;
+        margin-top:16px;
+        font-size:clamp(19px,3vw,30px);
+        line-height:1.45;
+      }
+      .notebook-box .nb-label{ font-weight:900; color:#7a4d00; }
+      .teacher-note{
+        margin-top:16px;
+        font-size:clamp(14px,2vw,19px);
+        color:var(--muted);
+        line-height:1.5;
+        border-top:2px dashed var(--line);
+        padding-top:12px;
+      }
+
+      /* Thanh chuyển màn */
+      .slide-nav{
+        display:flex; align-items:center; gap:12px;
+        margin-top:26px;
+      }
+      .slide-nav .spacer{ flex:1; }
+      .slide-pos{
+        font-size:clamp(15px,2.2vw,20px); font-weight:700; color:var(--muted);
+        white-space:nowrap;
+      }
+      .nav-btn{
+        min-height:60px;
+        padding:12px 30px;
+        font-size:clamp(19px,2.8vw,27px);
+        font-weight:900;
+        border-radius:14px;
+        border:3px solid var(--navy);
+      }
+      .nav-btn.next{ background:var(--navy); color:#fff; }
+      .nav-btn.prev{ background:#fff; color:var(--navy); }
+      .nav-btn:disabled{ opacity:.35; cursor:not-allowed; }
+
+      /* ---------- NHÓM LÀM BÀI (điện thoại) ---------- */
+      .phone-wrap{ max-width:560px; margin:0 auto; }
+      .phone-wrap h1{
+        color:var(--navy);
+        font-size:clamp(26px,6vw,38px);
+        margin:8px 0 14px; font-weight:900; line-height:1.2;
+      }
+      .group-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+      .group-btn{
+        min-height:110px;
+        font-size:clamp(24px,6vw,32px);
+        font-weight:900;
+        color:var(--navy);
+        background:var(--soft);
+        border:3px solid var(--navy);
+        border-radius:18px;
+      }
+      .group-head{
+        display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+        margin-bottom:8px;
+      }
+      .group-head .gname{
+        font-size:clamp(26px,6vw,36px); font-weight:900; color:var(--navy);
+      }
+      .change-btn{
+        min-height:48px;
+        padding:8px 20px;
+        font-size:18px; font-weight:800;
+        background:#fff; color:var(--navy);
+        border:2px solid var(--navy); border-radius:12px;
+      }
+      .wait-line{
+        font-size:clamp(20px,5vw,26px);
+        font-weight:800; color:var(--navy);
+        text-align:center;
+        margin:20px 0 6px;
+      }
+      .wait-dots::after{ content:""; animation:dots 1.5s steps(4) infinite; }
+      @keyframes dots{ 0%{content:"";} 25%{content:".";} 50%{content:"..";} 75%{content:"...";} }
+      @media (prefers-reduced-motion: reduce){
+        .wait-dots::after{ animation:none; content:"..."; }
+      }
+      .phone-q{ font-size:clamp(17px,4.6vw,21px); }
+      .vote-big-row{ display:flex; flex-direction:column; gap:16px; margin-top:16px; }
+      .vote-big{
+        min-height:130px;
+        border-radius:20px;
+        padding:16px;
+        text-align:center;
+        border:4px solid;
+        background:#fff;
+      }
+      .vote-big .letter{ font-size:56px; font-weight:900; line-height:1; display:block; }
+      .vote-big .who{ font-size:21px; font-weight:800; display:block; margin-top:4px; }
+      .vote-big .hand{ font-size:17px; display:block; margin-top:2px; }
+      .vote-big.a{ border-color:var(--green); }
+      .vote-big.a .letter, .vote-big.a .who{ color:var(--green-dark); }
+      .vote-big.b{ border-color:var(--red); }
+      .vote-big.b .letter, .vote-big.b .who{ color:var(--red-dark); }
+      .vote-big.chosen{ box-shadow:0 0 0 4px var(--amber) inset; }
+      .vote-big.a.chosen{ background:var(--green-bg); }
+      .vote-big.b.chosen{ background:var(--red-bg); }
+      .my-vote{
+        font-size:clamp(18px,5vw,23px); font-weight:800; text-align:center;
+        margin-top:16px; color:var(--navy); line-height:1.45;
+      }
+
+      /* ---------- BẢNG CỦA THẦY ---------- */
+      .lock-box, .board-box{ max-width:640px; margin:0 auto; }
+      .lock-box h1, .board-box h1{
+        color:var(--navy); font-size:clamp(26px,5vw,38px); font-weight:900; margin:8px 0 14px;
+      }
+      .pw-row{ display:flex; gap:10px; flex-wrap:wrap; }
+      .pw-input{
+        flex:1 1 200px;
+        min-height:56px;
+        font-size:22px;
+        padding:10px 16px;
+        border:3px solid var(--navy);
+        border-radius:12px;
+        font-family:inherit;
+      }
+      .pw-err{ color:var(--danger); font-weight:700; margin-top:10px; min-height:1.4em; }
+      .board-status{
+        font-size:clamp(19px,3vw,26px); font-weight:900; margin:10px 0;
+      }
+      .board-status.open{ color:var(--green-dark); }
+      .board-status.closed{ color:var(--red-dark); }
+      .board-total{ font-size:clamp(19px,3vw,26px); font-weight:800; color:var(--navy); margin:8px 0 16px; }
+      .board-btns{ display:flex; gap:10px; flex-wrap:wrap; margin-top:18px; }
+      .confirm-box{
+        display:none;
+        margin-top:16px;
+        border:3px solid var(--danger);
+        background:#FDECEA;
+        border-radius:14px;
+        padding:16px;
+      }
+      .confirm-box.show{ display:block; }
+      .confirm-box p{ font-size:19px; font-weight:700; margin:0 0 12px; }
+      .confirm-box .row{ display:flex; gap:10px; flex-wrap:wrap; }
+
+      /* ---------- TV: vừa 960×540, nội dung nằm trong vùng an toàn 5% ---------- */
+      html[data-hatch-target="tv"] body{ overflow:hidden; }
+      html[data-hatch-target="tv"] .tabs{
+        position:static;
+        margin:27px 64px 0;
+        padding:5px 8px;
+        border-radius:14px;
+      }
+      html[data-hatch-target="tv"] .tab-btn{ min-height:38px; padding:5px 10px; font-size:16px; }
+      html[data-hatch-target="tv"] .conn-warn{ margin:5px 64px 0; padding:5px 12px; font-size:13px; }
+      html[data-hatch-target="tv"] main{ max-width:none; padding:4px 64px 27px; }
+      html[data-hatch-target="tv"] .slide h1{ font-size:30px; margin:0 0 6px; }
+      html[data-hatch-target="tv"] .slide h2{ font-size:27px; margin:0 0 6px; }
+      html[data-hatch-target="tv"] .big-text{ font-size:22px; }
+      html[data-hatch-target="tv"] .mid-text{ font-size:19px; }
+      html[data-hatch-target="tv"] .stat-row{ margin:5px 0; gap:10px; }
+      html[data-hatch-target="tv"] .stat-chip{ padding:6px 10px; border-radius:12px; }
+      html[data-hatch-target="tv"] .stat-chip .num{ font-size:27px; }
+      html[data-hatch-target="tv"] .stat-chip .lbl{ font-size:14px; margin-top:1px; }
+      html[data-hatch-target="tv"] .guide-line{ font-size:18px; margin:6px 0 2px; }
+      html[data-hatch-target="tv"] .q-card{ font-size:16px; padding:8px 12px; margin:6px 0; border-radius:12px; line-height:1.3; }
+      html[data-hatch-target="tv"] .q-pair{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      html[data-hatch-target="tv"] .q-pair .q-card{ margin:0; }
+      html[data-hatch-target="tv"] .hint-line{ font-size:13px; margin-top:4px; }
+      html[data-hatch-target="tv"] .timer-box{ margin-top:6px; padding:6px 12px; gap:12px; }
+      html[data-hatch-target="tv"] .timer-display{ font-size:34px; }
+      html[data-hatch-target="tv"] .btn{ min-height:42px; padding:7px 18px; font-size:17px; }
+      html[data-hatch-target="tv"] .story-box{ padding:14px 18px; }
+      html[data-hatch-target="tv"] .team-row{ margin-top:10px; gap:10px; }
+      html[data-hatch-target="tv"] .team-mini{ padding:10px 14px; font-size:21px; }
+      html[data-hatch-target="tv"] .plan-card{ padding:12px 16px; border-radius:14px; }
+      html[data-hatch-target="tv"] .plan-tag{ font-size:16px; margin:0 0 4px; }
+      html[data-hatch-target="tv"] .plan-list li{ font-size:19px; margin:5px 0; line-height:1.35; }
+      html[data-hatch-target="tv"] .vote-row{ margin-top:8px; gap:12px; }
+      html[data-hatch-target="tv"] .vote-card{ padding:10px; border-radius:14px; }
+      html[data-hatch-target="tv"] .vote-card .letter{ font-size:52px; }
+      html[data-hatch-target="tv"] .vote-card .who{ font-size:19px; margin-top:2px; }
+      html[data-hatch-target="tv"] .vote-card .hand{ font-size:15px; }
+      html[data-hatch-target="tv"] .vote-card .count{ font-size:30px; margin-top:4px; }
+      html[data-hatch-target="tv"] .group-chips{ margin-top:8px; gap:8px; }
+      html[data-hatch-target="tv"] .g-chip{ padding:6px 8px; font-size:16px; }
+      html[data-hatch-target="tv"] .vote-status{ font-size:17px; margin-top:8px; }
+      html[data-hatch-target="tv"] .result-total{ font-size:29px; margin:8px 0 2px; }
+      html[data-hatch-target="tv"] .closing-box{ padding:12px 16px; margin-top:10px; border-radius:12px; }
+      html[data-hatch-target="tv"] .closing-box .closing{ font-size:23px; }
+      html[data-hatch-target="tv"] .notebook-box{ padding:10px 14px; margin-top:10px; font-size:19px; }
+      html[data-hatch-target="tv"] .teacher-note{ font-size:13px; margin-top:10px; padding-top:8px; }
+      html[data-hatch-target="tv"] .slide-nav{ margin-top:6px; }
+      html[data-hatch-target="tv"] .nav-btn{ min-height:42px; padding:7px 20px; font-size:17px; }
+      html[data-hatch-target="tv"] .slide-pos{ font-size:15px; }
+      @media (min-width: 900px){
+        .plan-list.two-col{ columns:2; column-gap:44px; }
+        .plan-list.two-col li{ break-inside:avoid; }
+        .vote-big-row{ flex-direction:row; }
+        .vote-big{ flex:1; }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="tabs" role="tablist" aria-label="Chọn chế độ">
+      <button class="tab-btn" role="tab" id="tabbtn-tv" aria-selected="true" data-tab="tv">📺 Trình chiếu</button>
+      <button class="tab-btn" role="tab" id="tabbtn-nhom" aria-selected="false" data-tab="nhom">👥 Nhóm làm bài</button>
+      <button class="tab-btn" role="tab" id="tabbtn-thay" aria-selected="false" data-tab="thay">📊 Bảng của thầy</button>
+    </nav>
+
+    <div class="conn-warn" id="connWarn">⚠️ Không kết nối được máy chủ — thầy đếm tay theo KHBG. Bình chọn trên điện thoại không đồng bộ được.</div>
+
+    <main>
+      <!-- ================= TAB TRÌNH CHIẾU ================= -->
+      <section id="tab-tv" role="tabpanel" aria-label="Trình chiếu trên TV">
+
+        <!-- Màn 1 -->
+        <div class="slide active" data-slide="1">
+          <h1>Chuyện trực nhật lớp 8A</h1>
+          <div class="stat-row">
+            <div class="stat-chip">
+              <div class="num">−4 điểm</div>
+              <div class="lbl">Tuần qua lớp bị Sao Đỏ trừ</div>
+            </div>
+            <div class="stat-chip neutral">
+              <div class="num">2 buổi</div>
+              <div class="lbl">đổ rác muộn</div>
+            </div>
+            <div class="stat-chip neutral">
+              <div class="num">1 buổi</div>
+              <div class="lbl">quên lau bảng</div>
+            </div>
+          </div>
+          <p class="guide-line">Thảo luận cặp đôi — trả lời 2 câu hỏi định hướng.</p>
+          <div class="q-pair">
+            <div class="q-card"><span class="q-num">Câu 1</span>Vì sao tuần qua lớp mình bị trừ 4 điểm trực nhật — thiếu cái gì khiến 2 buổi đổ rác muộn, 1 buổi quên lau bảng?</div>
+            <div class="q-card"><span class="q-num">Câu 2</span>Muốn tuần sau không bị trừ điểm nữa, lớp mình cần một bản kế hoạch ghi rõ những gì?</div>
+          </div>
+          <div class="timer-box">
+            <div class="timer-display" id="discussTimer">1:00</div>
+            <button class="btn" id="discussStart">▶ Bắt đầu thảo luận</button>
+            <button class="btn secondary" id="discussReset">Đặt lại</button>
+          </div>
+          <p class="hint-line">Hết giờ, thầy gọi 2–3 bạn chia sẻ ý kiến của cặp mình.</p>
+        </div>
+
+        <!-- Màn 2 -->
+        <div class="slide" data-slide="2">
+          <h1>Kế hoạch nào tốt hơn?</h1>
+          <div class="story-box">
+            <p class="big-text">Tuần trước, 2 đội cùng nhận một nhiệm vụ: <b>làm chatbot giúp học sinh mới biết quy định thư viện trường</b>.</p>
+            <p class="big-text">Cả 2 đội đều viết kế hoạch. Hôm nay, lớp mình làm <b>ban giám khảo</b>.</p>
+          </div>
+          <div class="team-row">
+            <div class="team-mini a">Đội An — Kế hoạch A</div>
+            <div class="team-mini b">Đội Bình — Kế hoạch B</div>
+          </div>
+          <p class="hint-line">Thầy bấm Tiếp để xem lần lượt 2 bản kế hoạch.</p>
+        </div>
+
+        <!-- Màn 3 -->
+        <div class="slide" data-slide="3">
+          <div class="plan-card a">
+            <h2>Kế hoạch A — đội An</h2>
+            <p class="plan-tag">✅ Đủ 7 thành phần</p>
+            <ol class="plan-list two-col">
+              <li><b>Mục tiêu:</b> giúp học sinh mới hiểu quy định thư viện.</li>
+              <li><b>Dữ liệu:</b> nội quy thư viện, giờ mở cửa, cách mượn và trả sách.</li>
+              <li><b>Các bước:</b> thu thập thông tin, viết câu hỏi, tạo chatbot, kiểm thử, sửa lỗi, trình bày.</li>
+              <li><b>Phân công:</b> bạn A lo dữ liệu, bạn B lo hội thoại, bạn C lo kiểm thử, bạn D lo slide trình bày.</li>
+              <li><b>Thời gian:</b> hoàn thành bản thử nghiệm trong 2 tuần.</li>
+              <li><b>Rủi ro:</b> không nhập dữ liệu cá nhân của học sinh vào chatbot.</li>
+              <li><b>Đánh giá:</b> chatbot trả lời đúng ít nhất 15 trong 20 câu hỏi thử nghiệm mới được xem là đạt.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Màn 4 -->
+        <div class="slide" data-slide="4">
+          <div class="plan-card b">
+            <h2>Kế hoạch B — đội Bình</h2>
+            <p class="plan-tag">⚠️ Chỉ có 3 dòng</p>
+            <ol class="plan-list">
+              <li>Làm chatbot trả lời mọi câu hỏi.</li>
+              <li>Cả đội cùng làm.</li>
+              <li>Xong trong 1 tuần.</li>
+            </ol>
+          </div>
+          <p class="hint-line">Kế hoạch của đội Bình chỉ có 3 dòng như trên — không ghi gì thêm.</p>
+        </div>
+
+        <!-- Màn 5 -->
+        <div class="slide" data-slide="5">
+          <h1>Kế hoạch nào tốt hơn?</h1>
+          <div class="vote-row">
+            <div class="vote-card b">
+              <div class="letter">B</div>
+              <div class="who">Kế hoạch B — đội Bình</div>
+              <div class="hand">✋ Giơ tay trái</div>
+              <div class="count"><span class="count-b">0</span> phiếu</div>
+            </div>
+            <div class="vote-card a">
+              <div class="letter">A</div>
+              <div class="who">Kế hoạch A — đội An</div>
+              <div class="hand">✋ Giơ tay phải</div>
+              <div class="count"><span class="count-a">0</span> phiếu</div>
+            </div>
+          </div>
+          <div class="group-chips" data-chips></div>
+          <div class="timer-box">
+            <div class="timer-display" id="voteTimer">0:30</div>
+            <button class="btn green" id="voteStart">▶ Bắt đầu bình chọn</button>
+            <button class="btn secondary" id="voteStop">Khóa bình chọn</button>
+          </div>
+          <p class="vote-status closed" data-vote-status>🔒 Bình chọn đang khóa — thầy bấm “Bắt đầu bình chọn” để mở.</p>
+        </div>
+
+        <!-- Màn 6 -->
+        <div class="slide" data-slide="6">
+          <h1>Kết quả bình chọn</h1>
+          <div class="group-chips" data-chips></div>
+          <p class="result-total" data-result-total>Chưa có phiếu nào</p>
+          <div class="closing-box">
+            <div class="closing">Kế hoạch A tốt hơn — không phải vì dài, mà vì đủ.</div>
+          </div>
+          <div class="notebook-box"><span class="nb-label">✏️ Ghi vào vở:</span> Kế hoạch tốt không phải là kế hoạch dài — mà là kế hoạch đủ.</div>
+          <p class="teacher-note"><b>Gợi ý cho thầy nếu nhiều đội chọn B:</b> Ngắn thì nhanh thật. Nhưng đội Bình lấy dữ liệu ở đâu? Ai làm phần nào? Làm sao biết chatbot tốt hay chưa?</p>
+        </div>
+
+        <div class="slide-nav">
+          <button class="nav-btn prev" id="slidePrev">◀ Quay lại</button>
+          <span class="slide-pos" id="slidePos">Màn 1 / 6</span>
+          <div class="spacer"></div>
+          <button class="nav-btn next" id="slideNext">Tiếp ▶</button>
+        </div>
+      </section>
+
+      <!-- ================= TAB NHÓM LÀM BÀI ================= -->
+      <section id="tab-nhom" role="tabpanel" aria-label="Nhóm làm bài trên điện thoại" hidden>
+        <div class="phone-wrap">
+          <!-- Cổng chọn nhóm -->
+          <div id="groupGate">
+            <h1>Chọn nhóm của em</h1>
+            <p class="mid-text">Mỗi nhóm dùng 1 điện thoại. Bấm vào số nhóm của mình để vào làm bài.</p>
+            <div class="group-grid">
+              <button class="group-btn" data-group="Nhóm 1">Nhóm 1</button>
+              <button class="group-btn" data-group="Nhóm 2">Nhóm 2</button>
+              <button class="group-btn" data-group="Nhóm 3">Nhóm 3</button>
+              <button class="group-btn" data-group="Nhóm 4">Nhóm 4</button>
+            </div>
+          </div>
+
+          <!-- Trong nhóm -->
+          <div id="groupRoom" hidden>
+            <div class="group-head">
+              <span class="gname" id="myGroupName">Nhóm 1</span>
+              <button class="change-btn" id="changeGroup">Đổi nhóm</button>
+            </div>
+
+            <div id="waitArea">
+              <p class="guide-line">Thảo luận cặp đôi — trả lời 2 câu hỏi định hướng:</p>
+              <div class="q-card phone-q"><span class="q-num">Câu 1</span>Vì sao tuần qua lớp mình bị trừ 4 điểm trực nhật — thiếu cái gì khiến 2 buổi đổ rác muộn, 1 buổi quên lau bảng?</div>
+              <div class="q-card phone-q"><span class="q-num">Câu 2</span>Muốn tuần sau không bị trừ điểm nữa, lớp mình cần một bản kế hoạch ghi rõ những gì?</div>
+              <p class="wait-line">Chờ thầy mở bình chọn<span class="wait-dots"></span></p>
+            </div>
+
+            <div id="voteArea" hidden>
+              <h1>Kế hoạch nào tốt hơn?</h1>
+              <div class="vote-big-row">
+                <button class="vote-big b" id="voteBtnB">
+                  <span class="letter">B</span>
+                  <span class="who">Kế hoạch B — đội Bình</span>
+                  <span class="hand">✋ Tay trái</span>
+                </button>
+                <button class="vote-big a" id="voteBtnA">
+                  <span class="letter">A</span>
+                  <span class="who">Kế hoạch A — đội An</span>
+                  <span class="hand">✋ Tay phải</span>
+                </button>
+              </div>
+              <p class="my-vote" id="myVoteLine">Nhóm em chưa chọn. Bấm A hoặc B để bỏ phiếu.</p>
+            </div>
+
+            <div id="lockedArea" hidden>
+              <p class="wait-line">🔒 Thầy đã khóa bình chọn.</p>
+              <p class="my-vote" id="lockedVoteLine"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TAB BẢNG CỦA THẦY ================= -->
+      <section id="tab-thay" role="tabpanel" aria-label="Bảng của thầy" hidden>
+        <div class="lock-box" id="lockBox">
+          <h1>📊 Bảng của thầy</h1>
+          <p class="mid-text">Nhập mật khẩu để mở bảng điều khiển bình chọn.</p>
+          <div class="pw-row">
+            <input class="pw-input" type="password" id="pwInput" inputmode="numeric" autocomplete="off" placeholder="Mật khẩu" aria-label="Mật khẩu bảng của thầy" />
+            <button class="btn" id="pwBtn">Mở bảng</button>
+          </div>
+          <p class="pw-err" id="pwErr"></p>
+        </div>
+
+        <div class="board-box" id="boardBox" hidden>
+          <h1>📊 Bảng của thầy</h1>
+          <p class="board-status closed" data-vote-status>🔒 Bình chọn đang khóa</p>
+          <div class="group-chips" data-chips></div>
+          <p class="board-total" data-result-total>Chưa có phiếu nào</p>
+          <div class="board-btns">
+            <button class="btn green" id="boardOpen">Mở bình chọn</button>
+            <button class="btn secondary" id="boardClose">Đóng bình chọn</button>
+            <button class="btn danger" id="boardClear">Xóa hết kết quả</button>
+          </div>
+          <div class="confirm-box" id="confirmBox">
+            <p>Xóa hết phiếu của cả 4 nhóm? Việc này không khôi phục được.</p>
+            <div class="row">
+              <button class="btn danger" id="confirmYes">Xóa thật</button>
+              <button class="btn secondary" id="confirmNo">Hủy</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+<script>
+"use strict";
+
+/* ================= CẤU HÌNH FIREBASE (project hd3-bai4) ================= */
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA0GfN_myC2bvAq5TQWPd5mBIZnESR8_EI",
+  authDomain: "hd3-bai4.firebaseapp.com",
+  databaseURL: "https://hd3-bai4-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "hd3-bai4",
+  storageBucket: "hd3-bai4.firebasestorage.app",
+  messagingSenderId: "1082513446758",
+  appId: "1:1082513446758:web:c3bd58e33e78d8d7341aa7"
+};
+/* Rules chỉ mở đọc/ghi dưới nhánh "hd3-bai4" → dữ liệu nằm ở hd3-bai4/bai12-modau */
+var ROOT = "hd3-bai4/bai12-modau";
+var GROUPS = ["Nhóm 1", "Nhóm 2", "Nhóm 3", "Nhóm 4"];
+
+/* Mật khẩu bảng của thầy: chỉ lưu mã băm djb2, không lưu mật khẩu gốc */
+var BAM_MAT_KHAU_THAY = 5861590;
+function bamDjb2(s){
+  var h = 5381;
+  for (var i = 0; i < s.length; i++){ h = ((h * 33) + s.charCodeAt(i)) >>> 0; }
+  return h;
+}
+
+/* ================= TRẠNG THÁI ================= */
+var state = {
+  votes: {},        /* { "Nhóm 1": {choice:"A"|"B", t:...} } */
+  open: false,
+  connected: false,
+  myGroup: null,
+  slide: 1
+};
+
+var db = null, votesRef = null, statusRef = null;
+
+function $(id){ return document.getElementById(id); }
+function all(sel){ return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+
+/* ================= KẾT NỐI FIREBASE ================= */
+function initFirebase(){
+  try {
+    if (typeof firebase === "undefined" || !firebase.database) throw new Error("no-sdk");
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.database();
+    votesRef = db.ref(ROOT + "/votes");
+    statusRef = db.ref(ROOT + "/status");
+
+    db.ref(".info/connected").on("value", function(snap){
+      state.connected = snap.val() === true;
+      $("connWarn").classList.toggle("show", !state.connected);
+    });
+
+    votesRef.on("value", function(snap){
+      state.votes = sanitizeVotes(snap.val());
+      renderVotes();
+    }, function(){ markOffline(); });
+
+    statusRef.on("value", function(snap){
+      var v = snap.val();
+      state.open = !!(v && v.open);
+      renderVotes();
+    }, function(){ markOffline(); });
+  } catch (e) {
+    markOffline();
+  }
+}
+/* Chỉ nhận phiếu đúng "A" hoặc "B" từ máy chủ — dữ liệu lạ bị bỏ qua */
+function sanitizeVotes(raw){
+  var out = {};
+  if (raw && typeof raw === "object"){
+    GROUPS.forEach(function(g){
+      var v = raw[g];
+      if (v && (v.choice === "A" || v.choice === "B")){
+        out[g] = { choice: v.choice, t: v.t || 0 };
+      }
+    });
+  }
+  return out;
+}
+function markOffline(){
+  state.connected = false;
+  $("connWarn").classList.add("show");
+}
+function setOpen(open){
+  state.open = open;
+  renderVotes();
+  if (statusRef){
+    statusRef.set({ open: open }).catch(function(){ markOffline(); });
+  }
+}
+function castVote(choice){
+  if (!state.myGroup || !state.open) return;
+  state.votes[state.myGroup] = { choice: choice, t: Date.now() };
+  renderVotes();
+  if (votesRef){
+    var payload = { choice: choice, t: firebase.database.ServerValue.TIMESTAMP };
+    votesRef.child(state.myGroup).set(payload).catch(function(){ markOffline(); });
+  }
+}
+
+/* ================= HIỂN THỊ PHIẾU ================= */
+function countVotes(){
+  var a = 0, b = 0;
+  GROUPS.forEach(function(g){
+    var v = state.votes[g];
+    if (v && v.choice === "A") a++;
+    else if (v && v.choice === "B") b++;
+  });
+  return { a: a, b: b };
+}
+function totalText(){
+  var c = countVotes();
+  if (c.a + c.b === 0) return "Chưa có phiếu nào";
+  return c.a + " đội chọn A — " + c.b + " đội chọn B";
+}
+function renderVotes(){
+  var c = countVotes();
+  all(".count-a").forEach(function(el){ el.textContent = c.a; });
+  all(".count-b").forEach(function(el){ el.textContent = c.b; });
+  all("[data-result-total]").forEach(function(el){ el.textContent = totalText(); });
+
+  all("[data-chips]").forEach(function(box){
+    box.innerHTML = "";
+    GROUPS.forEach(function(g){
+      var v = state.votes[g];
+      var chip = document.createElement("div");
+      if (v && v.choice === "A"){ chip.className = "g-chip voted-a"; }
+      else if (v && v.choice === "B"){ chip.className = "g-chip voted-b"; }
+      else { chip.className = "g-chip none"; }
+      var choiceSpan = document.createElement("span");
+      choiceSpan.className = "g-choice";
+      choiceSpan.textContent = v ? ("Chọn " + v.choice) : "Chưa chọn";
+      chip.appendChild(document.createTextNode(g));
+      chip.appendChild(document.createElement("br"));
+      chip.appendChild(choiceSpan);
+      box.appendChild(chip);
+    });
+  });
+
+  var statusText = state.open
+    ? "🟢 Bình chọn đang MỞ — các nhóm bấm A hoặc B trên điện thoại."
+    : "🔒 Bình chọn đang khóa.";
+  all("[data-vote-status]").forEach(function(el){
+    el.textContent = statusText;
+    el.classList.toggle("open", state.open);
+    el.classList.toggle("closed", !state.open);
+  });
+
+  /* Khu vực của nhóm trên điện thoại */
+  var mine = state.myGroup ? state.votes[state.myGroup] : null;
+  var myChoice = mine ? mine.choice : null;
+  $("voteBtnA").classList.toggle("chosen", myChoice === "A");
+  $("voteBtnB").classList.toggle("chosen", myChoice === "B");
+  if (myChoice){
+    $("myVoteLine").textContent = "Nhóm em đã chọn " + myChoice + ". Muốn đổi phiếu thì bấm nút còn lại — đổi được tới khi thầy khóa.";
+    $("lockedVoteLine").textContent = "Phiếu của nhóm em: " + myChoice + ".";
+  } else {
+    $("myVoteLine").textContent = "Nhóm em chưa chọn. Bấm A hoặc B để bỏ phiếu.";
+    $("lockedVoteLine").textContent = "Nhóm em chưa kịp bỏ phiếu.";
+  }
+  updateGroupAreas();
+}
+function updateGroupAreas(){
+  if (!state.myGroup) return;
+  $("waitArea").hidden = state.open;
+  $("voteArea").hidden = !state.open;
+  $("lockedArea").hidden = state.open;
+  /* Khi đang mở thì hiện khu bình chọn; khi khóa: nếu đã từng mở qua thì hiện khu đã khóa.
+     Đơn giản: khóa + đã có phiếu của bất kỳ nhóm nào hoặc nhóm mình đã chọn → hiện khu khóa.
+     Mặc định lúc mới vào (chưa mở lần nào) hiện khu chờ. */
+  if (!state.open){
+    var anyVote = GROUPS.some(function(g){ return !!state.votes[g]; });
+    var wasOpen = updateGroupAreas._wasOpen;
+    if (wasOpen || anyVote){
+      $("waitArea").hidden = true;
+      $("lockedArea").hidden = false;
+    } else {
+      $("waitArea").hidden = false;
+      $("lockedArea").hidden = true;
+    }
+  } else {
+    updateGroupAreas._wasOpen = true;
+  }
+}
+
+/* ================= TAB ================= */
+function switchTab(name){
+  ["tv", "nhom", "thay"].forEach(function(t){
+    $("tab-" + t).hidden = (t !== name);
+    $("tabbtn-" + t).setAttribute("aria-selected", t === name ? "true" : "false");
+  });
+  window.scrollTo(0, 0);
+}
+all(".tab-btn").forEach(function(btn){
+  btn.addEventListener("click", function(){ switchTab(btn.getAttribute("data-tab")); });
+});
+
+/* ================= CHUYỂN MÀN TRÌNH CHIẾU ================= */
+function showSlide(n){
+  state.slide = Math.max(1, Math.min(6, n));
+  all(".slide").forEach(function(s){
+    s.classList.toggle("active", parseInt(s.getAttribute("data-slide"), 10) === state.slide);
+  });
+  $("slidePos").textContent = "Màn " + state.slide + " / 6";
+  $("slidePrev").disabled = state.slide === 1;
+  $("slideNext").disabled = state.slide === 6;
+  window.scrollTo(0, 0);
+}
+$("slidePrev").addEventListener("click", function(){ showSlide(state.slide - 1); });
+$("slideNext").addEventListener("click", function(){ showSlide(state.slide + 1); });
+document.addEventListener("keydown", function(e){
+  if ($("tab-tv").hidden) return;
+  var tag = (document.activeElement && document.activeElement.tagName) || "";
+  if (tag === "INPUT" || tag === "TEXTAREA") return;
+  if (e.key === "ArrowRight"){ showSlide(state.slide + 1); }
+  if (e.key === "ArrowLeft"){ showSlide(state.slide - 1); }
+});
+
+/* ================= ĐỒNG HỒ ĐẾM NGƯỢC ================= */
+function makeTimer(displayEl, seconds, onDone){
+  var remain = seconds, iv = null;
+  function draw(){
+    var m = Math.floor(remain / 60), s = remain % 60;
+    displayEl.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+    displayEl.classList.toggle("done", remain === 0);
+  }
+  draw();
+  return {
+    start: function(){
+      if (iv) return;
+      if (remain === 0) remain = seconds;
+      draw();
+      iv = setInterval(function(){
+        remain--;
+        draw();
+        if (remain <= 0){
+          clearInterval(iv); iv = null;
+          if (onDone) onDone();
+        }
+      }, 1000);
+    },
+    reset: function(){
+      if (iv){ clearInterval(iv); iv = null; }
+      remain = seconds;
+      draw();
+    },
+    stop: function(){
+      if (iv){ clearInterval(iv); iv = null; }
+    }
+  };
+}
+var discussTimer = makeTimer($("discussTimer"), 60, null);
+$("discussStart").addEventListener("click", function(){ discussTimer.start(); });
+$("discussReset").addEventListener("click", function(){ discussTimer.reset(); });
+
+var voteTimer = makeTimer($("voteTimer"), 30, function(){
+  setOpen(false); /* hết 30 giây tự khóa bình chọn */
+});
+$("voteStart").addEventListener("click", function(){
+  voteTimer.reset();
+  setOpen(true);
+  voteTimer.start();
+});
+$("voteStop").addEventListener("click", function(){
+  voteTimer.stop();
+  setOpen(false);
+});
+
+/* ================= NHÓM LÀM BÀI ================= */
+all(".group-btn").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    state.myGroup = btn.getAttribute("data-group");
+    $("myGroupName").textContent = state.myGroup;
+    $("groupGate").hidden = true;
+    $("groupRoom").hidden = false;
+    updateGroupAreas._wasOpen = state.open;
+    renderVotes();
+    window.scrollTo(0, 0);
+  });
+});
+$("changeGroup").addEventListener("click", function(){
+  state.myGroup = null;
+  $("groupRoom").hidden = true;
+  $("groupGate").hidden = false;
+  window.scrollTo(0, 0);
+});
+$("voteBtnA").addEventListener("click", function(){ castVote("A"); });
+$("voteBtnB").addEventListener("click", function(){ castVote("B"); });
+
+/* ================= BẢNG CỦA THẦY ================= */
+var boardUnlocked = false;
+function tryUnlock(){
+  var pw = $("pwInput").value || "";
+  if (bamDjb2(pw) === BAM_MAT_KHAU_THAY){
+    boardUnlocked = true;
+    $("lockBox").hidden = true;
+    $("boardBox").hidden = false;
+    $("pwErr").textContent = "";
+  } else {
+    $("pwErr").textContent = "Mật khẩu chưa đúng, thầy thử lại nhé.";
+  }
+}
+$("pwBtn").addEventListener("click", tryUnlock);
+$("pwInput").addEventListener("keydown", function(e){ if (e.key === "Enter") tryUnlock(); });
+
+$("boardOpen").addEventListener("click", function(){ setOpen(true); });
+$("boardClose").addEventListener("click", function(){ setOpen(false); });
+$("boardClear").addEventListener("click", function(){ $("confirmBox").classList.add("show"); });
+$("confirmNo").addEventListener("click", function(){ $("confirmBox").classList.remove("show"); });
+$("confirmYes").addEventListener("click", function(){
+  state.votes = {};
+  renderVotes();
+  $("confirmBox").classList.remove("show");
+  if (votesRef){ votesRef.remove().catch(function(){ markOffline(); }); }
+});
+
+/* ================= KHỞI TẠO ================= */
+showSlide(1);
+renderVotes();
+initFirebase();
+if (document.documentElement.dataset.hatchTarget === "tv"){
+  $("slideNext").focus();
+}
+</script>
+  </body>
+</html>
