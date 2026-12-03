@@ -298,7 +298,7 @@ const state = {
   moving:false, walkPhase:0, jumping:0,
   nearDoor:null, gameOpen:false, door1Done:false, tuMoCua:null, camYawAbs:Math.PI, camPitch:0, camKeoXongLuc:0, // camYawAbs: goc TUYET DOI cua camera (PI = camera o phia nam nhin ve bac) — tach khoi huong nhan vat de dieu khien theo man hinh; camKeoXongLuc: luc nhả tay kéo camera (performance.now, ms) — tự xoay theo người chỉ bật lại sau 1,5 s
   score:0, qIndex:0, startedAt:0, sound:true, dangTimThe:false, soSai:0, dangLam:-1,
-  inVienTuong:false, phaLeDem:0, phaLeDa:null, viTriTruocCua:null, // map vien tuong trong Cua 1 (giai doan 1)
+  inVienTuong:false, phaLeDem:0, phaLeDa:null, viTriTruocCua:null, xepVtIdx:0, dangXepVt:false, // map vien tuong trong Cua 1 (giai doan 1); xepVtIdx/dangXepVt: xếp thẻ trong map viễn tưởng (giai đoạn 2)
   players:{}, myId:null, fbOk:false,
 };
 window.GAME12 = state; // móc kiểm thử
@@ -1230,6 +1230,7 @@ function raSanTruong(){
     document.getElementById('hud-pha-le').style.display = 'none';
     document.getElementById('btn-ra-san-btn').style.display = 'none';
     document.getElementById('thong-bao-vt').style.display = 'none';
+    document.getElementById('btn-dong-game').style.display = ''; // hiện lại nút ✕ Đóng (đã ẩn trong lúc xếp thẻ ở map viễn tưởng)
     const near = cuaGanNhat();
     if(near) state.tuMoCua = near.d; // đứng sát cửa 1: không tự mở lại ngay, phải đi xa > 6 m
   });
@@ -1266,10 +1267,10 @@ function kiemTraNhatPhaLe(){
       beep(true); capNhatDemPhaLe();
       document.getElementById('badge-diem').textContent = '💎 ' + state.phaLeDem + '/9 viên pha lê';
       if(state.phaLeDem >= THE_BAI1.length){
-        const tb = document.getElementById('thong-bao-vt');
-        tb.textContent = '🎉 Đã đủ 9 viên pha lê — phần xếp thẻ sẽ mở ở bước sau!';
-        tb.style.display = 'block';
-        setTimeout(()=>{ tb.style.display = 'none'; }, 5000);
+        // Đủ 9 viên: mở luôn bảng xếp thẻ trong map viễn tưởng (giai đoạn 2)
+        state.dangTimThe = false; state.gameOpen = true; // gameOpen=true: khóa di chuyển trong lúc xếp thẻ
+        state.xepVtIdx = 0; state.dangLam = 0; state.dangXepVt = true;
+        hienXepThe(THE_BAI1[0]);
       }
       break;
     }
@@ -1351,6 +1352,7 @@ function nhatThe(it){
 /* Xếp thẻ vừa nhặt: giao cho máy hay giữ cho người? */
 function hienXepThe(c){
   ovGame.classList.remove('hidden');
+  if(state.inVienTuong) document.getElementById('btn-dong-game').style.display = 'none'; // trong map viễn tưởng: xếp xong mới được ra (tránh đóng bảng giữa chừng rồi kẹt trong map)
   state.currentAnswer = c.a; state.currentQ = c.t; // móc kiểm thử
   document.getElementById('game-progress').style.width = (state.score/THE_BAI1.length*100) + '%';
   document.getElementById('game-step').textContent = 'Đã xếp đúng ' + state.score + '/9 thẻ • Lĩnh vực: ' + c.lv;
@@ -1366,7 +1368,7 @@ function hienXepThe(c){
     const chon = b.dataset.a, dung = chon === c.a;
     if(dung){
       state.score++; beep(true);
-      theViec3D[state.dangLam].xong = true;
+      if(theViec3D[state.dangLam]) theViec3D[state.dangLam].xong = true; // trong map viễn tưởng theViec3D chưa tạo — không có thẻ sân để đánh dấu
     } else { state.soSai++; beep(false); }
     b.classList.add(dung ? 'dung' : 'sai');
     if(!dung) gameBody.querySelector(`[data-a="${c.a}"]`).classList.add('dung');
@@ -1379,14 +1381,21 @@ function hienXepThe(c){
     rt.classList.remove('hidden');
     const daXong = state.score >= THE_BAI1.length;
     const btnTiep = document.getElementById('btn-tiep');
-    btnTiep.textContent = dung ? (daXong ? 'Tới bước Chốt nhớ 🔒' : 'Tìm thẻ tiếp ▶') : '↩ Thẻ bay về chỗ cũ — đi tìm lại';
+    btnTiep.textContent = dung ? (daXong ? 'Tới bước Chốt nhớ 🔒' : (state.inVienTuong ? 'Xếp thẻ tiếp ▶' : 'Tìm thẻ tiếp ▶')) : (state.inVienTuong ? '↩ Xếp lại thẻ này' : '↩ Thẻ bay về chỗ cũ — đi tìm lại');
     btnTiep.addEventListener('click', ()=>{
       if(!dung){
         const it = theViec3D[state.dangLam];
-        it.nhom.visible = true; it.beam.visible = true; it.vong.visible = true;
+        if(it){ it.nhom.visible = true; it.beam.visible = true; it.vong.visible = true; }
       }
       ovGame.classList.add('hidden');
       if(dung && daXong){ hienChotNho(); return; }
+      if(state.inVienTuong){
+        // Trong map viễn tưởng: xếp thẻ tiếp theo / xếp lại thẻ này ngay, không ra sân tìm
+        if(!dung){ hienXepThe(THE_BAI1[state.xepVtIdx]); return; }
+        state.xepVtIdx++; state.dangLam = state.xepVtIdx;
+        hienXepThe(THE_BAI1[state.xepVtIdx]);
+        return;
+      }
       state.dangTimThe = true;
     });
   }));
@@ -1441,21 +1450,23 @@ function hienKetQua(){
     <p><b>Điểm chung của 3 lĩnh vực:</b> cần <b>thấu cảm, lương tâm và trải nghiệm sống</b> — máy có dữ liệu nhưng không có 3 thứ này.</p>
     <div class="chot">“${CAU_CHOT}”</div>
     <div class="row">
-      <button class="btn green" id="btn-choi-lai">↻ Chơi lại</button>
-      <button class="btn navy" id="btn-ra-san">Ra sân tiếp tục khám phá</button>
+      ${state.inVienTuong ? '' : '<button class="btn green" id="btn-choi-lai">↻ Chơi lại</button>'}
+      <button class="btn navy" id="btn-ra-san">${state.inVienTuong ? '🚪 Ra sân trường' : 'Ra sân tiếp tục khám phá'}</button>
     </div>`;
   state.door1Done = true;
+  state.dangXepVt = false;
   document.getElementById('pill-cua').textContent = '✅ Cửa 1 xong!';
   const d1 = doorMeshes[0];
   d1.panel.material = new THREE.MeshStandardMaterial({color:0xF59E0B, roughness:0.5, emissive:0x92400E, emissiveIntensity:0.4});
-  document.getElementById('btn-choi-lai').addEventListener('click', ()=>{
+  if(!state.inVienTuong) document.getElementById('btn-choi-lai').addEventListener('click', ()=>{
     state.score=0; state.soSai=0; state.startedAt=Date.now();
     document.getElementById('badge-diem').textContent='⭐ 0 điểm';
     theViec3D.forEach(it=>{ it.xong = false; });
     datTheViec(true);
     hienGioiThieu();
   });
-  document.getElementById('btn-ra-san').addEventListener('click', dongTroChoi);
+  // Trong map viễn tưởng: "Ra sân trường" fade về sân (dongTroChoi chỉ đóng bảng, không thoát map)
+  document.getElementById('btn-ra-san').addEventListener('click', ()=>{ if(state.inVienTuong) raSanTruong(); else dongTroChoi(); });
   beep(true);
 }
 function dongTroChoi(){
