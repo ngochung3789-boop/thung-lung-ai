@@ -36,6 +36,10 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 #touch-btns{position:fixed;right:16px;bottom:18px;z-index:20;display:none;gap:12px;align-items:flex-end}
 #touch-btns .tbtn{width:80px;height:80px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.22);color:#fff;font-weight:900;font-size:13px;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 2px 10px rgba(0,0,0,.3);touch-action:none;cursor:pointer}
 #la-ban{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:19;background:rgba(11,18,32,.85);color:#fff;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap}
+#fade{position:fixed;inset:0;background:#0B1220;opacity:0;transition:opacity .6s;pointer-events:none;z-index:60}
+#hud-pha-le{position:fixed;right:16px;bottom:112px;z-index:19;background:rgba(46,26,94,.9);color:#fff;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap}
+#btn-ra-san-btn{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:21;display:none;padding:14px 26px;font-size:19px;border-radius:16px;white-space:nowrap}
+#thong-bao-vt{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:45;background:rgba(11,18,32,.92);color:#fff;padding:14px 20px;border-radius:16px;font-weight:800;font-size:17px;display:none;text-align:center;max-width:86vw;box-shadow:0 6px 24px rgba(0,0,0,.4)}
 #mui-ten{display:inline-block;margin-right:6px;color:#FDE047}
 #touch-btns .tbtn .ico{font-size:26px;line-height:1}
 #touch-btns .tbtn.on{background:rgba(22,163,74,.8);border-color:#fff}
@@ -96,6 +100,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
   #ctrl-hint{display:none}
   #hint{bottom:158px;font-size:13.5px}
   #btn-mo-cua{bottom:210px}
+  #btn-ra-san-btn{bottom:260px;white-space:nowrap}
   #la-ban{bottom:212px;font-size:13px}
 }
 </style>
@@ -116,6 +121,10 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 <div id="hint"></div>
 <div id="la-ban"><span id="mui-ten">▲</span><span id="la-ban-chu"></span></div>
 <button id="btn-mo-cua" class="btn green">🚪 Mở cửa Bài 1</button>
+<div id="fade"></div>
+<div id="hud-pha-le">💎 Pha lê: 0/9</div>
+<button id="btn-ra-san-btn" class="btn green">🚪 Ra sân trường</button>
+<div id="thong-bao-vt"></div>
 
 <div id="joystick"><div id="stick"></div></div>
 <div id="touch-btns">
@@ -289,6 +298,7 @@ const state = {
   moving:false, walkPhase:0, jumping:0,
   nearDoor:null, gameOpen:false, door1Done:false, tuMoCua:null, camYawAbs:Math.PI, camPitch:0, camKeoXongLuc:0, // camYawAbs: goc TUYET DOI cua camera (PI = camera o phia nam nhin ve bac) — tach khoi huong nhan vat de dieu khien theo man hinh; camKeoXongLuc: luc nhả tay kéo camera (performance.now, ms) — tự xoay theo người chỉ bật lại sau 1,5 s
   score:0, qIndex:0, startedAt:0, sound:true, dangTimThe:false, soSai:0, dangLam:-1,
+  inVienTuong:false, phaLeDem:0, phaLeDa:null, viTriTruocCua:null, // map vien tuong trong Cua 1 (giai doan 1)
   players:{}, myId:null, fbOk:false,
 };
 window.GAME12 = state; // móc kiểm thử
@@ -645,6 +655,73 @@ beamCua1.position.set(d1Cua.x, 13, d1Cua.z); scene.add(beamCua1);
 const vongCua1 = new THREE.Mesh(new THREE.RingGeometry(2.0, 2.6, 40),
   new THREE.MeshBasicMaterial({color:0xFDE047, transparent:true, opacity:0.7, side:THREE.DoubleSide, depthWrite:false}));
 vongCua1.rotation.x = -Math.PI/2; vongCua1.position.set(d1Cua.x, 0.06, d1Cua.z); scene.add(vongCua1);
+
+/* ================= MAP VIỄN TƯỞNG TRONG CỬA 1 (giai đoạn 1) =================
+   Nhóm riêng, ẩn mặc định. Vào Cửa 1 thì ẩn đồ sân (doSan) + hiện nhóm này,
+   đổi nền trời + sương sang tím-hồng. Sân trường không bị sửa gì. */
+const doSan = scene.children.filter(o => !o.isLight); // đồ sân đã dựng xong tới đây (đèn giữ lại cho cả 2 map)
+const vienTuong = new THREE.Group(); vienTuong.visible = false; scene.add(vienTuong);
+const MAU_TROI_SAN = 0x87CEEB, MAU_SUONG_SAN = 0x9ED8F2;
+const MAU_TROI_VT = 0x2E1A5E, MAU_SUONG_VT = 0x6B3FA0;
+const MAU_PHA_LE = [0xA855F7, 0x38BDF8, 0xEC4899, 0xA855F7, 0x38BDF8, 0xEC4899, 0xA855F7, 0x38BDF8, 0xEC4899];
+/* 6 đảo bay: mặt cỏ phát sáng nhẹ ở y=0 (nhân vật đi trên mặt đảo), đá treo bên dưới */
+const DAO_VT = [
+  {x:0, z:18, r:7}, {x:-22, z:2, r:6}, {x:22, z:2, r:6},
+  {x:-30, z:-16, r:5.5}, {x:30, z:-16, r:5.5}, {x:0, z:-14, r:6.5},
+];
+DAO_VT.forEach(d=>{
+  const dao = new THREE.Group(); dao.position.set(d.x, 0, d.z);
+  const mat = new THREE.Mesh(new THREE.CylinderGeometry(d.r, d.r*0.92, 1.2, 24),
+    new THREE.MeshStandardMaterial({color:0x4ADE80, roughness:0.7, emissive:0x16A34A, emissiveIntensity:0.25}));
+  mat.position.y = -0.6; dao.add(mat);
+  const da = new THREE.Mesh(new THREE.ConeGeometry(d.r*0.92, 4.5, 24),
+    new THREE.MeshStandardMaterial({color:0x78716C, roughness:0.95}));
+  da.rotation.x = Math.PI; da.position.y = -3.4; dao.add(da);
+  const vien = new THREE.Mesh(new THREE.TorusGeometry(d.r, 0.18, 8, 40),
+    new THREE.MeshStandardMaterial({color:0xFDE68A, emissive:0xF59E0B, emissiveIntensity:0.7}));
+  vien.rotation.x = Math.PI/2; vien.position.y = 0.02; dao.add(vien);
+  vienTuong.add(dao);
+});
+/* Biển mây bên dưới (nhìn xuống không thấy khoảng trống) */
+const bienMay = new THREE.Mesh(new THREE.CircleGeometry(220, 40),
+  new THREE.MeshBasicMaterial({color:0xFBCFE8, transparent:true, opacity:0.85}));
+bienMay.rotation.x = -Math.PI/2; bienMay.position.y = -26; vienTuong.add(bienMay);
+/* Sao trên trời (fog:false để sương tím không nuốt mất sao) */
+(function(){
+  const n = 150, pos = new Float32Array(n*3);
+  for(let i=0;i<n;i++){
+    const a = Math.random()*Math.PI*2, r = 60 + Math.random()*110;
+    pos[i*3] = Math.cos(a)*r; pos[i*3+1] = 18 + Math.random()*70; pos[i*3+2] = Math.sin(a)*r;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  vienTuong.add(new THREE.Points(g, new THREE.PointsMaterial({color:0xFFFFFF, size:1.6, sizeAttenuation:false, transparent:true, opacity:0.9, fog:false})));
+})();
+/* 9 viên pha lê — mỗi viên là 1 việc trong THE_BAI1 (vị trí trên các đảo, cách chỗ vào > 5 m) */
+const VI_TRI_PHA_LE = [[-4,22],[4,22],[-4,14],[-22,2],[22,2],[-30,-16],[30,-16],[0,-14],[5,-10]];
+const phaLe3D = VI_TRI_PHA_LE.map(([x,z], i)=>{
+  const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.55),
+    new THREE.MeshStandardMaterial({color:MAU_PHA_LE[i], emissive:MAU_PHA_LE[i], emissiveIntensity:1.1, roughness:0.15, metalness:0.1}));
+  m.position.set(x, 1.4, z);
+  const vong = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.15, 32),
+    new THREE.MeshBasicMaterial({color:MAU_PHA_LE[i], transparent:true, opacity:0.55, side:THREE.DoubleSide, depthWrite:false}));
+  vong.rotation.x = -Math.PI/2; vong.position.set(x, 0.06, z);
+  vienTuong.add(m); vienTuong.add(vong);
+  return {i, mesh:m, vong, phase:Math.random()*6};
+});
+state.phaLeDa = THE_BAI1.map(()=>false);
+/* Cổng ra "Ra sân trường" — ngay chỗ vào map, phía trước-phải tầm nhìn lúc vào */
+const CONG_RA_VT = {x:3, z:12};
+const congRa = new THREE.Group(); congRa.position.set(CONG_RA_VT.x, 0, CONG_RA_VT.z);
+const khungCong = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.22, 10, 32),
+  new THREE.MeshStandardMaterial({color:0x34D399, emissive:0x059669, emissiveIntensity:0.9}));
+khungCong.position.y = 1.8; congRa.add(khungCong);
+const matCong = new THREE.Mesh(new THREE.CircleGeometry(1.5, 32),
+  new THREE.MeshBasicMaterial({color:0x6EE7B7, transparent:true, opacity:0.45, side:THREE.DoubleSide, depthWrite:false}));
+matCong.position.y = 1.8; congRa.add(matCong);
+vienTuong.add(congRa);
+/* Đèn tím nhẹ riêng cho map viễn tưởng */
+vienTuong.add(new THREE.HemisphereLight(0xC4B5FD, 0x3B0764, 0.9));
+window.GAME12.vienTuong = vienTuong; window.GAME12.doSan = doSan; window.GAME12.phaLe3D = phaLe3D; // móc kiểm thử
 
 /* ================= NHÂN VẬT 3D — 1 CHỖ ĐỔI MẪU =================
    Thầy chốt Ready Player Me (người giống thật, mặt chi tiết).
@@ -1041,7 +1118,15 @@ function cuaGanNhat(){
 function capNhatHint(){
   if(state.dangTimThe){
     hintEl.style.display='block';
-    hintEl.textContent = '🃏 Thẻ việc: ' + state.score + '/9 — tìm các cột sáng vàng trong sân, chạm vào thẻ để nhặt!';
+    hintEl.textContent = state.inVienTuong
+      ? '💎 Pha lê: ' + state.phaLeDem + '/9 — đi sát viên pha lê phát sáng để nhặt! Cổng xanh lá ở chỗ vào để ra sân.'
+      : '🃏 Thẻ việc: ' + state.score + '/9 — tìm các cột sáng vàng trong sân, chạm vào thẻ để nhặt!';
+    btnMoCua.style.display='none';
+    return;
+  }
+  if(state.inVienTuong){ // trong map mà chưa bắt đầu tìm: vẫn hiện gợi ý pha lê, không hiện gợi ý cửa sân
+    hintEl.style.display='block';
+    hintEl.textContent = '💎 Pha lê: ' + state.phaLeDem + '/9 — đi sát viên pha lê phát sáng để nhặt! Cổng xanh lá ở chỗ vào để ra sân.';
     btnMoCua.style.display='none';
     return;
   }
@@ -1098,14 +1183,97 @@ function tuMoCuaGanNhat(){
 /* ---------- Trò chơi Cửa 1 ---------- */
 const ovGame = document.getElementById('ov-game');
 const gameBody = document.getElementById('game-body');
+/* ---------- Vào / ra map viễn tưởng (Cửa 1, giai đoạn 1) ---------- */
+let dangChuyenMap = false; // đang fade chuyển map: chặn gọi chồng
+function fadeRoi(cb){
+  const f = document.getElementById('fade');
+  f.style.opacity = '1';
+  setTimeout(()=>{ cb(); f.style.opacity = '0'; dangChuyenMap = false; }, 600);
+}
 function moTroChoiBai1(){
+  if(state.inVienTuong || dangChuyenMap) return;
   state.gameOpen = true; state.dangTimThe = false;
   if(!state.startedAt) state.startedAt = Date.now();
-  document.getElementById('badge-diem').textContent = '⭐ ' + state.score + ' điểm';
+  beep(true);
+  vaoMapVienTuong(); // fade → vào map viễn tưởng → hiện bảng dẫn truyện
+}
+function vaoMapVienTuong(){
+  if(dangChuyenMap || state.inVienTuong) return;
+  dangChuyenMap = true;
+  state.viTriTruocCua = {x: state.x, z: state.z};
+  fadeRoi(()=>{
+    state.inVienTuong = true;
+    doSan.forEach(o => o.visible = false);
+    vienTuong.visible = true;
+    scene.background = new THREE.Color(MAU_TROI_VT);
+    scene.fog = new THREE.Fog(MAU_SUONG_VT, 30, 110);
+    state.x = 0; state.z = 18; state.ry = Math.PI; state.camYawAbs = Math.PI;
+    capNhatDemPhaLe();
+    document.getElementById('hud-pha-le').style.display = 'block';
+    document.getElementById('btn-ra-san-btn').style.display = 'block';
+    hienGioiThieuVT();
+  });
+}
+function raSanTruong(){
+  if(dangChuyenMap || !state.inVienTuong) return;
+  dangChuyenMap = true;
+  ovGame.classList.add('hidden');
+  fadeRoi(()=>{
+    state.inVienTuong = false;
+    vienTuong.visible = false;
+    doSan.forEach(o => o.visible = true);
+    scene.background = new THREE.Color(MAU_TROI_SAN);
+    scene.fog = new THREE.Fog(MAU_SUONG_SAN, 70, 160);
+    const v = state.viTriTruocCua || {x:0, z:18};
+    state.x = v.x; state.z = v.z; state.ry = Math.PI; state.camYawAbs = Math.PI;
+    state.gameOpen = false; state.dangTimThe = false;
+    document.getElementById('hud-pha-le').style.display = 'none';
+    document.getElementById('btn-ra-san-btn').style.display = 'none';
+    document.getElementById('thong-bao-vt').style.display = 'none';
+    const near = cuaGanNhat();
+    if(near) state.tuMoCua = near.d; // đứng sát cửa 1: không tự mở lại ngay, phải đi xa > 6 m
+  });
+}
+document.getElementById('btn-ra-san-btn').addEventListener('click', ()=>{ if(state.inVienTuong) raSanTruong(); });
+function capNhatDemPhaLe(){
+  document.getElementById('hud-pha-le').textContent = '💎 Pha lê: ' + state.phaLeDem + '/9';
+  document.getElementById('game-progress').style.width = (state.phaLeDem/THE_BAI1.length*100) + '%';
+}
+function hienGioiThieuVT(){
+  document.getElementById('badge-diem').textContent = '💎 ' + state.phaLeDem + '/9 viên pha lê';
   document.getElementById('game-title').textContent = 'Máy làm được — Người làm được';
   ovGame.classList.remove('hidden');
-  hienGioiThieu();
-  beep(true);
+  gameBody.innerHTML = `
+    <div class="story">🤖 <b>Chuyện mở đầu:</b> Máy chấm bài của bạn An đúng 10/10, nhưng hôm nay An làm bài kém hơn hẳn. <b>Máy có biết vì sao không? Ai mới hỏi được An?</b><br><br>
+    💎 <b>Nhiệm vụ của em:</b> 9 viên pha lê đang phát sáng trên các đảo bay — mỗi viên là 1 việc. Đi sát viên pha lê để nhặt (nhặt đủ 9 viên sẽ tới phần xếp thẻ ở bước sau).</div>
+    <p style="text-align:center">Đã nhặt: <b>${state.phaLeDem}/9 viên pha lê</b></p>
+    <div class="row"><button class="btn green" id="btn-bat-dau">${state.phaLeDem>0 ? '▶ Tiếp tục tìm pha lê' : '▶ Bắt đầu tìm pha lê'}</button></div>`;
+  capNhatDemPhaLe();
+  document.getElementById('game-step').textContent = 'Nhiệm vụ • Đã nhặt ' + state.phaLeDem + '/9 viên pha lê';
+  document.getElementById('btn-bat-dau').addEventListener('click', ()=>{
+    beep(true);
+    ovGame.classList.add('hidden');
+    state.dangTimThe = true;
+  });
+}
+function kiemTraNhatPhaLe(){
+  for(const p of phaLe3D){
+    if(state.phaLeDa[p.i] || !p.mesh.visible) continue;
+    const [x, z] = VI_TRI_PHA_LE[p.i];
+    if(Math.hypot(state.x - x, state.z - z) < 2){
+      state.phaLeDa[p.i] = true; state.phaLeDem++;
+      p.mesh.visible = false; p.vong.visible = false;
+      beep(true); capNhatDemPhaLe();
+      document.getElementById('badge-diem').textContent = '💎 ' + state.phaLeDem + '/9 viên pha lê';
+      if(state.phaLeDem >= THE_BAI1.length){
+        const tb = document.getElementById('thong-bao-vt');
+        tb.textContent = '🎉 Đã đủ 9 viên pha lê — phần xếp thẻ sẽ mở ở bước sau!';
+        tb.style.display = 'block';
+        setTimeout(()=>{ tb.style.display = 'none'; }, 5000);
+      }
+      break;
+    }
+  }
 }
 function hienGioiThieu(){
   const da = state.score;
@@ -1291,6 +1459,12 @@ function hienKetQua(){
   beep(true);
 }
 function dongTroChoi(){
+  if(state.inVienTuong){ // trong map viễn tưởng: đóng bảng = bắt đầu/tiếp tục tìm pha lê, không thoát map
+    ovGame.classList.add('hidden');
+    state.gameOpen = false;
+    state.dangTimThe = true;
+    return;
+  }
   ovGame.classList.add('hidden');
   state.gameOpen = false;
   state.dangTimThe = false;
@@ -1473,12 +1647,23 @@ function animate(){
     capNhatLaBan(); // mũi tên chỉ hướng Cửa 1
     if(!state.gameOpen && !state.dangTimThe) tuMoCuaGanNhat(); // đi sát cửa mở là vào luôn, khỏi bấm E
     if(state.dangTimThe){
-      kiemTraNhatThe();
-      theViec3D.forEach(it=>{
-        if(!it.nhom.visible) return;
-        it.nhom.position.y = 1.5 + Math.sin(t*2 + it.phase)*0.15;
-        it.nhom.rotation.y = t*0.8;
-      });
+      if(state.inVienTuong){
+        kiemTraNhatPhaLe();
+        phaLe3D.forEach(p=>{
+          if(!p.mesh.visible) return;
+          p.mesh.position.y = 1.4 + Math.sin(t*2 + p.phase)*0.2;
+          p.mesh.rotation.y = t*1.2;
+        });
+        congRa.children[1].material.opacity = 0.35 + Math.sin(t*3)*0.15; // cổng ra nhấp nháy nhẹ
+        if(!dangChuyenMap && Math.hypot(state.x - CONG_RA_VT.x, state.z - CONG_RA_VT.z) < 2.5) raSanTruong(); // đi sát cổng ra là về sân
+      } else {
+        kiemTraNhatThe();
+        theViec3D.forEach(it=>{
+          if(!it.nhom.visible) return;
+          it.nhom.position.y = 1.5 + Math.sin(t*2 + it.phase)*0.15;
+          it.nhom.rotation.y = t*0.8;
+        });
+      }
     }
   }
 
