@@ -31,10 +31,12 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 #topbar .spacer{flex:1}
 #hint{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:20;background:rgba(11,18,32,.85);color:#fff;padding:9px 16px;border-radius:12px;font-weight:700;font-size:15px;text-align:center;max-width:92vw;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 #btn-mo-cua{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:21;display:none;padding:14px 26px;font-size:19px;border-radius:16px}
-#joystick{position:fixed;left:18px;bottom:18px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);z-index:20;display:none;touch-action:none}
-#stick{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#joystick{position:fixed;left:18px;bottom:18px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);z-index:20;display:none;touch-action:none}
+#stick{position:absolute;left:47px;top:47px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #touch-btns{position:fixed;right:16px;bottom:18px;z-index:20;display:none;gap:12px;align-items:flex-end}
-#touch-btns .tbtn{width:74px;height:74px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.22);color:#fff;font-weight:900;font-size:13px;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 2px 10px rgba(0,0,0,.3);touch-action:none;cursor:pointer}
+#touch-btns .tbtn{width:80px;height:80px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.22);color:#fff;font-weight:900;font-size:13px;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 2px 10px rgba(0,0,0,.3);touch-action:none;cursor:pointer}
+#la-ban{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:19;background:rgba(11,18,32,.85);color:#fff;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap}
+#mui-ten{display:inline-block;margin-right:6px;color:#FDE047}
 #touch-btns .tbtn .ico{font-size:26px;line-height:1}
 #touch-btns .tbtn.on{background:rgba(22,163,74,.8);border-color:#fff}
 #ctrl-hint{position:fixed;right:12px;bottom:12px;z-index:15;background:rgba(255,255,255,.85);border-radius:10px;padding:6px 10px;font-size:12px;font-weight:600;color:#334155;max-width:230px}
@@ -94,6 +96,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
   #ctrl-hint{display:none}
   #hint{bottom:158px;font-size:13.5px}
   #btn-mo-cua{bottom:210px}
+  #la-ban{bottom:212px;font-size:13px}
 }
 </style>
 </head>
@@ -111,6 +114,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 </div>
 
 <div id="hint"></div>
+<div id="la-ban"><span id="mui-ten">▲</span><span id="la-ban-chu"></span></div>
 <button id="btn-mo-cua" class="btn green">🚪 Mở cửa Bài 1</button>
 
 <div id="joystick"><div id="stick"></div></div>
@@ -163,7 +167,8 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 <div class="overlay hidden" id="ov-hd">
   <div class="card">
     <h2>❓ Cách chơi</h2>
-    <p>🕹️ <b>Di chuyển:</b> phím WASD hoặc mũi tên trên laptop; trên điện thoại thì kéo cần điều khiển ở góc trái dưới.</p>
+    <p>🕹️ <b>Di chuyển:</b> phím WASD hoặc mũi tên trên laptop; trên điện thoại thì kéo cần điều khiển ở góc trái dưới. Kéo trên màn hình trống để xoay góc nhìn (kéo nhẹ không xoay, phải kéo rõ mới xoay).</p>
+    <p>🧭 <b>Tìm Cửa 1:</b> nhìn mũi tên la bàn ở giữa màn hình — mũi tên chỉ hướng Cửa 1 đang mở, kèm số mét còn lại. Cửa 1 ở cuối dãy cửa màu XANH bên trái (phía tây), có cột sáng vàng chiếu lên trời, dễ thấy từ cổng trường.</p>
     <p>🚪 <b>Mở cửa:</b> đi sát vào cửa là cửa tự mở; trên máy tính cũng có thể bấm phím <b>E</b> hoặc nút <b>“Mở cửa”</b>.</p>
     <p>👥 <b>Chơi cùng nhau:</b> mỗi bạn 1 nhân vật, cùng đi trong 1 sân trường. Bạn nào đang chơi sẽ hiện tên trên đầu nhân vật.</p>
     <p>🔒 <b>Các cửa khác</b> đang khóa, thầy sẽ mở dần sau mỗi bài học.</p>
@@ -631,6 +636,15 @@ taoHangCua(ZONES[2], {x0:-44, z0:33, dx:0, dz:-6, ry:Math.PI/2,
 taoHangCua(ZONES[3], {x0:44, z0:33, dx:0, dz:-6, ry:-Math.PI/2,
   tuong:[47,0,0.6,72], bang:[41.5,36.5,-Math.PI/2]});
 
+/* Cột sáng vàng + vòng sáng dẫn tới Cửa 1 (cửa duy nhất đang mở) — đứng ở cổng đã nhìn thấy */
+const d1Cua = doorMeshes[0];
+const beamCua1 = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 26, 12, 1, true),
+  new THREE.MeshBasicMaterial({color:0xFDE047, transparent:true, opacity:0.22, side:THREE.DoubleSide, depthWrite:false}));
+beamCua1.position.set(d1Cua.x, 13, d1Cua.z); scene.add(beamCua1);
+const vongCua1 = new THREE.Mesh(new THREE.RingGeometry(2.0, 2.6, 40),
+  new THREE.MeshBasicMaterial({color:0xFDE047, transparent:true, opacity:0.7, side:THREE.DoubleSide, depthWrite:false}));
+vongCua1.rotation.x = -Math.PI/2; vongCua1.position.set(d1Cua.x, 0.06, d1Cua.z); scene.add(vongCua1);
+
 /* ================= NHÂN VẬT 3D — 1 CHỖ ĐỔI MẪU =================
    Thầy chốt Ready Player Me (người giống thật, mặt chi tiết).
    Muốn đổi/thêm avatar: thay file trong thư mục models/ rồi sửa 1 dòng
@@ -902,14 +916,14 @@ function joyPos(t){
   let dy = (t.clientY - (r.top + r.height/2)) / (r.height/2);
   const len = Math.hypot(dx, dy); if(len > 1){ dx/=len; dy/=len; }
   joy.x = dx; joy.y = dy;
-  stickEl.style.left = (39 + dx*38) + 'px';
-  stickEl.style.top = (39 + dy*38) + 'px';
+  stickEl.style.left = (47 + dx*47) + 'px';
+  stickEl.style.top = (47 + dy*47) + 'px';
 }
 joyEl.addEventListener('touchstart', e=>{ e.preventDefault(); joy.active = true; joy.id = e.changedTouches[0].identifier; joyPos(e.changedTouches[0]); }, {passive:false});
 joyEl.addEventListener('touchmove', e=>{ e.preventDefault();
   for(const t of e.changedTouches) if(t.identifier===joy.id) joyPos(t); }, {passive:false});
 const joyEnd = e=>{ for(const t of e.changedTouches) if(t.identifier===joy.id){
-  joy.active=false; joy.x=0; joy.y=0; stickEl.style.left='39px'; stickEl.style.top='39px'; } };
+  joy.active=false; joy.x=0; joy.y=0; stickEl.style.left='47px'; stickEl.style.top='47px'; } };
 joyEl.addEventListener('touchend', joyEnd); joyEl.addEventListener('touchcancel', joyEnd);
 
 /* Nút cảm ứng NHẢY / CHẠY (điện thoại) — hiện cùng lúc với cần joystick */
@@ -924,20 +938,28 @@ btnChay.addEventListener('pointerup', chayTat);
 btnChay.addEventListener('pointercancel', chayTat);
 btnChay.addEventListener('pointerleave', chayTat);
 
-/* Xoay camera bằng cách kéo trên màn hình (chuột hoặc ngón tay) — giống game Thung Lũng AI thật */
+/* Xoay camera bằng cách kéo trên màn hình trống (chuột hoặc ngón tay) — giống game Thung Lũng AI thật.
+   CHỐNG XOAY LINH TINH: chỉ nhận khi kéo bắt đầu đúng trên nền canvas (không phải nút/cần),
+   đang cầm cần joystick thì không xoay, và phải kéo quá 10px mới tính (chạm nhẹ/quẹt nhầm không xoay). */
 const gameEl = document.getElementById('game');
 gameEl.style.touchAction = 'none';
-let dangKeoCam = false, keoCamId = null, camXCu = 0, camYCu = 0;
+let dangKeoCam = false, keoCamId = null, camXCu = 0, camYCu = 0, keoCamDaVuot = false;
 gameEl.addEventListener('pointerdown', e=>{
   if(state.mode !== 'choi' || state.gameOpen) return;
-  dangKeoCam = true; keoCamId = e.pointerId; camXCu = e.clientX; camYCu = e.clientY;
+  if(joy.active) return; // đang cầm cần điều khiển thì không xoay camera
+  if(e.target !== renderer.domElement) return; // chỉ kéo trên màn hình trống
+  dangKeoCam = true; keoCamId = e.pointerId; camXCu = e.clientX; camYCu = e.clientY; keoCamDaVuot = false;
   try{ gameEl.setPointerCapture(e.pointerId); }catch(_){}
 });
 gameEl.addEventListener('pointermove', e=>{
   if(!dangKeoCam || e.pointerId !== keoCamId) return;
   const dx = e.clientX - camXCu, dy = e.clientY - camYCu;
-  state.camYaw -= dx * 0.005;
-  state.camPitch = Math.max(-1, Math.min(1.6, state.camPitch + dy * 0.008));
+  if(!keoCamDaVuot){
+    if(Math.hypot(dx, dy) < 10) return; // chưa kéo đủ xa thì chưa xoay
+    keoCamDaVuot = true; camXCu = e.clientX; camYCu = e.clientY; return;
+  }
+  state.camYaw -= dx * 0.003; // giảm độ nhạy: kéo 100px xoay ~17° (trước ~29°)
+  state.camPitch = Math.max(-1, Math.min(1.6, state.camPitch + dy * 0.005));
   camXCu = e.clientX; camYCu = e.clientY;
 });
 const ketThucKeoCam = e=>{ if(e.pointerId === keoCamId){ dangKeoCam = false; keoCamId = null; } };
@@ -1039,6 +1061,21 @@ function capNhatHint(){
     btnMoCua.style.display='none';
   }
 }
+/* La bàn chỉ hướng Cửa 1 đang mở (mũi tên xoay theo hướng cửa so với góc nhìn, kèm số mét) */
+function capNhatLaBan(){
+  const el = document.getElementById('la-ban');
+  if(state.mode !== 'choi' || state.gameOpen || state.dangTimThe || state.door1Done){ el.style.display = 'none'; return; }
+  const d1 = doorMeshes[0];
+  const dx = d1.x - state.x, dz = d1.z - state.z;
+  const dist = Math.hypot(dx, dz);
+  if(dist < 6){ el.style.display = 'none'; return; } // tới gần thì bảng gợi ý cửa lo phần còn lại
+  const yaw = state.ry + state.camYaw;
+  let rel = Math.atan2(dx, dz) - yaw;
+  while(rel > Math.PI) rel -= Math.PI*2; while(rel < -Math.PI) rel += Math.PI*2;
+  document.getElementById('mui-ten').style.transform = 'rotate(' + (-rel*180/Math.PI) + 'deg)';
+  document.getElementById('la-ban-chu').textContent = 'Cửa 1 đang mở • ' + Math.round(dist) + 'm';
+  el.style.display = 'block';
+}
 function moCuaGanNhat(){
   const near = cuaGanNhat();
   if(!near) return;
@@ -1051,7 +1088,7 @@ function tuMoCuaGanNhat(){
   // Nhả khóa: đã đi xa > 6 m khỏi cửa vừa đóng thì được tự mở lại
   if(state.tuMoCua && Math.hypot(state.x-state.tuMoCua.x, state.z-state.tuMoCua.z) > 6) state.tuMoCua = null;
   const near = cuaGanNhat();
-  if(!near || near.dist >= 2.2) return;
+  if(!near || near.dist >= 3.0) return; // đi sát trong 3 m là tự mở (đủ rộng để lái bằng cần joystick)
   if(!near.d.door.mo || state.door1Done) return; // cửa khóa thì không mở
   if(state.tuMoCua === near.d) return; // vừa đóng cửa này, chưa đi xa
   moCuaGanNhat();
@@ -1372,6 +1409,15 @@ function animate(){
   /* Mây trôi + cờ bay */
   clouds.forEach((c,i)=>{ c.position.x += dt*(0.4+i*0.15); if(c.position.x > 90) c.position.x = -90; });
   laCo.rotation.y = Math.sin(t*1.4)*0.12;
+  /* Cột sáng + vòng sáng Cửa 1 nhấp nháy nhẹ; xong Bài 1 thì tắt */
+  if(beamCua1){
+    beamCua1.visible = !state.door1Done;
+    vongCua1.visible = !state.door1Done;
+    if(!state.door1Done){
+      beamCua1.material.opacity = 0.16 + Math.sin(t*2)*0.07;
+      const s = 1 + Math.sin(t*2)*0.12; vongCua1.scale.set(s, s, 1);
+    }
+  }
 
   /* Di chuyển nhân vật */
   if(state.mode==='choi' && (!state.gameOpen || state.dangTimThe) && myChar){
@@ -1418,6 +1464,7 @@ function animate(){
     }
     dongBoViTri(now);
     capNhatHint();
+    capNhatLaBan(); // mũi tên chỉ hướng Cửa 1
     if(!state.gameOpen && !state.dangTimThe) tuMoCuaGanNhat(); // đi sát cửa mở là vào luôn, khỏi bấm E
     if(state.dangTimThe){
       kiemTraNhatThe();
@@ -1476,10 +1523,10 @@ function animate(){
     camera.lookAt(0, 0, 8); // nghieng xuong de thay ca khu khoi 6 sau cong
   } else if(myChar){
     const yaw = state.ry + state.camYaw; // kéo màn hình xoay góc nhìn, giống game Thung Lũng AI thật
-    const cx = state.x - Math.sin(yaw)*5.2;
-    const cz = state.z - Math.cos(yaw)*5.2;
-    camera.position.lerp(new THREE.Vector3(cx, 3.1 + state.camPitch, cz), Math.min(1, dt*6));
-    camera.lookAt(state.x, 1.3, state.z);
+    const cx = state.x - Math.sin(yaw)*7.8; // camera lùi xa hơn (trước 5,2 m): nhân vật nhỏ lại, nhìn rộng sân hơn
+    const cz = state.z - Math.cos(yaw)*7.8;
+    camera.position.lerp(new THREE.Vector3(cx, 4.0 + state.camPitch, cz), Math.min(1, dt*6));
+    camera.lookAt(state.x, 1.4, state.z);
   }
   renderer.render(scene, camera);
 }
