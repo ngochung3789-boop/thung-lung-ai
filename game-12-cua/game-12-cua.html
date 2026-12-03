@@ -17,7 +17,7 @@
 html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam Pro',system-ui,sans-serif;background:#87CEEB}
 #game{position:fixed;inset:0}
 #game canvas{display:block}
-#topbar{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:8px 10px;z-index:20;pointer-events:none}
+#topbar{position:fixed;top:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;row-gap:6px;padding:8px 10px;z-index:20;pointer-events:none}
 #topbar>*{pointer-events:auto}
 .pill{background:rgba(11,18,32,.82);color:#fff;border-radius:999px;padding:7px 13px;font-weight:800;font-size:14px;box-shadow:0 2px 10px rgba(0,0,0,.25);white-space:nowrap}
 .pill.gold{background:#C9A227;color:#1A2340}
@@ -33,6 +33,10 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 #btn-mo-cua{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:21;display:none;padding:14px 26px;font-size:19px;border-radius:16px}
 #joystick{position:fixed;left:18px;bottom:18px;width:128px;height:128px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);z-index:20;display:none;touch-action:none}
 #stick{position:absolute;left:39px;top:39px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+#touch-btns{position:fixed;right:16px;bottom:18px;z-index:20;display:none;gap:12px;align-items:flex-end}
+#touch-btns .tbtn{width:74px;height:74px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.22);color:#fff;font-weight:900;font-size:13px;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 2px 10px rgba(0,0,0,.3);touch-action:none;cursor:pointer}
+#touch-btns .tbtn .ico{font-size:26px;line-height:1}
+#touch-btns .tbtn.on{background:rgba(22,163,74,.8);border-color:#fff}
 #ctrl-hint{position:fixed;right:12px;bottom:12px;z-index:15;background:rgba(255,255,255,.85);border-radius:10px;padding:6px 10px;font-size:12px;font-weight:600;color:#334155;max-width:230px}
 .overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(8,15,30,.55);padding:14px}
 .card{background:#FFFDF5;border-radius:20px;max-width:620px;width:100%;max-height:92vh;overflow-y:auto;padding:22px 22px 20px;box-shadow:0 12px 40px rgba(0,0,0,.4)}
@@ -84,6 +88,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 #teacher-panel ul{margin:0;padding-left:18px;font-size:14px;line-height:1.7}
 .hidden{display:none!important}
 @media (max-width:640px){
+  #topbar{gap:6px;padding:6px 8px}
   .pill{font-size:12px;padding:6px 9px}
   .btn{font-size:12.5px;padding:7px 10px}
   #ctrl-hint{display:none}
@@ -109,6 +114,10 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 <button id="btn-mo-cua" class="btn green">🚪 Mở cửa Bài 1</button>
 
 <div id="joystick"><div id="stick"></div></div>
+<div id="touch-btns">
+  <button class="tbtn" id="btn-chay" type="button"><span class="ico">🏃</span><span>CHẠY</span></button>
+  <button class="tbtn" id="btn-nhay" type="button"><span class="ico">⬆️</span><span>NHẢY</span></button>
+</div>
 <div id="ctrl-hint">⌨️ Di chuyển: WASD / phím mũi tên • Chạy nhanh: Shift • Mở cửa: phím E • Nhảy: Space</div>
 
 <div id="teacher-panel">
@@ -142,6 +151,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
   <div class="card">
     <span class="badge blue">Cửa 1 — Bài 1 • 8.A1.1</span>
     <span class="badge green" id="badge-diem">⭐ 0 điểm</span>
+    <button class="btn white" id="btn-dong-game" type="button" style="float:right;padding:4px 12px">✕ Đóng</button>
     <h2 id="game-title">Máy làm được — Người làm được</h2>
     <div class="progress"><i id="game-progress"></i></div>
     <p class="sub" id="game-step" style="margin:0">Câu 1/9</p>
@@ -154,7 +164,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
   <div class="card">
     <h2>❓ Cách chơi</h2>
     <p>🕹️ <b>Di chuyển:</b> phím WASD hoặc mũi tên trên laptop; trên điện thoại thì kéo cần điều khiển ở góc trái dưới.</p>
-    <p>🚪 <b>Mở cửa:</b> đi tới gần cửa, bấm phím <b>E</b> hoặc nút <b>“Mở cửa”</b> trên màn hình.</p>
+    <p>🚪 <b>Mở cửa:</b> đi sát vào cửa là cửa tự mở; trên máy tính cũng có thể bấm phím <b>E</b> hoặc nút <b>“Mở cửa”</b>.</p>
     <p>👥 <b>Chơi cùng nhau:</b> mỗi bạn 1 nhân vật, cùng đi trong 1 sân trường. Bạn nào đang chơi sẽ hiện tên trên đầu nhân vật.</p>
     <p>🔒 <b>Các cửa khác</b> đang khóa, thầy sẽ mở dần sau mỗi bài học.</p>
     <p>👁 <b>Thầy:</b> bấm nút “Góc xem của thầy” để xem toàn cảnh sân và danh sách các bạn đang chơi.</p>
@@ -272,7 +282,7 @@ const state = {
   ten:"", gt:"nam", avatar:"m1", mode:"choi", daVao:false, // choi | xem
   x:0, z:18, ry:Math.PI, // quay mặt về phía bắc (các cửa)
   moving:false, walkPhase:0, jumping:0,
-  nearDoor:null, gameOpen:false, door1Done:false,
+  nearDoor:null, gameOpen:false, door1Done:false, tuMoCua:null, camYaw:0, camPitch:0,
   score:0, qIndex:0, startedAt:0, sound:true, dangTimThe:false, soSai:0, dangLam:-1,
   players:{}, myId:null, fbOk:false,
 };
@@ -902,6 +912,38 @@ const joyEnd = e=>{ for(const t of e.changedTouches) if(t.identifier===joy.id){
   joy.active=false; joy.x=0; joy.y=0; stickEl.style.left='39px'; stickEl.style.top='39px'; } };
 joyEl.addEventListener('touchend', joyEnd); joyEl.addEventListener('touchcancel', joyEnd);
 
+/* Nút cảm ứng NHẢY / CHẠY (điện thoại) — hiện cùng lúc với cần joystick */
+const touchBtnsEl = document.getElementById('touch-btns');
+if(matchMedia('(pointer: coarse)').matches || innerWidth < 760) touchBtnsEl.style.display = 'flex';
+const btnNhay = document.getElementById('btn-nhay'), btnChay = document.getElementById('btn-chay');
+btnNhay.addEventListener('pointerdown', e=>{ e.preventDefault(); if(state.jumping<=0) state.jumping = 0.001; }); // = phím Space
+const chayBat = e=>{ e.preventDefault(); keys['shift'] = true; btnChay.classList.add('on'); }; // giữ đè = chạy nhanh
+const chayTat = ()=>{ keys['shift'] = false; btnChay.classList.remove('on'); };
+btnChay.addEventListener('pointerdown', chayBat);
+btnChay.addEventListener('pointerup', chayTat);
+btnChay.addEventListener('pointercancel', chayTat);
+btnChay.addEventListener('pointerleave', chayTat);
+
+/* Xoay camera bằng cách kéo trên màn hình (chuột hoặc ngón tay) — giống game Thung Lũng AI thật */
+const gameEl = document.getElementById('game');
+gameEl.style.touchAction = 'none';
+let dangKeoCam = false, keoCamId = null, camXCu = 0, camYCu = 0;
+gameEl.addEventListener('pointerdown', e=>{
+  if(state.mode !== 'choi' || state.gameOpen) return;
+  dangKeoCam = true; keoCamId = e.pointerId; camXCu = e.clientX; camYCu = e.clientY;
+  try{ gameEl.setPointerCapture(e.pointerId); }catch(_){}
+});
+gameEl.addEventListener('pointermove', e=>{
+  if(!dangKeoCam || e.pointerId !== keoCamId) return;
+  const dx = e.clientX - camXCu, dy = e.clientY - camYCu;
+  state.camYaw -= dx * 0.005;
+  state.camPitch = Math.max(-1, Math.min(1.6, state.camPitch + dy * 0.008));
+  camXCu = e.clientX; camYCu = e.clientY;
+});
+const ketThucKeoCam = e=>{ if(e.pointerId === keoCamId){ dangKeoCam = false; keoCamId = null; } };
+gameEl.addEventListener('pointerup', ketThucKeoCam);
+gameEl.addEventListener('pointercancel', ketThucKeoCam);
+
 /* ---------- Firebase: nhiều người chơi ---------- */
 let db = null, myRef = null, remoteChars = {}, fbStarted = false;
 function khoiDongFirebase(){
@@ -989,7 +1031,7 @@ function capNhatHint(){
     hintEl.style.display='block';
     hintEl.textContent = state.door1Done
       ? '✅ Cửa 1 khối 8 đã xong — ' + CAU_CHOT
-      : '🚪 Cửa 1 khối 8: ' + d.ten + ' — bấm E hoặc nút dưới để vào chơi';
+      : '🚪 Cửa 1 khối 8: ' + d.ten + ' — đi sát vào là mở cửa (máy tính bấm E hoặc nút dưới)';
     if(!state.door1Done) btnMoCua.style.display='block';
   } else {
     hintEl.style.display='block';
@@ -1003,6 +1045,17 @@ function moCuaGanNhat(){
   if(near.d.door.mo && !state.door1Done) moTroChoiBai1();
 }
 btnMoCua.addEventListener('click', ()=>moCuaGanNhat());
+
+/* Tự mở cửa khi đi sát (điện thoại không có phím E) — cùng đường mở với phím E */
+function tuMoCuaGanNhat(){
+  // Nhả khóa: đã đi xa > 6 m khỏi cửa vừa đóng thì được tự mở lại
+  if(state.tuMoCua && Math.hypot(state.x-state.tuMoCua.x, state.z-state.tuMoCua.z) > 6) state.tuMoCua = null;
+  const near = cuaGanNhat();
+  if(!near || near.dist >= 2.2) return;
+  if(!near.d.door.mo || state.door1Done) return; // cửa khóa thì không mở
+  if(state.tuMoCua === near.d) return; // vừa đóng cửa này, chưa đi xa
+  moCuaGanNhat();
+}
 
 /* ---------- Trò chơi Cửa 1 ---------- */
 const ovGame = document.getElementById('ov-game');
@@ -1204,7 +1257,11 @@ function dongTroChoi(){
   state.gameOpen = false;
   state.dangTimThe = false;
   datTheViec(false);
+  // Ghi nhớ cửa vừa chơi: còn đứng sát đó thì không tự mở lại, phải đi xa > 6 m
+  const near = cuaGanNhat();
+  if(near) state.tuMoCua = near.d;
 }
+document.getElementById('btn-dong-game').addEventListener('click', dongTroChoi);
 
 /* ---------- Góc xem của thầy / trợ giúp ---------- */
 let xemThay = false;
@@ -1328,7 +1385,7 @@ function animate(){
     state.moving = len > 0.15;
     if(state.moving){
       mx/=Math.max(1,len); mz/=Math.max(1,len);
-      const nhanh = (keys['shift']) ? 9 : 6;
+      const nhanh = (keys['shift'] || (joy.active && Math.hypot(joy.x, joy.y) > 0.92)) ? 9 : 6; // giữ CHẠY hoặc đẩy cần hết cỡ = chạy nhanh
       state.x += mx*nhanh*dt;
       state.z += mz*nhanh*dt;
       state.x = Math.max(YARD.xMin, Math.min(YARD.xMax, state.x));
@@ -1361,6 +1418,7 @@ function animate(){
     }
     dongBoViTri(now);
     capNhatHint();
+    if(!state.gameOpen && !state.dangTimThe) tuMoCuaGanNhat(); // đi sát cửa mở là vào luôn, khỏi bấm E
     if(state.dangTimThe){
       kiemTraNhatThe();
       theViec3D.forEach(it=>{
@@ -1417,9 +1475,10 @@ function animate(){
     camera.position.lerp(new THREE.Vector3(0, 45, 55), Math.min(1, dt*2));
     camera.lookAt(0, 0, 8); // nghieng xuong de thay ca khu khoi 6 sau cong
   } else if(myChar){
-    const cx = state.x - Math.sin(state.ry)*5.2;
-    const cz = state.z - Math.cos(state.ry)*5.2;
-    camera.position.lerp(new THREE.Vector3(cx, 3.1, cz), Math.min(1, dt*6));
+    const yaw = state.ry + state.camYaw; // kéo màn hình xoay góc nhìn, giống game Thung Lũng AI thật
+    const cx = state.x - Math.sin(yaw)*5.2;
+    const cz = state.z - Math.cos(yaw)*5.2;
+    camera.position.lerp(new THREE.Vector3(cx, 3.1 + state.camPitch, cz), Math.min(1, dt*6));
     camera.lookAt(state.x, 1.3, state.z);
   }
   renderer.render(scene, camera);
