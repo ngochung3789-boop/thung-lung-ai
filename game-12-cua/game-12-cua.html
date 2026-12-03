@@ -287,7 +287,7 @@ const state = {
   ten:"", gt:"nam", avatar:"m1", mode:"choi", daVao:false, // choi | xem
   x:0, z:18, ry:Math.PI, // quay mặt về phía bắc (các cửa)
   moving:false, walkPhase:0, jumping:0,
-  nearDoor:null, gameOpen:false, door1Done:false, tuMoCua:null, camYaw:0, camPitch:0,
+  nearDoor:null, gameOpen:false, door1Done:false, tuMoCua:null, camYawAbs:Math.PI, camPitch:0, // camYawAbs: goc TUYET DOI cua camera (PI = camera o phia nam nhin ve bac) — tach khoi huong nhan vat de dieu khien theo man hinh
   score:0, qIndex:0, startedAt:0, sound:true, dangTimThe:false, soSai:0, dangLam:-1,
   players:{}, myId:null, fbOk:false,
 };
@@ -958,7 +958,7 @@ gameEl.addEventListener('pointermove', e=>{
     if(Math.hypot(dx, dy) < 10) return; // chưa kéo đủ xa thì chưa xoay
     keoCamDaVuot = true; camXCu = e.clientX; camYCu = e.clientY; return;
   }
-  state.camYaw -= dx * 0.003; // giảm độ nhạy: kéo 100px xoay ~17° (trước ~29°)
+  state.camYawAbs -= dx * 0.003; // giảm độ nhạy: kéo 100px xoay ~17° (trước ~29°)
   state.camPitch = Math.max(-1, Math.min(1.6, state.camPitch + dy * 0.005));
   camXCu = e.clientX; camYCu = e.clientY;
 });
@@ -1069,7 +1069,7 @@ function capNhatLaBan(){
   const dx = d1.x - state.x, dz = d1.z - state.z;
   const dist = Math.hypot(dx, dz);
   if(dist < 6){ el.style.display = 'none'; return; } // tới gần thì bảng gợi ý cửa lo phần còn lại
-  const yaw = state.ry + state.camYaw;
+  const yaw = state.camYawAbs; // góc nhìn tuyệt đối của camera (nhân vật quay không làm la bàn lệch)
   let rel = Math.atan2(dx, dz) - yaw;
   while(rel > Math.PI) rel -= Math.PI*2; while(rel < -Math.PI) rel += Math.PI*2;
   document.getElementById('mui-ten').style.transform = 'rotate(' + (-rel*180/Math.PI) + 'deg)';
@@ -1421,12 +1421,17 @@ function animate(){
 
   /* Di chuyển nhân vật */
   if(state.mode==='choi' && (!state.gameOpen || state.dangTimThe) && myChar){
-    let mx = 0, mz = 0;
-    if(keys['w']||keys['arrowup']) mz -= 1;
-    if(keys['s']||keys['arrowdown']) mz += 1;
-    if(keys['a']||keys['arrowleft']) mx -= 1;
-    if(keys['d']||keys['arrowright']) mx += 1;
-    if(joy.active){ mx += joy.x; mz += joy.y; }
+    // Nhập theo MÀN HÌNH: tiến (W / cần lên) = lên màn hình, phải (D / cần phải) = phải màn hình
+    let tien = 0, phai = 0; // tien: + = về phía trên màn hình; phai: + = về phía phải màn hình
+    if(keys['w']||keys['arrowup']) tien += 1;
+    if(keys['s']||keys['arrowdown']) tien -= 1;
+    if(keys['d']||keys['arrowright']) phai += 1;
+    if(keys['a']||keys['arrowleft']) phai -= 1;
+    if(joy.active){ tien += -joy.y; phai += joy.x; } // cần lên: joy.y âm → tiến + ; cần phải: joy.x + → phải +
+    // Xoay vector nhập theo góc camera tuyệt đối → hướng di chuyển trong thế giới
+    const sA = Math.sin(state.camYawAbs), cA = Math.cos(state.camYawAbs);
+    let mx = tien*sA + phai*(-cA);
+    let mz = tien*cA + phai*sA;
     const len = Math.hypot(mx, mz);
     state.moving = len > 0.15;
     if(state.moving){
@@ -1522,7 +1527,7 @@ function animate(){
     camera.position.lerp(new THREE.Vector3(0, 45, 55), Math.min(1, dt*2));
     camera.lookAt(0, 0, 8); // nghieng xuong de thay ca khu khoi 6 sau cong
   } else if(myChar){
-    const yaw = state.ry + state.camYaw; // kéo màn hình xoay góc nhìn, giống game Thung Lũng AI thật
+    const yaw = state.camYawAbs; // góc tuyệt đối của camera — nhân vật quay KHÔNG kéo camera theo nữa
     const cx = state.x - Math.sin(yaw)*7.8; // camera lùi xa hơn (trước 5,2 m): nhân vật nhỏ lại, nhìn rộng sân hơn
     const cz = state.z - Math.cos(yaw)*7.8;
     camera.position.lerp(new THREE.Vector3(cx, 4.0 + state.camPitch, cz), Math.min(1, dt*6));
