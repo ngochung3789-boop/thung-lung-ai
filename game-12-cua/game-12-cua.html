@@ -166,7 +166,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 <div class="overlay" id="ov-entry">
   <div class="card">
     <h1>🚪 Game 48 Cửa — 4 Khối</h1>
-    <p><b>Đi vào chơi, chơi xong là hiểu bài!</b> Có 48 cửa — mỗi khối 12 bài. Hôm nay mới mở <b>Cửa 1 khối 8</b>, các cửa sau thầy sẽ mở dần.</p>
+    <p><b>Đi vào chơi, chơi xong là hiểu bài!</b> Có 48 cửa — mỗi khối 12 bài. Tất cả 47 bài đã mở — vào cửa nào cũng được.</p>
     <label style="font-weight:800">Tên của em là:</label>
     <input class="big-input" id="inp-ten" maxlength="20" placeholder="Ví dụ: An" autocomplete="off">
     <label style="font-weight:800">Chọn nhân vật của em:</label>
@@ -200,10 +200,10 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
   <div class="card">
     <h2>❓ Cách chơi</h2>
     <p>🕹️ <b>Di chuyển:</b> phím WASD hoặc mũi tên trên laptop; trên điện thoại thì kéo cần điều khiển ở góc trái dưới. Kéo trên màn hình trống để xoay góc nhìn (kéo nhẹ không xoay, phải kéo rõ mới xoay).</p>
-    <p>🧭 <b>Tìm Cửa 1:</b> nhìn mũi tên la bàn ở giữa màn hình — mũi tên chỉ hướng Cửa 1 đang mở, kèm số mét còn lại. Cửa 1 ở cuối dãy cửa màu XANH bên trái (phía tây), có cột sáng vàng chiếu lên trời, dễ thấy từ cổng trường.</p>
+    <p>🧭 <b>Tìm cửa đang mở:</b> nhìn mũi tên la bàn ở giữa màn hình — mũi tên chỉ hướng cửa đang mở gần nhất chưa xong, kèm số mét còn lại. Tất cả các cửa đều đã mở, đi sát cửa nào cũng vào được.</p>
     <p>🚪 <b>Mở cửa:</b> đi sát vào cửa là cửa tự mở; trên máy tính cũng có thể bấm phím <b>E</b> hoặc nút <b>“Mở cửa”</b>.</p>
     <p>👥 <b>Chơi cùng nhau:</b> mỗi bạn 1 nhân vật, cùng đi trong 1 sân trường. Bạn nào đang chơi sẽ hiện tên trên đầu nhân vật.</p>
-    <p>🔒 <b>Các cửa khác</b> đang khóa, thầy sẽ mở dần sau mỗi bài học.</p>
+    <p>🚪 <b>Tất cả các cửa</b> đã mở — vào cửa nào cũng được, chơi bài nào cũng được.</p>
     <p>👁 <b>Thầy:</b> bấm nút “Góc xem của thầy” để xem toàn cảnh sân và danh sách các bạn đang chơi.</p>
     <div class="row"><button class="btn green" id="btn-dong-hd">Đã hiểu</button></div>
   </div>
@@ -239,7 +239,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 /* =====================================================================
-   GAME 48 CỬA — 4 KHỐI (mẫu thử: chỉ mở Cửa 1 khối 8)
+   GAME 48 CỬA — 4 KHỐI
    Bài 1 lớp 8 — 8.A1.1: Những lĩnh vực AI không thể thay thế con người
    Nguồn nội dung: sách 301 + KHBD Bài 1 lớp 8 (PL1). Không bịa YCCĐ.
    Chỉ lấy tên người chơi. Không thu thập vị trí/danh bạ/ảnh hay dữ liệu
@@ -262,59 +262,59 @@ var FB_ROOT = "hd3-bai4/game12cua";
 const ZONES = [
  {kho:8, mau:0x2563EB, css:"#2563EB", ten:"KHU KHỐI 8", ds:[
   {n:1, ma:"8.A1.1", ten:"AI không thay được người", mo:true},
-  {n:2, ma:"8.A1.2", ten:"Rủi ro lạm dụng AI tạo sinh", mo:false},
-  {n:3, ma:"8.A2.1", ten:"AI thu thập dữ liệu cá nhân", mo:false},
+  {n:2, ma:"8.A1.2", ten:"Rủi ro lạm dụng AI tạo sinh", mo:true},
+  {n:3, ma:"8.A2.1", ten:"AI thu thập dữ liệu cá nhân", mo:true},
   {n:4, ma:"8.A2.2", ten:"AI theo dõi người dùng", mo:false},
-  {n:5, ma:"8.A3.1", ten:"Người dùng và người tạo AI", mo:false},
-  {n:6, ma:"8.A3.2", ten:"Trách nhiệm pháp lý của AI", mo:false},
-  {n:7, ma:"8.A3.3", ten:"Trách nhiệm giải trình khi dùng AI", mo:false},
-  {n:8, ma:"8.B2.1", ten:"Bảo vệ dữ liệu cá nhân", mo:false},
-  {n:9, ma:"8.B3.1", ten:"Nguyên tắc đạo đức khi dùng AI", mo:false},
-  {n:10, ma:"8.C1.1", ten:"Máy tính nghe, đọc, nhìn", mo:false},
-  {n:11, ma:"8.D2.1", ten:"Kịch bản hội thoại chatbot", mo:false},
-  {n:12, ma:"8.D1.1", ten:"Lập kế hoạch dự án AI", mo:false},
+  {n:5, ma:"8.A3.1", ten:"Người dùng và người tạo AI", mo:true},
+  {n:6, ma:"8.A3.2", ten:"Trách nhiệm pháp lý của AI", mo:true},
+  {n:7, ma:"8.A3.3", ten:"Trách nhiệm giải trình khi dùng AI", mo:true},
+  {n:8, ma:"8.B2.1", ten:"Bảo vệ dữ liệu cá nhân", mo:true},
+  {n:9, ma:"8.B3.1", ten:"Nguyên tắc đạo đức khi dùng AI", mo:true},
+  {n:10, ma:"8.C1.1", ten:"Máy tính nghe, đọc, nhìn", mo:true},
+  {n:11, ma:"8.D2.1", ten:"Kịch bản hội thoại chatbot", mo:true},
+  {n:12, ma:"8.D1.1", ten:"Lập kế hoạch dự án AI", mo:true},
  ]},
  {kho:6, mau:0x16A34A, css:"#16A34A", ten:"KHU KHỐI 6", ds:[
-  {n:1, ma:"6.A1.1", ten:"AI do con người tạo ra", mo:false},
-  {n:2, ma:"6.A1.2", ten:"AI làm theo lập trình sẵn", mo:false},
-  {n:3, ma:"6.A1.3", ten:"Kiểm tra kết quả AI đưa ra", mo:false},
-  {n:4, ma:"6.A3.1", ten:"Quyết định với AI hỗ trợ", mo:false},
-  {n:5, ma:"6.A3.2", ten:"AI hỗ trợ học tập", mo:false},
-  {n:6, ma:"6.C1.2", ten:"Tác động của AI với gia đình", mo:false},
-  {n:7, ma:"6.C2.1", ten:"Nhận biết công cụ có AI", mo:false},
-  {n:8, ma:"6.C2.2", ten:"Công cụ AI thông dụng", mo:false},
-  {n:9, ma:"6.C3.1", ten:"Công nghệ AI quen thuộc", mo:false},
-  {n:10, ma:"6.C1.1", ten:"Dữ liệu và thuật toán", mo:false},
-  {n:11, ma:"6.D1.1", ten:"Nên và không nên dùng AI", mo:false},
-  {n:12, ma:"6.D2.1", ten:"Giới hạn của AI", mo:false},
+  {n:1, ma:"6.A1.1", ten:"AI do con người tạo ra", mo:true},
+  {n:2, ma:"6.A1.2", ten:"AI làm theo lập trình sẵn", mo:true},
+  {n:3, ma:"6.A1.3", ten:"Kiểm tra kết quả AI đưa ra", mo:true},
+  {n:4, ma:"6.A3.1", ten:"Quyết định với AI hỗ trợ", mo:true},
+  {n:5, ma:"6.A3.2", ten:"AI hỗ trợ học tập", mo:true},
+  {n:6, ma:"6.C1.2", ten:"Tác động của AI với gia đình", mo:true},
+  {n:7, ma:"6.C2.1", ten:"Nhận biết công cụ có AI", mo:true},
+  {n:8, ma:"6.C2.2", ten:"Công cụ AI thông dụng", mo:true},
+  {n:9, ma:"6.C3.1", ten:"Công nghệ AI quen thuộc", mo:true},
+  {n:10, ma:"6.C1.1", ten:"Dữ liệu và thuật toán", mo:true},
+  {n:11, ma:"6.D1.1", ten:"Nên và không nên dùng AI", mo:true},
+  {n:12, ma:"6.D2.1", ten:"Giới hạn của AI", mo:true},
  ]},
  {kho:7, mau:0xEA580C, css:"#EA580C", ten:"KHU KHỐI 7", ds:[
-  {n:1, ma:"7.A1.1", ten:"Con người quyết định tối cao", mo:false},
-  {n:2, ma:"7.A1.2", ten:"Hậu quả khi không kiểm tra AI", mo:false},
-  {n:3, ma:"7.A2.1", ten:"Rủi ro khi phó thác cho AI", mo:false},
-  {n:4, ma:"7.A2.2", ten:"Ngăn chặn công cụ AI có hại", mo:false},
-  {n:5, ma:"7.A3.1", ten:"Quyền tự chủ của con người", mo:false},
-  {n:6, ma:"7.A3.2", ten:"Bảo vệ quyền tự chủ", mo:false},
-  {n:7, ma:"7.B2.1", ten:"Đánh giá ứng dụng AI", mo:false},
-  {n:8, ma:"7.B2.2", ten:"Môi trường công nghệ lành mạnh", mo:false},
-  {n:9, ma:"7.B3.1", ten:"Dùng AI có trách nhiệm", mo:false},
-  {n:10, ma:"7.C4.1", ten:"Đạo đức từ dữ liệu huấn luyện", mo:false},
-  {n:11, ma:"7.C5.1", ten:"AI học như thế nào", mo:false},
-  {n:12, ma:"7.D1.1", ten:"Dự án AI cho cộng đồng", mo:false},
+  {n:1, ma:"7.A1.1", ten:"Con người quyết định tối cao", mo:true},
+  {n:2, ma:"7.A1.2", ten:"Hậu quả khi không kiểm tra AI", mo:true},
+  {n:3, ma:"7.A2.1", ten:"Rủi ro khi phó thác cho AI", mo:true},
+  {n:4, ma:"7.A2.2", ten:"Ngăn chặn công cụ AI có hại", mo:true},
+  {n:5, ma:"7.A3.1", ten:"Quyền tự chủ của con người", mo:true},
+  {n:6, ma:"7.A3.2", ten:"Bảo vệ quyền tự chủ", mo:true},
+  {n:7, ma:"7.B2.1", ten:"Đánh giá ứng dụng AI", mo:true},
+  {n:8, ma:"7.B2.2", ten:"Môi trường công nghệ lành mạnh", mo:true},
+  {n:9, ma:"7.B3.1", ten:"Dùng AI có trách nhiệm", mo:true},
+  {n:10, ma:"7.C4.1", ten:"Đạo đức từ dữ liệu huấn luyện", mo:true},
+  {n:11, ma:"7.C5.1", ten:"AI học như thế nào", mo:true},
+  {n:12, ma:"7.D1.1", ten:"Dự án AI cho cộng đồng", mo:true},
  ]},
  {kho:9, mau:0x7C3AED, css:"#7C3AED", ten:"KHU KHỐI 9", ds:[
   {n:1, ma:"9.A1.1", ten:"Thách thức trong kỉ nguyên số", mo:true}, // HT-9A11: mo cua 1 khoi 9 (theo thiet ke §1.3: 4 cua so 1 cua 4 khoi deu mo)
-  {n:2, ma:"9.A2.1", ten:"AI thay đổi xã hội", mo:false},
-  {n:3, ma:"9.A2.2", ten:"Thiên vị, thành kiến của AI", mo:false},
-  {n:4, ma:"9.A3.1", ten:"Năng lực con người cần rèn", mo:false},
-  {n:5, ma:"9.A3.2", ten:"Mục tiêu học tập với AI", mo:false},
-  {n:6, ma:"9.A3.3", ten:"AI phát triển năng khiếu", mo:false},
-  {n:7, ma:"9.A3.4", ten:"AI và nghề nghiệp tương lai", mo:false},
-  {n:8, ma:"9.B2.1", ten:"Người dùng chịu trách nhiệm", mo:false},
-  {n:9, ma:"9.B2.2", ten:"Giám sát lỗi thuật toán", mo:false},
-  {n:10, ma:"9.B2.3", ten:"Nhận biết Deepfake", mo:false},
-  {n:11, ma:"9.B3.1", ten:"AI tôn trọng đa dạng văn hóa", mo:false},
-  {n:12, ma:"9.D1.1", ten:"Đồng sáng tạo cùng AI", mo:false},
+  {n:2, ma:"9.A2.1", ten:"AI thay đổi xã hội", mo:true},
+  {n:3, ma:"9.A2.2", ten:"Thiên vị, thành kiến của AI", mo:true},
+  {n:4, ma:"9.A3.1", ten:"Năng lực con người cần rèn", mo:true},
+  {n:5, ma:"9.A3.2", ten:"Mục tiêu học tập với AI", mo:true},
+  {n:6, ma:"9.A3.3", ten:"AI phát triển năng khiếu", mo:true},
+  {n:7, ma:"9.A3.4", ten:"AI và nghề nghiệp tương lai", mo:true},
+  {n:8, ma:"9.B2.1", ten:"Người dùng chịu trách nhiệm", mo:true},
+  {n:9, ma:"9.B2.2", ten:"Giám sát lỗi thuật toán", mo:true},
+  {n:10, ma:"9.B2.3", ten:"Nhận biết Deepfake", mo:true},
+  {n:11, ma:"9.B3.1", ten:"AI tôn trọng đa dạng văn hóa", mo:true},
+  {n:12, ma:"9.D1.1", ten:"Đồng sáng tạo cùng AI", mo:true},
  ]},
 ];
 const YARD = {xMin:-48, xMax:48, zMin:-24, zMax:36};
@@ -8887,17 +8887,13 @@ function vaoChoi(ten, avatarId, mode){
   sessionStorage.setItem('g12cua-id', state.myId);
   localStorage.setItem('g12cua-ten', state.ten);
   localStorage.setItem('g12cua-av', state.avatar);
-  // B2: nap tien do + ap luat mo cua (4 cua so 1 mo san; cua sau mo khi bai JSON ke truoc cung khoi da xong)
+  // MO-HET-CUA 05/12/2026 (thay chot: mo het 47 cua cho moi nguoi): nap tien do + mo tat ca cua co bai JSON rieng, khong doi bai truoc da xong
   try{ state.cuaDaXong = JSON.parse(localStorage.getItem('g12cua-tien-do-v1') || '{}') || {}; }catch(e){ state.cuaDaXong = {}; }
   doorMeshes.forEach(e => {
     const bai = BAI_THEO_MA[e.door.ma];
     let mo = false;
     if(bai && e.door.n === bai.cua){ // cua vat ly co bai JSON rieng; cua vat ly 4 khoi 8 (ma 8.A2.2) tra ve bai gop cua 3 -> n != cua -> giu dong, bien gop lam o luot sau
-      if(bai.cua === 1) mo = true;
-      else {
-        const truoc = LESSONS.filter(b => b.khoi === bai.khoi && b.cua < bai.cua).sort((a, b) => b.cua - a.cua)[0]; // bai ke truoc theo thu tu JSON (khoi 8 khong co cua 4: bai truoc cua 5 la bai gop cua 3)
-        if(truoc){ const maTruoc = Array.isArray(truoc.ma) ? truoc.ma[0] : truoc.ma; mo = !!state.cuaDaXong[maTruoc]; }
-      }
+      mo = true; // mo het, khong doi bai truoc da xong
     }
     e.door.mo = mo;
     if(mo && e.panel) e.panel.material = new THREE.MeshStandardMaterial({color:0x16A34A, roughness:0.5, emissive:0x14532D, emissiveIntensity:0.55}); // doi panel sang xanh mo (ve lai bien day du o B4/B7)
@@ -9059,7 +9055,7 @@ function animate(){
     }
     dongBoViTri(now);
     capNhatHint();
-    capNhatLaBan(); // mũi tên chỉ hướng Cửa 1
+    capNhatLaBan(); // mũi tên chỉ hướng cửa đang mở gần nhất chưa xong
     if(!state.gameOpen && !state.dangTimThe) tuMoCuaGanNhat(); // đi sát cửa mở là vào luôn, khỏi bấm E
     if(state.dangTimThe){
       if(state.inVienTuong){
