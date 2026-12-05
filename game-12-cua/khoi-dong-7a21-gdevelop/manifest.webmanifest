@@ -1,0 +1,12 @@
+{
+  "name": "AI chon ho hay minh tu quyet",
+  "short_name": "AI chon ho hay minh tu quyet",
+  "id": "com.caominh.ai-chon-ho",
+  "description": "Tro khoi dong Bai 3 lop 7 - Nhan dien tac hai cua viec pho thac hoan toan cho AI",
+  "orientation": "landscape",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "black",
+  "categories": ["games", "entertainment"],
+  "icons": []
+}
