@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Thám tử kiểm chứng — Bài 3 lớp 6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --navy:#0d2242;
+    --navy-2:#12305e;
+    --navy-deep:#081831;
+    --yellow:#ffc81f;
+    --yellow-dark:#e0a800;
+    --green:#1fae54;
+    --green-dark:#14803d;
+    --red:#e23b3b;
+    --red-dark:#b92c2c;
+    --amber:#f5a623;
+    --amber-dark:#c47f0a;
+    --bg:#eef2f9;
+    --card:#ffffff;
+    --ink:#12233f;
+    --ink-soft:#43536e;
+    --line:#d5ddef;
+    --ok-bg:#e6f7ec;
+    --bad-bg:#fdecec;
+    --shadow:0 10px 28px rgba(13,34,66,.16);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#081831;
+      --card:#10294f;
+      --ink:#f2f6ff;
+      --ink-soft:#b9c8e4;
+      --line:#2a4470;
+      --ok-bg:#0f3d24;
+      --bad-bg:#4a1d1d;
+      --shadow:0 10px 28px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    min-height:100dvh;
+  }
+  button{font-family:inherit;cursor:pointer;min-height:48px;}
+  .wrap{max-width:640px;margin:0 auto;padding:16px 16px 40px;}
+  .screen{display:none;}
+  .screen.active{display:block;animation:fadeIn .25s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion: reduce){
+    .screen.active{animation:none;}
+    .shake{animation:none !important;}
+  }
+
+  /* ---------- Màn hình bắt đầu ---------- */
+  .hero{
+    background:var(--navy);
+    color:#fff;
+    border-radius:24px;
+    padding:28px 20px 24px;
+    text-align:center;
+    box-shadow:var(--shadow);
+    border-bottom:6px solid var(--yellow);
+  }
+  @media (prefers-color-scheme: dark){ .hero{background:var(--navy-2);} }
+  .badge-icon{
+    width:84px;height:84px;margin:0 auto 10px;
+    background:var(--yellow);
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 6px 0 var(--yellow-dark);
+  }
+  .badge-icon svg{width:52px;height:52px;}
+  h1.title{
+    margin:6px 0 8px;
+    font-size:clamp(30px,8.5vw,44px);
+    font-weight:900;
+    letter-spacing:.5px;
+    line-height:1.12;
+    text-transform:uppercase;
+  }
+  h1.title .hl{color:var(--yellow);}
+  .subtitle{margin:0;font-size:clamp(15px,4.2vw,18px);font-weight:600;color:#dbe7ff;line-height:1.45;}
+  .howto{
+    background:var(--card);
+    border:2px dashed var(--yellow-dark);
+    border-radius:var(--radius);
+    padding:14px 16px;
+    margin:16px 0 4px;
+    font-size:16px;line-height:1.55;
+    box-shadow:var(--shadow);
+  }
+  .howto strong{color:var(--navy);}
+  @media (prefers-color-scheme: dark){ .howto strong{color:var(--yellow);} }
+  .pick-label{font-size:18px;font-weight:800;margin:18px 0 10px;text-align:center;}
+  .group-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .group-btn{
+    border:none;border-radius:16px;
+    background:var(--navy);color:#fff;
+    font-size:22px;font-weight:800;
+    padding:18px 10px;
+    box-shadow:0 5px 0 var(--navy-deep);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .group-btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--navy-deep);}
+  .group-btn .sub{display:block;font-size:13px;font-weight:600;color:var(--yellow);margin-top:2px;}
+  .row-btns{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;}
+  .btn{
+    border:none;border-radius:14px;
+    font-size:17px;font-weight:800;
+    padding:14px 18px;
+    flex:1 1 auto;
+  }
+  .btn-yellow{background:var(--yellow);color:#231a00;box-shadow:0 4px 0 var(--yellow-dark);}
+  .btn-yellow:active{transform:translateY(3px);box-shadow:0 1px 0 var(--yellow-dark);}
+  .btn-outline{background:transparent;color:var(--ink);border:2px solid var(--line);}
+  .btn-navy{background:var(--navy);color:#fff;box-shadow:0 4px 0 var(--navy-deep);}
+  .btn-navy:active{transform:translateY(3px);box-shadow:0 1px 0 var(--navy-deep);}
+  .btn-red{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-dark);}
+  .btn:disabled{opacity:.55;cursor:default;}
+  .last-group{
+    display:none;margin-top:14px;text-align:center;font-size:15px;color:var(--ink-soft);
+  }
+  .last-group.show{display:block;}
+  .last-group b{color:var(--ink);}
+
+  /* ---------- Màn hình chơi ---------- */
+  .hud{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin-bottom:14px;
+  }
+  .hud .chip{
+    background:var(--navy);color:#fff;border-radius:12px;
+    padding:9px 12px;font-weight:800;font-size:16px;
+    display:flex;align-items:center;gap:6px;
+  }
+  .hud .chip.score{background:var(--yellow);color:#231a00;}
+  .hud .chip.timer{background:var(--card);color:var(--ink);border:2px solid var(--line);}
+  .hud .chip .lbl{font-size:12px;font-weight:600;opacity:.85;text-transform:uppercase;letter-spacing:.4px;}
+  .hud .grow{flex:1 1 auto;}
+  .btn-change{
+    border:2px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:12px;font-weight:700;font-size:15px;padding:8px 14px;min-height:44px;
+  }
+  .progress-track{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:16px;}
+  .progress-fill{height:100%;background:var(--yellow);width:0%;transition:width .35s ease;}
+  .ai-card{
+    background:var(--card);border-radius:var(--radius);
+    border:3px solid var(--navy);
+    box-shadow:var(--shadow);
+    padding:20px 18px 16px;
+    position:relative;
+  }
+  @media (prefers-color-scheme: dark){ .ai-card{border-color:var(--yellow);} }
+  .ai-tag{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--navy);color:#fff;
+    font-weight:800;font-size:15px;
+    padding:7px 14px;border-radius:99px;
+    margin-bottom:12px;
+  }
+  .ai-tag .dot{width:10px;height:10px;border-radius:50%;background:var(--yellow);}
+  .ai-text{font-size:clamp(21px,6vw,26px);font-weight:700;line-height:1.45;margin:0 0 12px;}
+  .hint-line{
+    font-size:14.5px;color:var(--ink-soft);line-height:1.5;
+    border-top:1px dashed var(--line);padding-top:10px;margin:0;
+  }
+  .hint-line b{color:var(--ink);}
+  .verdicts{display:grid;gap:12px;margin-top:16px;}
+  @media (min-width:520px){ .verdicts{grid-template-columns:1fr 1fr 1fr;} }
+  .verdict-btn{
+    border:none;border-radius:16px;color:#fff;
+    font-size:22px;font-weight:900;letter-spacing:.4px;
+    padding:20px 8px;line-height:1.2;
+  }
+  .verdict-btn small{display:block;font-size:13px;font-weight:600;opacity:.9;margin-top:3px;letter-spacing:0;}
+  .v-true{background:var(--green);box-shadow:0 5px 0 var(--green-dark);}
+  .v-false{background:var(--red);box-shadow:0 5px 0 var(--red-dark);}
+  .v-unsure{background:var(--amber);box-shadow:0 5px 0 var(--amber-dark);color:#2b1c00;}
+  .verdict-btn:active{transform:translateY(4px);}
+  .verdict-btn:disabled{opacity:.45;cursor:default;transform:none;}
+  .verdict-btn.picked{opacity:1;outline:4px solid var(--navy);outline-offset:2px;}
+  @media (prefers-color-scheme: dark){ .verdict-btn.picked{outline-color:#fff;} }
+  .feedback{
+    display:none;margin-top:16px;border-radius:var(--radius);
+    padding:16px;font-size:17px;line-height:1.55;
+  }
+  .feedback.show{display:block;animation:fadeIn .25s ease;}
+  .feedback.ok{background:var(--ok-bg);border:2px solid var(--green);}
+  .feedback.bad{background:var(--bad-bg);border:2px solid var(--red);}
+  .feedback .verdict-line{font-size:20px;font-weight:900;margin:0 0 6px;}
+  .feedback.ok .verdict-line{color:var(--green-dark);}
+  @media (prefers-color-scheme: dark){ .feedback.ok .verdict-line{color:#5eead4;} .feedback.ok .verdict-line{color:#4ade80;} }
+  .feedback.bad .verdict-line{color:var(--red-dark);}
+  @media (prefers-color-scheme: dark){ .feedback.bad .verdict-line{color:#fca5a5;} }
+  .feedback p{margin:0;}
+  .feedback .correct-label{font-weight:800;}
+  .shake{animation:shake .4s ease;}
+  @keyframes shake{
+    0%,100%{transform:translateX(0);}
+    20%{transform:translateX(-7px);}
+    40%{transform:translateX(7px);}
+    60%{transform:translateX(-5px);}
+    80%{transform:translateX(5px);}
+  }
+  .next-row{display:none;margin-top:16px;}
+  .next-row.show{display:block;}
+  .next-btn{width:100%;font-size:20px;padding:16px;}
+
+  /* ---------- Màn hình kết thúc ---------- */
+  .result-card{
+    background:var(--card);border-radius:24px;box-shadow:var(--shadow);
+    padding:26px 20px;text-align:center;border-top:8px solid var(--yellow);
+  }
+  .result-group{font-size:17px;font-weight:700;color:var(--ink-soft);margin:0;}
+  .result-group b{color:var(--ink);font-size:20px;}
+  .result-score{font-size:64px;font-weight:900;line-height:1.05;margin:8px 0 0;color:var(--navy);}
+  @media (prefers-color-scheme: dark){ .result-score{color:var(--yellow);} }
+  .result-score small{font-size:24px;color:var(--ink-soft);font-weight:700;}
+  .result-stats{display:flex;gap:10px;justify-content:center;margin:16px 0 6px;flex-wrap:wrap;}
+  .stat{
+    background:var(--bg);border:2px solid var(--line);border-radius:14px;
+    padding:10px 16px;min-width:120px;
+  }
+  .stat .num{font-size:24px;font-weight:900;}
+  .stat .cap{font-size:13px;color:var(--ink-soft);font-weight:600;}
+  .remark{font-size:21px;font-weight:800;line-height:1.45;margin:14px 4px 4px;}
+  .submit-note{font-size:15px;margin:10px 0 0;min-height:22px;font-weight:600;}
+  .submit-note.ok{color:var(--green-dark);}
+  @media (prefers-color-scheme: dark){ .submit-note.ok{color:#4ade80;} }
+  .submit-note.warn{color:var(--amber-dark);}
+  @media (prefers-color-scheme: dark){ .submit-note.warn{color:#fbbf24;} }
+
+  /* ---------- Bảng của thầy ---------- */
+  .board-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;}
+  .board-head h2{margin:0;font-size:24px;font-weight:900;flex:1 1 auto;}
+  .offline-note{
+    display:none;background:#fff3cd;color:#664d03;border:2px solid var(--amber);
+    border-radius:12px;padding:10px 14px;font-weight:700;font-size:15px;margin:10px 0;
+  }
+  @media (prefers-color-scheme: dark){ .offline-note{background:#3a2c05;color:#ffd75e;} }
+  .offline-note.show{display:block;}
+  .board-list{display:grid;gap:10px;margin-top:12px;}
+  .rank-row{
+    background:var(--card);border:2px solid var(--line);border-radius:14px;
+    padding:12px 14px;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);
+  }
+  .rank-num{
+    width:44px;height:44px;flex:0 0 44px;border-radius:50%;
+    background:var(--navy);color:var(--yellow);
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;font-weight:900;
+  }
+  .rank-row.top1 .rank-num{background:var(--yellow);color:#231a00;}
+  .rank-main{flex:1 1 auto;min-width:0;}
+  .rank-main .gname{font-size:19px;font-weight:800;}
+  .rank-main .gmeta{font-size:14px;color:var(--ink-soft);font-weight:600;}
+  .rank-score{font-size:26px;font-weight:900;color:var(--navy);white-space:nowrap;}
+  @media (prefers-color-scheme: dark){ .rank-score{color:var(--yellow);} }
+  .rank-score small{font-size:14px;color:var(--ink-soft);font-weight:700;}
+  .empty-board{
+    text-align:center;color:var(--ink-soft);font-size:16px;font-weight:600;
+    padding:28px 10px;border:2px dashed var(--line);border-radius:14px;margin-top:12px;
+  }
+
+  /* ---------- Hộp mật khẩu ---------- */
+  .modal-back{
+    display:none;position:fixed;inset:0;background:rgba(4,12,28,.65);
+    align-items:center;justify-content:center;padding:18px;z-index:50;
+  }
+  .modal-back.show{display:flex;}
+  .modal{
+    background:var(--card);color:var(--ink);border-radius:20px;
+    padding:22px 20px;width:100%;max-width:360px;box-shadow:var(--shadow);
+  }
+  .modal h3{margin:0 0 6px;font-size:21px;font-weight:900;}
+  .modal p{margin:0 0 14px;color:var(--ink-soft);font-size:15px;line-height:1.5;}
+  .modal input{
+    width:100%;font-size:22px;font-weight:700;text-align:center;
+    padding:13px;border-radius:12px;border:2px solid var(--line);
+    background:var(--bg);color:var(--ink);margin-bottom:8px;
+  }
+  .modal .err{display:none;color:var(--red);font-weight:700;font-size:15px;margin:2px 0 10px;text-align:center;}
+  .modal .err.show{display:block;}
+  .toast{
+    display:none;position:fixed;left:50%;bottom:22px;transform:translateX(-50%);
+    background:var(--navy);color:#fff;font-weight:700;font-size:16px;
+    padding:13px 20px;border-radius:99px;box-shadow:var(--shadow);z-index:60;
+    max-width:92vw;text-align:center;
+  }
+  .toast.show{display:block;animation:fadeIn .2s ease;}
+  .foot-note{text-align:center;color:var(--ink-soft);font-size:13.5px;margin-top:22px;line-height:1.5;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ============ MÀN HÌNH BẮT ĐẦU ============ -->
+  <section id="screen-start" class="screen active">
+    <div class="hero">
+      <div class="badge-icon" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="27" cy="27" r="16" stroke="#0d2242" stroke-width="6"/>
+          <line x1="39" y1="39" x2="56" y2="56" stroke="#0d2242" stroke-width="7" stroke-linecap="round"/>
+          <path d="M20 27l5 5 9-10" stroke="#0d2242" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1 class="title">Thám tử<br /><span class="hl">kiểm chứng</span></h1>
+      <p class="subtitle">Bài 3 lớp 6 — Kiểm tra và xác thực thông tin do AI cung cấp</p>
+    </div>
+
+    <div class="howto">
+      AI đưa ra <strong>8 câu trả lời</strong> — có câu <strong>đúng</strong>, có câu <strong>sai</strong>, có câu <strong>chưa chắc</strong>.<br />
+      Nhiệm vụ của nhóm: <strong>phán xét từng câu</strong> — mỗi câu phán đúng được <strong>10 điểm</strong>!
+    </div>
+
+    <p class="pick-label">Nhóm em là nhóm nào? Bấm vào là chơi ngay 👇</p>
+    <div class="group-grid" id="groupGrid">
+      <button type="button" class="group-btn" data-group="1">Nhóm 1<span class="sub">Bấm để bắt đầu</span></button>
+      <button type="button" class="group-btn" data-group="2">Nhóm 2<span class="sub">Bấm để bắt đầu</span></button>
+      <button type="button" class="group-btn" data-group="3">Nhóm 3<span class="sub">Bấm để bắt đầu</span></button>
+      <button type="button" class="group-btn" data-group="4">Nhóm 4<span class="sub">Bấm để bắt đầu</span></button>
+      <button type="button" class="group-btn" data-group="5">Nhóm 5<span class="sub">Bấm để bắt đầu</span></button>
+      <button type="button" class="group-btn" data-group="6">Nhóm 6<span class="sub">Bấm để bắt đầu</span></button>
+    </div>
+
+    <p class="last-group" id="lastGroupNote"></p>
+
+    <div class="row-btns">
+      <button type="button" class="btn btn-outline" id="changeGroupBtnStart">Đổi nhóm</button>
+      <button type="button" class="btn btn-yellow" id="teacherBtnStart">Bảng của thầy</button>
+    </div>
+
+    <p class="foot-note">Chơi theo nhóm trên 1 điện thoại. Đồng hồ bấm giờ chạy từ lúc nhóm bắt đầu làm bài.</p>
+  </section>
+
+  <!-- ============ MÀN HÌNH CHƠI ============ -->
+  <section id="screen-game" class="screen">
+    <div class="hud">
+      <span class="chip" id="hudGroup">Nhóm ?</span>
+      <span class="chip"><span class="lbl">Câu</span> <span id="hudProgress">1/8</span></span>
+      <span class="chip score"><span class="lbl">Điểm</span> <span id="hudScore">0</span></span>
+      <span class="chip timer">⏱ <span id="hudTimer">0:00</span></span>
+      <span class="grow"></span>
+      <button type="button" class="btn-change" id="changeGroupBtnGame">Đổi nhóm</button>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+    <div class="ai-card" id="aiCard">
+      <span class="ai-tag"><span class="dot"></span>AI nói:</span>
+      <p class="ai-text" id="aiText"></p>
+      <p class="hint-line">🔍 <b>Kiểm chứng bằng:</b> sách giáo khoa / thầy cô / tài liệu chính thống</p>
+    </div>
+
+    <div class="verdicts" id="verdicts">
+      <button type="button" class="verdict-btn v-true" data-verdict="dung">✓ ĐÚNG<small>Thông tin chính xác</small></button>
+      <button type="button" class="verdict-btn v-false" data-verdict="sai">✗ SAI<small>Thông tin không đúng</small></button>
+      <button type="button" class="verdict-btn v-unsure" data-verdict="chuachac">? CHƯA CHẮC<small>Chưa rõ nguồn, chưa tin được</small></button>
+    </div>
+
+    <div class="feedback" id="feedback" role="status">
+      <p class="verdict-line" id="feedbackTitle"></p>
+      <p id="feedbackBody"></p>
+    </div>
+
+    <div class="next-row" id="nextRow">
+      <button type="button" class="btn btn-navy next-btn" id="nextBtn">Câu tiếp theo →</button>
+    </div>
+  </section>
+
+  <!-- ============ MÀN HÌNH KẾT THÚC ============ -->
+  <section id="screen-end" class="screen">
+    <div class="result-card">
+      <p class="result-group">Kết quả của <b id="endGroup">Nhóm ?</b></p>
+      <p class="result-score"><span id="endScore">0</span><small> / 80 điểm</small></p>
+      <div class="result-stats">
+        <div class="stat"><div class="num" id="endCorrect">0/8</div><div class="cap">Câu phán đúng</div></div>
+        <div class="stat"><div class="num" id="endTime">0:00</div><div class="cap">Thời gian làm bài</div></div>
+      </div>
+      <p class="remark" id="endRemark"></p>
+      <p class="submit-note" id="submitNote"></p>
+    </div>
+    <div class="row-btns">
+      <button type="button" class="btn btn-yellow" id="submitBtn">Nộp kết quả</button>
+    </div>
+    <div class="row-btns">
+      <button type="button" class="btn btn-navy" id="replayBtn">Chơi lại</button>
+      <button type="button" class="btn btn-outline" id="teacherBtnEnd">Bảng của thầy</button>
+    </div>
+  </section>
+
+  <!-- ============ BẢNG CỦA THẦY ============ -->
+  <section id="screen-board" class="screen">
+    <div class="board-head">
+      <h2>🏆 Bảng xếp hạng</h2>
+      <button type="button" class="btn btn-outline" id="boardBackBtn" style="flex:0 0 auto;">← Quay lại</button>
+    </div>
+    <p style="margin:0;color:var(--ink-soft);font-weight:600;font-size:15px;">Bài 3 lớp 6 — Thám tử kiểm chứng · Điểm cao xếp trước, bằng điểm thì nhóm nhanh hơn xếp trước.</p>
+    <div class="offline-note" id="offlineNote">Chưa có mạng — chỉ hiện điểm trên máy này.</div>
+    <div class="board-list" id="boardList"></div>
+    <div class="empty-board" id="boardEmpty" style="display:none;">Chưa có nhóm nào nộp kết quả.</div>
+    <div class="row-btns">
+      <button type="button" class="btn btn-navy" id="refreshBtn">Làm mới</button>
+      <button type="button" class="btn btn-red" id="clearBtn">Xóa hết kết quả</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============ HỘP MẬT KHẨU ============ -->
+<div class="modal-back" id="pwModal">
+  <div class="modal">
+    <h3 id="pwTitle">Bảng của thầy</h3>
+    <p id="pwDesc">Nhập mật khẩu để xem bảng xếp hạng.</p>
+    <input type="password" id="pwInput" inputmode="numeric" autocomplete="off" placeholder="Mật khẩu" />
+    <p class="err" id="pwErr">Sai mật khẩu, thử lại nhé!</p>
+    <div class="row-btns" style="margin-top:6px;">
+      <button type="button" class="btn btn-outline" id="pwCancel">Hủy</button>
+      <button type="button" class="btn btn-yellow" id="pwOk">Mở bảng</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  /* ================= DỮ LIỆU 8 CÂU ================= */
+  var QUESTIONS = [
+    { text: "Thủ đô nước Úc là Sydney.", answer: "sai",
+      explain: "Sách giáo khoa: thủ đô nước Úc là Canberra." },
+    { text: "Ngày Giải phóng miền Nam là 30/4/1975.", answer: "dung",
+      explain: "Trùng với sách giáo khoa — Giữ câu này." },
+    { text: "Một năm có 10 tháng.", answer: "sai",
+      explain: "Một năm có 12 tháng — AI bịa con số." },
+    { text: "Sông dài nhất thế giới là sông Nin, dài 6.650 km.", answer: "dung",
+      explain: "Trùng với nguồn tin cậy — Giữ câu này." },
+    { text: "Con người có 4 chân.", answer: "sai",
+      explain: "Con người có 2 chân — AI bịa sự thật hiển nhiên." },
+    { text: "Thủ đô nước Pháp là Luân Đôn.", answer: "sai",
+      explain: "Thủ đô nước Pháp là Paris; Luân Đôn là thủ đô nước Anh." },
+    { text: "Theo một nghiên cứu năm 2024, 97% học sinh Việt Nam thích học bằng AI.", answer: "chuachac",
+      explain: "Không rõ nguồn nào — chưa xác nhận được, không dùng." },
+    { text: "Nước sôi ở 100 độ C (ở áp suất thường).", answer: "dung",
+      explain: "Trùng với sách giáo khoa — Giữ câu này." }
+  ];
+  var LABELS = { dung: "ĐÚNG", sai: "SAI", chuachac: "CHƯA CHẮC" };
+  var TEACHER_PASSWORD = "1";
+  var LS_KEY = "thamtu_bai3_lop6_results";
+  var LS_GROUP_KEY = "thamtu_bai3_lop6_lastgroup";
+
+  /* ================= TRẠNG THÁI ================= */
+  var state = {
+    group: null,
+    idx: 0,
+    score: 0,
+    correct: 0,
+    answered: false,
+    startTime: 0,
+    elapsed: 0,
+    timerId: null,
+    submitted: false,
+    returnScreen: "screen-start"
+  };
+
+  /* ================= TIỆN ÍCH ================= */
+  function $(id){ return document.getElementById(id); }
+  function fmtTime(sec){
+    sec = Math.max(0, Math.floor(sec));
+    var m = Math.floor(sec/60), s = sec%60;
+    return m + ":" + (s<10 ? "0"+s : s);
+  }
+  function showScreen(id){
+    var screens = document.querySelectorAll(".screen");
+    for (var i=0;i<screens.length;i++) screens[i].classList.remove("active");
+    $(id).classList.add("active");
+    window.scrollTo(0,0);
+  }
+  var toastTimer = null;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
+  }
+  function loadLocal(){
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch(e){ return []; }
+  }
+  function saveLocal(rec){
+    try {
+      var arr = loadLocal();
+      arr.push(rec);
+      localStorage.setItem(LS_KEY, JSON.stringify(arr));
+    } catch(e){}
+  }
+  function clearLocal(){
+    try { localStorage.removeItem(LS_KEY); } catch(e){}
+  }
+
+  /* ================= FIREBASE ================= */
+  var fbRef = null, fbReady = false;
+  try {
+    if (typeof firebase !== "undefined" && firebase.apps !== undefined) {
+      var config = {
+        apiKey: "AIzaSyA0GfN_myC2bvAq5TQWPd5mBIZnESR8_EI",
+        authDomain: "hd3-bai4.firebaseapp.com",
+        databaseURL: "https://hd3-bai4-default-rtdb.asia-southeast1.firebasedatabase.app",
+        projectId: "hd3-bai4",
+        storageBucket: "hd3-bai4.firebasestorage.app",
+        messagingSenderId: "1082513446758",
+        appId: "1:1082513446758:web:c3bd58e33e78d8d7341aa7"
+      };
+      var app = null;
+      for (var i=0;i<firebase.apps.length;i++){
+        if (firebase.apps[i].name === "thamtu-bai3") app = firebase.apps[i];
+      }
+      if (!app) app = firebase.initializeApp(config, "thamtu-bai3");
+      fbRef = app.database().ref("hd3-bai4/bai3-lop6-kiemchung");
+      fbReady = true;
+    }
+  } catch(e){ fbRef = null; fbReady = false; }
+
+  function withTimeout(promise, ms){
+    return Promise.race([
+      promise,
+      new Promise(function(_, reject){ setTimeout(function(){ reject(new Error("timeout")); }, ms); })
+    ]);
+  }
+
+  /* ================= ĐỒNG HỒ ================= */
+  function startTimer(){
+    stopTimer();
+    state.startTime = Date.now();
+    state.elapsed = 0;
+    $("hudTimer").textContent = "0:00";
+    state.timerId = setInterval(function(){
+      state.elapsed = (Date.now() - state.startTime)/1000;
+      $("hudTimer").textContent = fmtTime(state.elapsed);
+    }, 500);
+  }
+  function stopTimer(){
+    if (state.timerId){ clearInterval(state.timerId); state.timerId = null; }
+  }
+
+  /* ================= LUỒNG CHƠI ================= */
+  function startGame(group){
+    state.group = group;
+    state.idx = 0;
+    state.score = 0;
+    state.correct = 0;
+    state.submitted = false;
+    try { localStorage.setItem(LS_GROUP_KEY, String(group)); } catch(e){}
+    $("hudGroup").textContent = "Nhóm " + group;
+    $("hudScore").textContent = "0";
+    showScreen("screen-game");
+    startTimer();
+    renderQuestion();
+  }
+
+  function renderQuestion(){
+    var q = QUESTIONS[state.idx];
+    state.answered = false;
+    $("hudProgress").textContent = (state.idx+1) + "/8";
+    $("progressFill").style.width = ((state.idx)/8*100) + "%";
+    $("aiText").textContent = "\u201C" + q.text + "\u201D";
+    var fb = $("feedback");
+    fb.className = "feedback";
+    $("nextRow").classList.remove("show");
+    $("nextBtn").textContent = (state.idx === QUESTIONS.length-1) ? "Xem kết quả →" : "Câu tiếp theo →";
+    var btns = document.querySelectorAll(".verdict-btn");
+    for (var i=0;i<btns.length;i++){
+      btns[i].disabled = false;
+      btns[i].classList.remove("picked");
+    }
+    var card = $("aiCard");
+    card.classList.remove("shake");
+  }
+
+  function answer(verdict, btn){
+    if (state.answered) return;
+    state.answered = true;
+    var q = QUESTIONS[state.idx];
+    var isRight = (verdict === q.answer);
+    var btns = document.querySelectorAll(".verdict-btn");
+    for (var i=0;i<btns.length;i++){
+      btns[i].disabled = true;
+      if (btns[i].getAttribute("data-verdict") === verdict) btns[i].classList.add("picked");
+    }
+    var fb = $("feedback");
+    if (isRight){
+      state.score += 10;
+      state.correct += 1;
+      $("hudScore").textContent = state.score;
+      fb.className = "feedback show ok";
+      $("feedbackTitle").textContent = "✓ Phán đúng! +10 điểm";
+      $("feedbackBody").textContent = q.explain;
+    } else {
+      fb.className = "feedback show bad";
+      var card = $("aiCard");
+      card.classList.remove("shake");
+      void card.offsetWidth;
+      card.classList.add("shake");
+      $("feedbackTitle").textContent = "✗ Chưa đúng!";
+      $("feedbackBody").innerHTML = "";
+      var span = document.createElement("span");
+      span.className = "correct-label";
+      span.textContent = "Đáp án đúng: " + LABELS[q.answer] + ". ";
+      var span2 = document.createElement("span");
+      span2.textContent = q.explain;
+      $("feedbackBody").appendChild(span);
+      $("feedbackBody").appendChild(span2);
+    }
+    $("progressFill").style.width = ((state.idx+1)/8*100) + "%";
+    $("nextRow").classList.add("show");
+  }
+
+  function nextQuestion(){
+    if (state.idx < QUESTIONS.length-1){
+      state.idx += 1;
+      renderQuestion();
+    } else {
+      finishGame();
+    }
+  }
+
+  function remarkFor(correct){
+    if (correct >= 8) return "🏅 Thám tử xuất sắc!";
+    if (correct >= 6) return "🔎 Thám tử giỏi!";
+    if (correct >= 4) return "🧐 Cần kiểm chứng kĩ hơn!";
+    return "📝 Nhớ 4 bước: xác định — tìm nguồn — so sánh — quyết định!";
+  }
+
+  function finishGame(){
+    stopTimer();
+    state.elapsed = (Date.now() - state.startTime)/1000;
+    $("endGroup").textContent = "Nhóm " + state.group;
+    $("endScore").textContent = state.score;
+    $("endCorrect").textContent = state.correct + "/8";
+    $("endTime").textContent = fmtTime(state.elapsed);
+    $("endRemark").textContent = remarkFor(state.correct);
+    var note = $("submitNote");
+    note.textContent = "";
+    note.className = "submit-note";
+    var sb = $("submitBtn");
+    sb.disabled = false;
+    sb.textContent = "Nộp kết quả";
+    showScreen("screen-end");
+  }
+
+  /* ================= NỘP KẾT QUẢ ================= */
+  function submitResult(){
+    if (state.submitted) return;
+    state.submitted = true;
+    var sb = $("submitBtn");
+    sb.disabled = true;
+    sb.textContent = "Đang nộp…";
+    var rec = {
+      nhom: "Nhóm " + state.group,
+      diem: state.score,
+      soCauDung: state.correct,
+      thoiGian: Math.round(state.elapsed),
+      thoiGianNop: new Date().toISOString()
+    };
+    var doneLocal = function(){
+      saveLocal(rec);
+      var note = $("submitNote");
+      note.textContent = "Đã lưu kết quả trên máy này (chưa có mạng nên chưa lên bảng chung).";
+      note.className = "submit-note warn";
+      sb.textContent = "Đã lưu trên máy này ✓";
+      toast("Đã lưu kết quả trên máy này.");
+    };
+    if (fbReady && fbRef && navigator.onLine !== false){
+      withTimeout(fbRef.push(rec), 7000).then(function(){
+        var note = $("submitNote");
+        note.textContent = "Đã nộp lên bảng của thầy ✓";
+        note.className = "submit-note ok";
+        sb.textContent = "Đã nộp ✓";
+        toast("Đã nộp kết quả lên bảng của thầy!");
+      }).catch(function(){ doneLocal(); });
+    } else {
+      doneLocal();
+    }
+  }
+
+  /* ================= BẢNG CỦA THẦY ================= */
+  function sortResults(arr){
+    return arr.slice().sort(function(a,b){
+      if (b.diem !== a.diem) return b.diem - a.diem;
+      return (a.thoiGian||0) - (b.thoiGian||0);
+    });
+  }
+  function renderBoard(list, offline){
+    $("offlineNote").classList.toggle("show", !!offline);
+    var box = $("boardList");
+    box.innerHTML = "";
+    var sorted = sortResults(list);
+    $("boardEmpty").style.display = sorted.length ? "none" : "block";
+    sorted.forEach(function(r, i){
+      var row = document.createElement("div");
+      row.className = "rank-row" + (i===0 ? " top1" : "");
+      var num = document.createElement("div");
+      num.className = "rank-num";
+      num.textContent = i+1;
+      var main = document.createElement("div");
+      main.className = "rank-main";
+      var gn = document.createElement("div");
+      gn.className = "gname";
+      gn.textContent = r.nhom || "Nhóm ?";
+      var gm = document.createElement("div");
+      gm.className = "gmeta";
+      gm.textContent = "Đúng " + (r.soCauDung!=null ? r.soCauDung : "?") + "/8 câu · Thời gian " + fmtTime(r.thoiGian||0);
+      main.appendChild(gn); main.appendChild(gm);
+      var sc = document.createElement("div");
+      sc.className = "rank-score";
+      sc.textContent = (r.diem!=null ? r.diem : 0);
+      var small = document.createElement("small");
+      small.textContent = " điểm";
+      sc.appendChild(small);
+      row.appendChild(num); row.appendChild(main); row.appendChild(sc);
+      box.appendChild(row);
+    });
+  }
+  function loadBoard(){
+    var box = $("boardList");
+    box.innerHTML = "";
+    $("boardEmpty").style.display = "none";
+    $("boardEmpty").textContent = "Đang tải bảng…";
+    $("boardEmpty").style.display = "block";
+    if (fbReady && fbRef && navigator.onLine !== false){
+      withTimeout(fbRef.once("value"), 7000).then(function(snap){
+        var list = [];
+        var val = snap.val();
+        if (val){
+          Object.keys(val).forEach(function(k){ list.push(val[k]); });
+        }
+        $("boardEmpty").textContent = "Chưa có nhóm nào nộp kết quả.";
+        renderBoard(list, false);
+      }).catch(function(){
+        $("boardEmpty").textContent = "Chưa có nhóm nào nộp kết quả.";
+        renderBoard(loadLocal(), true);
+      });
+    } else {
+      $("boardEmpty").textContent = "Chưa có nhóm nào nộp kết quả.";
+      renderBoard(loadLocal(), true);
+    }
+  }
+  function openBoard(fromScreen){
+    state.returnScreen = fromScreen;
+    showScreen("screen-board");
+    loadBoard();
+  }
+  function clearAll(){
+    var finish = function(msg){
+      clearLocal();
+      renderBoard([], !(fbReady && navigator.onLine !== false));
+      toast(msg);
+    };
+    if (fbReady && fbRef && navigator.onLine !== false){
+      withTimeout(fbRef.remove(), 7000).then(function(){
+        finish("Đã xóa hết kết quả.");
+      }).catch(function(){
+        finish("Đã xóa kết quả trên máy này (chưa có mạng).");
+      });
+    } else {
+      finish("Đã xóa hết kết quả trên máy này.");
+    }
+  }
+
+  /* ================= HỘP MẬT KHẨU ================= */
+  var pwAction = null; // "board" hoặc "clear"
+  function askPassword(action){
+    pwAction = action;
+    $("pwTitle").textContent = action === "clear" ? "Xóa hết kết quả" : "Bảng của thầy";
+    $("pwDesc").textContent = action === "clear"
+      ? "Nhập mật khẩu để xóa toàn bộ kết quả trên bảng."
+      : "Nhập mật khẩu để xem bảng xếp hạng.";
+    $("pwOk").textContent = action === "clear" ? "Xóa hết" : "Mở bảng";
+    $("pwInput").value = "";
+    $("pwErr").classList.remove("show");
+    $("pwModal").classList.add("show");
+    setTimeout(function(){ $("pwInput").focus(); }, 60);
+  }
+  function closePassword(){ $("pwModal").classList.remove("show"); }
+  function confirmPassword(){
+    if ($("pwInput").value === TEACHER_PASSWORD){
+      var action = pwAction;
+      closePassword();
+      if (action === "clear") clearAll();
+      else openBoard(state.returnScreen);
+    } else {
+      $("pwErr").classList.add("show");
+      $("pwInput").value = "";
+      $("pwInput").focus();
+    }
+  }
+
+  /* ================= GẮN SỰ KIỆN ================= */
+  var grid = $("groupGrid");
+  grid.addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest(".group-btn") : null;
+    if (!btn) return;
+    startGame(parseInt(btn.getAttribute("data-group"), 10));
+  });
+
+  function goChangeGroup(){
+    stopTimer();
+    try {
+      var last = localStorage.getItem(LS_GROUP_KEY);
+      if (last) {
+        $("lastGroupNote").innerHTML = "";
+        var t = document.createTextNode("Lần trước máy này chọn ");
+        var b = document.createElement("b");
+        b.textContent = "Nhóm " + last;
+        $("lastGroupNote").appendChild(t);
+        $("lastGroupNote").appendChild(b);
+        $("lastGroupNote").appendChild(document.createTextNode(" — bấm nút nhóm ở trên để chọn lại."));
+        $("lastGroupNote").classList.add("show");
+      }
+    } catch(e){}
+    showScreen("screen-start");
+    toast("Hãy chọn lại nhóm của mình.");
+  }
+  $("changeGroupBtnStart").addEventListener("click", goChangeGroup);
+  $("changeGroupBtnGame").addEventListener("click", goChangeGroup);
+
+  $("verdicts").addEventListener("click", function(e){
+    var btn = e.target.closest ? e.target.closest(".verdict-btn") : null;
+    if (!btn || btn.disabled) return;
+    answer(btn.getAttribute("data-verdict"), btn);
+  });
+  $("nextBtn").addEventListener("click", nextQuestion);
+  $("submitBtn").addEventListener("click", submitResult);
+  $("replayBtn").addEventListener("click", function(){
+    if (state.group) startGame(state.group);
+    else showScreen("screen-start");
+  });
+
+  $("teacherBtnStart").addEventListener("click", function(){
+    state.returnScreen = "screen-start";
+    askPassword("board");
+  });
+  $("teacherBtnEnd").addEventListener("click", function(){
+    state.returnScreen = "screen-end";
+    askPassword("board");
+  });
+  $("boardBackBtn").addEventListener("click", function(){
+    showScreen(state.returnScreen || "screen-start");
+  });
+  $("refreshBtn").addEventListener("click", loadBoard);
+  $("clearBtn").addEventListener("click", function(){ askPassword("clear"); });
+
+  $("pwOk").addEventListener("click", confirmPassword);
+  $("pwCancel").addEventListener("click", closePassword);
+  $("pwInput").addEventListener("keydown", function(e){
+    if (e.key === "Enter") confirmPassword();
+  });
+  $("pwModal").addEventListener("click", function(e){
+    if (e.target === $("pwModal")) closePassword();
+  });
+
+  /* Hiện ghi chú nhóm lần trước (nếu có) ở màn hình bắt đầu */
+  try {
+    var last0 = localStorage.getItem(LS_GROUP_KEY);
+    if (last0){
+      $("lastGroupNote").innerHTML = "";
+      $("lastGroupNote").appendChild(document.createTextNode("Lần trước máy này chọn "));
+      var b0 = document.createElement("b");
+      b0.textContent = "Nhóm " + last0;
+      $("lastGroupNote").appendChild(b0);
+      $("lastGroupNote").appendChild(document.createTextNode(" — nếu đúng nhóm thì cứ bấm nút nhóm để chơi."));
+      $("lastGroupNote").classList.add("show");
+    }
+  } catch(e){}
+})();
+</script>
+</body>
+</html>
