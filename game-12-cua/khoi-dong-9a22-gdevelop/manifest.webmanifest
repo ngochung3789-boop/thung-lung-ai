@@ -1,0 +1,12 @@
+{
+  "name": "May tuyen dung co thien vi khong",
+  "short_name": "May tuyen dung co thien vi khong",
+  "id": "com.caominh.may-tuyen-dung-thien-vi",
+  "description": "Tro choi Bai 3 lop 9 - Ban chat cua hien tuong thien vi va thanh kien thuat toan",
+  "orientation": "landscape",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "black",
+  "categories": ["games", "entertainment"],
+  "icons": []
+}
