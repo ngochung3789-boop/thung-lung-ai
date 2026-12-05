@@ -1,0 +1,12 @@
+{
+  "name": "Tham tu kiem chung",
+  "short_name": "Tham tu kiem chung",
+  "id": "com.caominh.tham-tu-kiem-chung",
+  "description": "Tro choi GDevelop Bai 3 lop 6 - Kiem tra va xac thuc thong tin do AI cung cap",
+  "orientation": "landscape",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "black",
+  "categories": ["games", "entertainment"],
+  "icons": []
+}
