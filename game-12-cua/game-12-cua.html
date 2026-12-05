@@ -5686,6 +5686,21 @@ async function doiNhanVatSangGLB(id, rc, avatarId, ten){
   }catch(e){ console.warn('[12cua] Không tải được avatar của bạn', ten, e); }
 }
 
+/* Nhân vật của mình đang là dự phòng (vào vội vì mạng chậm): tải nền xong thì thay bằng GLB thật, giữ nguyên vị trí */
+function doiNhanVatMinhSangGLB(av){
+  if(!myChar || !myChar.userData.laChibi) return; // đã là GLB rồi
+  const mau = mauNhanVat[av.id];
+  if(!mau) return;
+  const moi = taoNhanVatGLB(mau, av.gioi);
+  const lb = moi.userData.lamBangTen(state.ten || 'Bạn');
+  moi.add(lb);
+  moi.position.copy(myChar.position); moi.rotation.y = myChar.rotation.y;
+  scene.remove(myChar); scene.add(moi);
+  myChar = moi; myLabel = lb;
+  state.nhanVatThatDaThay = true; // móc kiểm thử: đã thay nhân vật thật sau khi tải nền xong
+  console.log('[12cua] Đã thay nhân vật dự phòng bằng GLB thật:', av.id);
+}
+
 /* Nhân vật của mình */
 let myChar = null, myLabel = null;
 function datNhanVatCuaMinh(){
@@ -8905,6 +8920,10 @@ function vaoChoi(ten, avatarId, mode){
   }
   state.daVao = true;
 }
+/* Vào chơi KHÔNG kẹt khi mạng yếu (sửa 05/12 — thầy bấm Vào chơi mà không vào được):
+   chỉ đợi tải nhân vật tối đa 10 giây; hết giờ thì vào ngay bằng nhân vật dự phòng,
+   file GLB vẫn tải nền tiếp, tải xong thì tự thay nhân vật thật (giữ nguyên vị trí). */
+const THOI_GIAN_TAI_NHAN_VAT = 10000; // 10 giây
 document.getElementById('btn-vao-choi').addEventListener('click', async ()=>{
   const ten = document.getElementById('inp-ten').value.trim();
   if(!ten){ document.getElementById('inp-ten').focus(); document.getElementById('inp-ten').style.borderColor = '#EF4444'; return; }
@@ -8912,16 +8931,24 @@ document.getElementById('btn-vao-choi').addEventListener('click', async ()=>{
   btn.disabled = true; btn.textContent = '⏳ Đang tải nhân vật…';
   const av = AVATARS.find(a=>a.id===avatarChon) || AVATARS[0];
   dangTaiNhanVat = true; // dừng vẽ 3D lúc tải để CPU dồn cho tải/parse file
+  const tai = Promise.all([taiAvatarGLB(av.id), taiClipDongTac(av.gioi)]); // tải nền tiếp dù hết giờ
+  const cho = new Promise(res=>setTimeout(res, THOI_GIAN_TAI_NHAN_VAT));
+  let hetGio = false;
   try{
-    await Promise.all([taiAvatarGLB(av.id), taiClipDongTac(av.gioi)]);
+    await Promise.race([tai.then(()=>{}), cho.then(()=>{ hetGio = true; })]);
+    if(hetGio) throw new Error('het-gio-tai-nhan-vat');
   }catch(e){
-    console.warn('[12cua] Không tải được avatar, dùng nhân vật dự phòng:', e);
-    document.getElementById('note-tai-mau').textContent = 'Không tải được mô hình 3D — vào chơi bằng nhân vật dự phòng.';
+    const cham = e && e.message === 'het-gio-tai-nhan-vat';
+    console.warn('[12cua] Không tải được avatar' + (cham ? ' trong 10 giây' : '') + ', dùng nhân vật dự phòng:', e);
+    document.getElementById('note-tai-mau').textContent = cham
+      ? 'Mạng chậm — vào chơi bằng nhân vật dự phòng, nhân vật thật sẽ tự thay khi tải xong.'
+      : 'Không tải được mô hình 3D — vào chơi bằng nhân vật dự phòng.';
   }finally{
     dangTaiNhanVat = false;
   }
   state.modelsReady = true;
   vaoChoi(ten, avatarChon, 'choi');
+  tai.then(()=>{ if(state.daVao && myChar && myChar.userData.laChibi) doiNhanVatMinhSangGLB(av); }).catch(()=>{});
 });
 document.getElementById('btn-thay-xem').addEventListener('click', ()=>vaoChoi('Thầy', 'm1', 'xem'));
 document.getElementById('inp-ten').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('btn-vao-choi').click(); });
