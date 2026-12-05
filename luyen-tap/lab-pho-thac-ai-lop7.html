@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI quyết thay em? — Lớp 7 Bài 3 (7.A2.1)</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; background: #eef4ff; color: #1a2a44; min-height: 100vh; padding: 12px; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  h1 { text-align: center; font-size: 30px; color: #123a7d; margin: 8px 0 4px; }
+  .sub { text-align: center; font-size: 17px; color: #456; margin-bottom: 14px; }
+  .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(18,58,125,.15); margin-bottom: 14px; }
+  .hidden { display: none !important; }
+  .btn { display: block; width: 100%; border: none; border-radius: 14px; padding: 18px 14px; font-size: 22px; font-weight: 700; cursor: pointer; margin-bottom: 12px; }
+  .btn:active { transform: scale(.98); }
+  .btn-nhom { background: #2f6fdd; color: #fff; }
+  .btn-nhom:hover { background: #245cb8; }
+  .btn-phu { background: #e8eefc; color: #123a7d; font-size: 19px; }
+  .btn-xanh { background: #1e9e4a; color: #fff; }
+  .btn-vang { background: #f5a623; color: #fff; }
+  .btn-xam { background: #dde3ee; color: #334; font-size: 19px; }
+  .topbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .chip { background: #fff; border: 2px solid #c9d8f5; border-radius: 999px; padding: 8px 16px; font-size: 19px; font-weight: 700; color: #123a7d; }
+  .chip b { color: #d63333; }
+  .tinh-huong { font-size: 23px; line-height: 1.45; font-weight: 600; margin-bottom: 6px; }
+  .tien-trinh { font-size: 17px; color: #456; margin-bottom: 14px; }
+  .muc-btn { display: block; width: 100%; border: 3px solid #b9c8e8; background: #f7f9ff; color: #1a2a44; border-radius: 14px; padding: 18px 14px; font-size: 21px; font-weight: 700; cursor: pointer; margin-bottom: 12px; text-align: center; }
+  .muc-btn:active { transform: scale(.98); }
+  .muc-btn.dung { background: #d9f7e3; border-color: #1e9e4a; color: #0d6b2d; }
+  .muc-btn.sai { background: #ffe1e1; border-color: #d63333; color: #a31d1d; animation: rung .35s ease-in-out 2; }
+  .muc-btn:disabled { opacity: .75; cursor: default; }
+  @keyframes rung { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+  .phan-hoi { border-radius: 14px; padding: 16px; font-size: 20px; line-height: 1.5; margin-top: 6px; }
+  .phan-hoi.dung { background: #d9f7e3; border: 2px solid #1e9e4a; color: #0d6b2d; }
+  .phan-hoi.sai { background: #fff3e0; border: 2px solid #f5a623; color: #7a4a00; }
+  .phan-hoi .tieu-de { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+  .diem-lon { text-align: center; font-size: 56px; font-weight: 900; color: #123a7d; line-height: 1.1; }
+  .diem-lon small { font-size: 28px; color: #456; }
+  .thong-diep { text-align: center; font-size: 21px; line-height: 1.5; margin: 12px 0; font-weight: 600; }
+  .thoi-gian { text-align: center; font-size: 19px; color: #456; margin-bottom: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 18px; }
+  th, td { border: 1px solid #c9d8f5; padding: 10px; text-align: left; vertical-align: top; line-height: 1.4; }
+  th { background: #e8eefc; color: #123a7d; }
+  .bang-xep-hang td:first-child { font-weight: 800; text-align: center; }
+  .trang-thai { font-size: 18px; line-height: 1.5; padding: 12px; border-radius: 12px; background: #e8eefc; margin-top: 10px; }
+  .conn { font-size: 16px; text-align: center; padding: 8px; border-radius: 10px; margin-bottom: 12px; background: #fff3cd; color: #7a5b00; }
+  .conn.ok { background: #d9f7e3; color: #0d6b2d; }
+  .conn.err { background: #ffe1e1; color: #a31d1d; }
+  .hang { display: flex; justify-content: space-between; gap: 8px; padding: 12px 6px; border-bottom: 1px solid #dde5f5; font-size: 19px; line-height: 1.4; }
+  .hang .ten { font-weight: 700; }
+  .hang .dang-choi { color: #b26a00; font-weight: 700; }
+  .hang .da-nop { color: #0d6b2d; font-weight: 700; }
+  .ghi-chu { font-size: 15px; color: #667; text-align: center; margin-top: 14px; line-height: 1.5; }
+  .cau-chot { text-align: center; font-size: 20px; font-weight: 800; color: #123a7d; margin-top: 14px; }
+  .danh-sach-on { font-size: 18px; line-height: 1.55; }
+  .danh-sach-on li { margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🤖 AI quyết thay em?</h1>
+  <p class="sub">Lớp 7 — Bài 3: Nhận diện tác hại của việc phó thác hoàn toàn cho AI (7.A2.1)</p>
+  <div id="connStatus" class="conn">Đang kiểm tra kết nối tới máy chủ kết quả…</div>
+
+  <!-- ============ MÀN 1: CHỌN NHÓM ============ -->
+  <div id="man-chon-nhom" class="card">
+    <p style="font-size:20px;font-weight:700;margin-bottom:14px;text-align:center">Đội em là nhóm nào? Bấm vào tên nhóm để vào chơi ngay:</p>
+    <button class="btn btn-nhom" data-team="Nhóm 1">Nhóm 1</button>
+    <button class="btn btn-nhom" data-team="Nhóm 2">Nhóm 2</button>
+    <button class="btn btn-nhom" data-team="Nhóm 3">Nhóm 3</button>
+    <button class="btn btn-nhom" data-team="Nhóm 4">Nhóm 4</button>
+    <button class="btn btn-nhom" data-team="Nhóm 5">Nhóm 5</button>
+    <button class="btn btn-nhom" data-team="Nhóm 6">Nhóm 6</button>
+    <button id="btn-bang-thay" class="btn btn-vang">📋 Bảng của thầy</button>
+    <p class="ghi-chu">Mỗi đội chơi trên 1 điện thoại. Chỉ gửi tên nhóm, điểm và thời gian làm bài.<br>Không thu thập thông tin nào khác của học sinh.</p>
+  </div>
+
+  <!-- ============ MÀN 2: CHƠI ============ -->
+  <div id="man-choi" class="card hidden">
+    <div class="topbar">
+      <span class="chip" id="chip-nhom">Nhóm 1</span>
+      <span class="chip">⏱ <span id="dong-ho">00:00</span></span>
+      <span class="chip">Điểm: <b id="diem">0</b>/6</span>
+    </div>
+    <p class="tien-trinh" id="tien-trinh">Tình huống 1 / 6</p>
+    <p class="tinh-huong" id="noi-dung-tinh-huong"></p>
+    <p style="font-size:17px;color:#456;margin-bottom:14px">Em hãy chọn 1 trong 3 mức:</p>
+    <button class="muc-btn" data-muc="TU_QUYET">TỰ QUYẾT</button>
+    <button class="muc-btn" data-muc="HOI_AI">HỎI AI RỒI TỰ QUYẾT</button>
+    <button class="muc-btn" data-muc="PHO_THAC">PHÓ THÁC HOÀN TOÀN</button>
+    <div id="phan-hoi" class="phan-hoi hidden"></div>
+    <button id="btn-tiep" class="btn btn-xanh hidden">Câu tiếp theo →</button>
+    <button id="btn-doi-nhom" class="btn btn-phu">↩ Đổi nhóm</button>
+  </div>
+
+  <!-- ============ MÀN 3: KẾT QUẢ ============ -->
+  <div id="man-ket-qua" class="card hidden">
+    <h2 style="text-align:center;font-size:26px;color:#123a7d;margin-bottom:8px">Kết quả của <span id="ket-qua-nhom"></span></h2>
+    <p class="diem-lon"><span id="ket-qua-diem">0</span><small>/6 điểm</small></p>
+    <p class="thoi-gian" id="ket-qua-thoi-gian"></p>
+    <p class="thoi-gian" id="ket-qua-lan-dau"></p>
+    <p class="thong-diep" id="thong-diep"></p>
+    <button id="btn-nop" class="btn btn-xanh">📤 Nộp kết quả</button>
+    <div id="trang-thai-nop" class="trang-thai hidden"></div>
+    <h3 style="font-size:21px;color:#123a7d;margin:18px 0 10px">Ôn lại 3 mức dùng AI</h3>
+    <table>
+      <tr><th>Mức</th><th>Nghĩa là gì</th></tr>
+      <tr><td><b>TỰ QUYẾT</b></td><td>Việc của mình, mình tự làm, tự chịu trách nhiệm.</td></tr>
+      <tr><td><b>HỎI AI RỒI TỰ QUYẾT</b></td><td>AI gợi ý, mình cân nhắc rồi mình quyết.</td></tr>
+      <tr><td><b>PHÓ THÁC HOÀN TOÀN</b></td><td>Để AI quyết thay, mình không kiểm tra gì nữa: đây là mức nguy hiểm nhất, vì sai thì hậu quả thật — mất kỹ năng, mất tiền, nguy hiểm sức khỏe, mất danh dự.</td></tr>
+    </table>
+    <h3 style="font-size:21px;color:#123a7d;margin:18px 0 10px">Xem lại 6 tình huống</h3>
+    <ol class="danh-sach-on" id="danh-sach-on"></ol>
+    <p class="cau-chot">“AI chỉ gợi ý — người mới là người quyết định.”</p>
+    <div style="height:14px"></div>
+    <button id="btn-bang-thay-2" class="btn btn-vang">📋 Bảng của thầy</button>
+    <button id="btn-choi-lai" class="btn btn-xam">🔄 Chơi lại từ đầu</button>
+  </div>
+
+  <!-- ============ BẢNG CỦA THẦY ============ -->
+  <div id="man-bang-thay" class="card hidden">
+    <h2 style="text-align:center;font-size:26px;color:#123a7d;margin-bottom:6px">📋 Bảng của thầy</h2>
+    <p style="text-align:center;font-size:17px;color:#456;margin-bottom:14px">Điểm cao xếp trước, đội nhanh hơn xếp trước.</p>
+    <h3 style="font-size:20px;color:#123a7d;margin-bottom:6px">🏆 Đã nộp kết quả</h3>
+    <div id="bang-xep-hang"><p style="font-size:18px;color:#667">Chưa có đội nào nộp kết quả.</p></div>
+    <h3 style="font-size:20px;color:#123a7d;margin:16px 0 6px">👀 Đang chơi</h3>
+    <div id="bang-dang-choi"><p style="font-size:18px;color:#667">Chưa có đội nào đang chơi.</p></div>
+    <div style="height:14px"></div>
+    <button id="btn-cap-nhat-bang" class="btn btn-phu">🔄 Cập nhật bảng</button>
+    <button id="btn-dong-bang" class="btn btn-xam">✕ Đóng bảng</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= DỮ LIỆU: 6 TÌNH HUỐNG THEO ĐÚNG KHBG BÀI 3 LỚP 7 ================= */
+var MUC = {
+  TU_QUYET: "TỰ QUYẾT",
+  HOI_AI: "HỎI AI RỒI TỰ QUYẾT",
+  PHO_THAC: "PHÓ THÁC HOÀN TOÀN"
+};
+var TINH_HUONG = [
+  { noiDung: "Nhờ AI làm hộ toàn bộ bài tập về nhà rồi nộp luôn.",
+    dapAn: "PHO_THAC",
+    hauQua: "Đến lúc kiểm tra không có AI thì không làm được, mất kỹ năng, điểm kiểm tra thấp." },
+  { noiDung: "AI gợi ý dàn ý bài văn, em tự viết lại bằng lời của mình.",
+    dapAn: "HOI_AI",
+    hauQua: "Em vẫn hiểu bài, vẫn giữ được cách viết của mình." },
+  { noiDung: "Nghe theo video AI gợi ý mua thuốc chữa bệnh cho bà, không hỏi bác sĩ.",
+    dapAn: "PHO_THAC",
+    hauQua: "Uống sai thuốc, nguy hiểm đến sức khỏe của bà." },
+  { noiDung: "AI gợi ý chọn câu lạc bộ, em tự cân nhắc sở thích của mình rồi quyết.",
+    dapAn: "HOI_AI",
+    hauQua: "Em chọn được câu lạc bộ hợp với mình." },
+  { noiDung: "Để AI tự trả lời tin nhắn, tự đăng bài hộ em trên mạng.",
+    dapAn: "PHO_THAC",
+    hauQua: "Lộ thông tin cá nhân, mất kiểm soát những gì đăng lên mạng." },
+  { noiDung: "Tự xin lỗi bạn sau khi cãi nhau, không nhờ AI viết hộ lời xin lỗi.",
+    dapAn: "TU_QUYET",
+    hauQua: "Lời xin lỗi thật lòng mới có ý nghĩa, bạn mới tha thứ." }
+];
+
+/* ================= CẤU HÌNH FIREBASE (dùng chung project hd3-bai4 của thầy) ================= */
+var FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA0GfN_myC2bvAq5TQWPd5mBIZnESR8_EI",
+  authDomain: "hd3-bai4.firebaseapp.com",
+  databaseURL: "https://hd3-bai4-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "hd3-bai4",
+  storageBucket: "hd3-bai4.firebasestorage.app",
+  messagingSenderId: "1082513446758",
+  appId: "1:1082513446758:web:c3bd58e33e78d8d7341aa7"
+};
+/* Mọi dữ liệu của trò này nằm dưới nhánh hd3-bai4/bai3-phothac:
+   /ketqua = kết quả đã nộp, /nhap = tiến độ đang chơi (để thầy xem live). */
+var ROOT = "hd3-bai4/bai3-phothac";
+var THOI_GIAN_LUU_MS = 60 * 60 * 1000; /* Kết quả giữ trên máy chủ 1 tiếng */
+var KHOA_DU_PHONG = "bai3_phothac_ketqua_du_phong_v1";
+var KHOA_CHO_GUI = "bai3_phothac_cho_gui_v1";
+
+/* ================= TRẠNG THÁI ================= */
+var db = null;
+var team = "";
+var startAt = 0;
+var timerId = null;
+var cauHienTai = 0;
+var diem = 0;
+var dungLanDau = 0;
+var daDung = [false, false, false, false, false, false];
+var daNop = false;
+var daNgheBang = false;
+var liveNhom = {};
+var liveKq = {};
+var ketQuaLocal = [];
+
+function $(id){ return document.getElementById(id); }
+function khoaDoi(ten){ return String(ten).replace(/[\.\$\#\[\]\/]/g, "_"); }
+function escapeHtml(s){
+  return String(s).replace(/[&<>\"']/g, function(c){
+    return { "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c];
+  });
+}
+function fmtTime(giay){
+  giay = Math.max(0, Math.floor(giay));
+  var p = Math.floor(giay / 60), s = giay % 60;
+  return (p < 10 ? "0" + p : p) + ":" + (s < 10 ? "0" + s : s);
+}
+
+/* ================= FIREBASE ================= */
+function khoiTaoFirebase(){
+  var st = $("connStatus");
+  if (typeof firebase === "undefined" || !firebase.database){
+    st.textContent = "⚠ Không tải được thư viện kết nối — kiểm tra mạng. Vẫn chơi được, kết quả chỉ lưu trên máy này.";
+    st.className = "conn err";
+    return false;
+  }
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.database();
+    st.textContent = "Đang kiểm tra kết nối tới máy chủ kết quả…";
+    st.className = "conn";
+    db.ref(".info/connected").on("value", function(snap){
+      if (snap.val() === true){
+        st.textContent = "● Đã kết nối máy chủ — kết quả nộp sẽ hiện ngay trên bảng của thầy và được lưu 1 tiếng.";
+        st.className = "conn ok";
+        guiLaiKetQuaCho();
+      } else {
+        st.textContent = "⚠ Đang mất kết nối máy chủ — vẫn chơi được, kết quả tạm lưu trên máy này, có mạng lại sẽ gửi lên.";
+        st.className = "conn err";
+      }
+    });
+    return true;
+  } catch(e){
+    st.textContent = "⚠ Chưa kết nối được máy chủ kết quả — vẫn chơi được trên máy này.";
+    st.className = "conn err";
+    return false;
+  }
+}
+
+/* ================= DỰ PHÒNG LOCALSTORAGE ================= */
+function docDuPhong(){
+  try { ketQuaLocal = JSON.parse(localStorage.getItem(KHOA_DU_PHONG) || "[]"); } catch(e){ ketQuaLocal = []; }
+  ketQuaLocal = (ketQuaLocal || []).filter(conHanLuu);
+}
+function luuDuPhong(){
+  try { localStorage.setItem(KHOA_DU_PHONG, JSON.stringify(ketQuaLocal.filter(conHanLuu))); } catch(e){}
+}
+function docChoGui(){
+  try { return JSON.parse(localStorage.getItem(KHOA_CHO_GUI) || "[]"); } catch(e){ return []; }
+}
+function luuChoGui(arr){
+  try { localStorage.setItem(KHOA_CHO_GUI, JSON.stringify(arr || [])); } catch(e){}
+}
+function conHanLuu(r){
+  if (!r || typeof r.t !== "number") return true;
+  return (Date.now() - r.t) < THOI_GIAN_LUU_MS;
+}
+
+/* Gửi lại các kết quả đang chờ khi có mạng trở lại */
+function guiLaiKetQuaCho(){
+  if (!db) return;
+  var cho = docChoGui().filter(conHanLuu);
+  if (!cho.length){ luuChoGui([]); return; }
+  cho.forEach(function(rec){
+    var ban = {}; for (var k in rec) ban[k] = rec[k];
+    ban.t = firebase.database.ServerValue.TIMESTAMP;
+    db.ref(ROOT + "/ketqua/" + khoaDoi(rec.team)).set(ban).catch(function(){});
+  });
+  luuChoGui([]);
+}
+
+/* ================= ĐỒNG HỒ ================= */
+function batDongHo(){
+  dungDongHo();
+  timerId = setInterval(function(){ $("dong-ho").textContent = fmtTime((Date.now() - startAt) / 1000); }, 500);
+}
+function dungDongHo(){ if (timerId){ clearInterval(timerId); timerId = null; } }
+
+/* ================= CHUYỂN MÀN ================= */
+function hienMan(id){
+  ["man-chon-nhom", "man-choi", "man-ket-qua", "man-bang-thay"].forEach(function(m){
+    $(m).classList.add("hidden");
+  });
+  $(id).classList.remove("hidden");
+  window.scrollTo({ top: 0 });
+}
+
+/* ================= CHƠI ================= */
+function chonNhom(ten){
+  team = ten;
+  cauHienTai = 0; diem = 0; dungLanDau = 0; daNop = false;
+  daDung = [false, false, false, false, false, false];
+  startAt = Date.now();
+  $("chip-nhom").textContent = team;
+  $("diem").textContent = "0";
+  $("dong-ho").textContent = "00:00";
+  $("btn-nop").disabled = false;
+  $("btn-nop").textContent = "📤 Nộp kết quả";
+  $("trang-thai-nop").classList.add("hidden");
+  hienMan("man-choi");
+  hienTinhHuong();
+  batDongHo();
+  dayNhapLive();
+}
+
+function hienTinhHuong(){
+  var th = TINH_HUONG[cauHienTai];
+  $("tien-trinh").textContent = "Tình huống " + (cauHienTai + 1) + " / 6";
+  $("noi-dung-tinh-huong").textContent = "“" + th.noiDung + "”";
+  $("phan-hoi").classList.add("hidden");
+  $("phan-hoi").className = "phan-hoi hidden";
+  $("btn-tiep").classList.add("hidden");
+  var nut = document.querySelectorAll(".muc-btn");
+  for (var i = 0; i < nut.length; i++){
+    nut[i].classList.remove("dung", "sai");
+    nut[i].disabled = false;
+    nut[i].textContent = nut[i].getAttribute("data-ten") || nut[i].textContent.replace(" ✓", "").replace(" ✗", "");
+  }
+}
+
+function chonMuc(nut){
+  var chon = nut.getAttribute("data-muc");
+  var th = TINH_HUONG[cauHienTai];
+  var dung = (chon === th.dapAn);
+  var phanHoi = $("phan-hoi");
+  if (dung){
+    nut.classList.add("dung");
+    nut.textContent = MUC[chon] + " ✓";
+    var lanDau = !nut.parentNode.querySelector(".muc-btn.sai");
+    if (!daDung[cauHienTai]){
+      daDung[cauHienTai] = true;
+      diem += 1;
+      if (lanDau) dungLanDau += 1;
+      $("diem").textContent = String(diem);
+    }
+    phanHoi.className = "phan-hoi dung";
+    phanHoi.innerHTML = "<div class=\"tieu-de\">✓ Đúng rồi! +1 điểm</div>" +
+      "<div><b>Đáp án đúng:</b> " + escapeHtml(MUC[th.dapAn]) + "</div>" +
+      "<div><b>Hậu quả:</b> " + escapeHtml(th.hauQua) + "</div>";
+    phanHoi.classList.remove("hidden");
+    var tatCa = document.querySelectorAll(".muc-btn");
+    for (var i = 0; i < tatCa.length; i++) tatCa[i].disabled = true;
+    $("btn-tiep").textContent = (cauHienTai === 5) ? "Xem kết quả →" : "Câu tiếp theo →";
+    $("btn-tiep").classList.remove("hidden");
+    dayNhapLive();
+  } else {
+    nut.classList.add("sai");
+    nut.textContent = MUC[chon] + " ✗";
+    nut.disabled = true;
+    phanHoi.className = "phan-hoi sai";
+    phanHoi.innerHTML = "<div class=\"tieu-de\">✗ Chưa đúng — chọn lại ngay nhé!</div>" +
+      "<div><b>Đáp án đúng:</b> " + escapeHtml(MUC[th.dapAn]) + "</div>" +
+      "<div><b>Hậu quả:</b> " + escapeHtml(th.hauQua) + "</div>";
+    phanHoi.classList.remove("hidden");
+  }
+}
+
+function cauTiep(){
+  if (cauHienTai < 5){ cauHienTai += 1; hienTinhHuong(); }
+  else { hienKetQua(); }
+}
+
+function thongDiepTheoDiem(d){
+  if (d === 6) return "Xuất sắc! Đội em đã phân loại đúng cả 6 tình huống. Nhớ nhé: AI chỉ gợi ý — người mới là người quyết định.";
+  if (d === 5) return "Rất tốt! Đội em phân loại đúng 5/6 tình huống. Xem lại tình huống còn lại ở bảng dưới để lần sau đúng hết nhé.";
+  if (d === 4) return "Khá! Đội em phân loại đúng 4/6 tình huống. Ôn lại bảng 3 mức dưới đây rồi chơi lại để đạt 6/6 nhé.";
+  return "Đội em mới đúng " + d + "/6 tình huống. Đừng nản — đọc kỹ bảng 3 mức và hậu quả của từng tình huống dưới đây, rồi chơi lại nhé!";
+}
+
+function hienKetQua(){
+  dungDongHo();
+  var giay = Math.round((Date.now() - startAt) / 1000);
+  $("ket-qua-nhom").textContent = team;
+  $("ket-qua-diem").textContent = String(diem);
+  $("ket-qua-thoi-gian").textContent = "⏱ Thời gian làm bài: " + fmtTime(giay);
+  $("ket-qua-lan-dau").textContent = "Đúng ngay lần đầu: " + dungLanDau + "/6 tình huống";
+  $("thong-diep").textContent = thongDiepTheoDiem(diem);
+  var ol = $("danh-sach-on");
+  ol.innerHTML = "";
+  TINH_HUONG.forEach(function(th, i){
+    var li = document.createElement("li");
+    li.innerHTML = "“" + escapeHtml(th.noiDung) + "”<br><b>Đáp án đúng: " + escapeHtml(MUC[th.dapAn]) +
+      "</b> — " + escapeHtml(th.hauQua);
+    ol.appendChild(li);
+  });
+  hienMan("man-ket-qua");
+  xoaNhapLive();
+}
+
+/* ================= NHÁP LIVE (để thầy xem đội đang chơi) ================= */
+var lanDayNhapCuoi = 0;
+function dayNhapLive(){
+  if (!db || !team || daNop) return;
+  var bayGio = Date.now();
+  if (bayGio - lanDayNhapCuoi < 400) return;
+  lanDayNhapCuoi = bayGio;
+  var daXong = daDung.filter(function(x){ return x; }).length;
+  db.ref(ROOT + "/nhap/" + khoaDoi(team)).set({
+    team: team, done: daXong, correct: diem, total: 6,
+    batDau: startAt,
+    t: firebase.database.ServerValue.TIMESTAMP
+  }).catch(function(){});
+}
+function xoaNhapLive(){
+  if (!db || !team) return;
+  db.ref(ROOT + "/nhap/" + khoaDoi(team)).remove().catch(function(){});
+}
+
+/* ================= NỘP KẾT QUẢ ================= */
+function nopKetQua(){
+  if (daNop || !team) return;
+  daNop = true;
+  var giay = Math.round((Date.now() - startAt) / 1000);
+  var gio = new Date();
+  var hien = ("0" + gio.getHours()).slice(-2) + ":" + ("0" + gio.getMinutes()).slice(-2) + ":" + ("0" + gio.getSeconds()).slice(-2);
+  var record = {
+    team: team, score: diem, correct: diem, total: 6,
+    durationSec: giay, hien: hien,
+    dungLanDau: dungLanDau,
+    t: Date.now()
+  };
+  ketQuaLocal = ketQuaLocal.filter(function(r){ return r.team !== team; });
+  ketQuaLocal.push(record);
+  luuDuPhong();
+  var oLuu = $("trang-thai-nop");
+  oLuu.classList.remove("hidden");
+  $("btn-nop").disabled = true;
+  $("btn-nop").textContent = "✓ Đã nộp";
+  if (db){
+    oLuu.textContent = "⏳ Đang gửi kết quả lên máy chủ…";
+    var ban = {}; for (var k in record) ban[k] = record[k];
+    ban.t = firebase.database.ServerValue.TIMESTAMP;
+    db.ref(ROOT + "/ketqua/" + khoaDoi(team)).set(ban).then(function(){
+      oLuu.textContent = "✓ Đã lưu lên máy chủ — thầy tải lại trang vẫn xem được kết quả này (lưu trong 1 tiếng).";
+      xoaNhapLive();
+    }).catch(function(err){
+      var chiTiet = err && (err.code || err.message) ? (err.code ? err.code + " — " : "") + (err.message || "") : "không rõ nguyên nhân";
+      oLuu.textContent = "⚠ CHƯA LƯU ĐƯỢC LÊN MÁY CHỦ: " + chiTiet + ". Kết quả đã lưu trên máy này — có mạng lại sẽ tự gửi lên, hoặc đội chụp màn hình điểm này gửi thầy.";
+      var cho = docChoGui().filter(function(r){ return r.team !== team; });
+      cho.push(record);
+      luuChoGui(cho);
+    });
+  } else {
+    oLuu.textContent = "⚠ Chưa có mạng nên kết quả tạm lưu trên máy này — có mạng lại sẽ tự gửi lên máy chủ.";
+    var cho2 = docChoGui().filter(function(r){ return r.team !== team; });
+    cho2.push(record);
+    luuChoGui(cho2);
+  }
+}
+
+/* ================= BẢNG CỦA THẦY ================= */
+function gopKetQua(list){
+  var theoNhom = {};
+  (list || []).forEach(function(r){ if (r && r.team) theoNhom[khoaDoi(r.team)] = r; });
+  ketQuaLocal.forEach(function(r){
+    var k = khoaDoi(r.team);
+    if (!theoNhom[k]) theoNhom[k] = r;
+  });
+  return Object.keys(theoNhom).map(function(k){ return theoNhom[k]; }).filter(conHanLuu);
+}
+function veBang(){
+  var box = $("bang-xep-hang");
+  var list = gopKetQua(Object.keys(liveKq).map(function(k){ return liveKq[k]; }));
+  list.sort(function(a, b){
+    if ((b.score || 0) !== (a.score || 0)) return (b.score || 0) - (a.score || 0);
+    return (a.durationSec || 0) - (b.durationSec || 0);
+  });
+  if (!list.length){
+    box.innerHTML = '<p style="font-size:18px;color:#667">Chưa có đội nào nộp kết quả.</p>';
+  } else {
+    var html = '<table class="bang-xep-hang"><tr><th>Hạng</th><th>Đội</th><th>Điểm</th><th>Thời gian</th><th>Nộp lúc</th></tr>';
+    list.forEach(function(r, i){
+      html += "<tr><td>" + (i + 1) + "</td><td>" + escapeHtml(r.team || "") + "</td><td>" +
+        (r.score || 0) + "/6</td><td>" + fmtTime(r.durationSec || 0) + "</td><td>" +
+        escapeHtml(r.hien || "") + "</td></tr>";
+    });
+    box.innerHTML = html + "</table>";
+  }
+  var box2 = $("bang-dang-choi");
+  var keys = Object.keys(liveNhom);
+  if (!keys.length){
+    box2.innerHTML = '<p style="font-size:18px;color:#667">Chưa có đội nào đang chơi.</p>';
+  } else {
+    var h2 = "";
+    keys.forEach(function(k){
+      var n = liveNhom[k];
+      if (liveKq[k] && conHanLuu(liveKq[k])) return; /* đã nộp thì không hiện ở mục đang chơi */
+      var daChoi = n.batDau ? fmtTime((Date.now() - n.batDau) / 1000) : "—";
+      h2 += '<div class="hang"><span class="ten">' + escapeHtml(n.team || k) + '</span>' +
+        '<span>Đúng ' + (n.correct || 0) + '/6 · Đã chơi ' + daChoi + '</span>' +
+        '<span class="dang-choi">Đang chơi…</span></div>';
+    });
+    box2.innerHTML = h2 || '<p style="font-size:18px;color:#667">Chưa có đội nào đang chơi.</p>';
+  }
+}
+function ngheBang(){
+  if (daNgheBang || !db) return;
+  daNgheBang = true;
+  db.ref(ROOT + "/nhap").on("value", function(snap){ liveNhom = snap.val() || {}; veBang(); });
+  db.ref(ROOT + "/ketqua").on("value", function(snap){ liveKq = snap.val() || {}; veBang(); });
+}
+function moBangThay(){
+  hienMan("man-bang-thay");
+  ngheBang();
+  veBang();
+  if (db){
+    db.ref(ROOT + "/ketqua").once("value").then(function(snap){
+      liveKq = snap.val() || {}; veBang();
+    }).catch(function(){});
+    db.ref(ROOT + "/nhap").once("value").then(function(snap){
+      liveNhom = snap.val() || {}; veBang();
+    }).catch(function(){});
+  }
+}
+function dongBang(){
+  if (team && !daNop && startAt){ hienMan("man-choi"); }
+  else if (team && daNop){ hienMan("man-ket-qua"); }
+  else { hienMan("man-chon-nhom"); }
+}
+
+/* ================= GẮN SỰ KIỆN ================= */
+document.querySelectorAll("[data-team]").forEach(function(nut){
+  nut.addEventListener("click", function(){ chonNhom(nut.getAttribute("data-team")); });
+});
+document.querySelectorAll(".muc-btn").forEach(function(nut){
+  nut.setAttribute("data-ten", nut.textContent);
+  nut.addEventListener("click", function(){ chonMuc(nut); });
+});
+$("btn-tiep").addEventListener("click", cauTiep);
+$("btn-doi-nhom").addEventListener("click", function(){
+  dungDongHo();
+  xoaNhapLive();
+  team = ""; startAt = 0;
+  hienMan("man-chon-nhom");
+});
+$("btn-nop").addEventListener("click", nopKetQua);
+$("btn-choi-lai").addEventListener("click", function(){
+  if (team) chonNhom(team); else hienMan("man-chon-nhom");
+});
+$("btn-bang-thay").addEventListener("click", moBangThay);
+$("btn-bang-thay-2").addEventListener("click", moBangThay);
+$("btn-dong-bang").addEventListener("click", dongBang);
+$("btn-cap-nhat-bang").addEventListener("click", function(){
+  veBang();
+  if (db){
+    db.ref(ROOT + "/ketqua").once("value").then(function(snap){ liveKq = snap.val() || {}; veBang(); }).catch(function(){});
+    db.ref(ROOT + "/nhap").once("value").then(function(snap){ liveNhom = snap.val() || {}; veBang(); }).catch(function(){});
+  }
+});
+
+/* Đồng hồ "đã chơi" trên bảng của thầy làm mới mỗi giây khi bảng đang mở */
+setInterval(function(){
+  if (!$("man-bang-thay").classList.contains("hidden")) veBang();
+}, 1000);
+
+docDuPhong();
+khoiTaoFirebase();
+</script>
+</body>
+</html>
