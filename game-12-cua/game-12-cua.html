@@ -65,6 +65,16 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 .stars svg{width:30px;height:30px;margin:0 2px}
 #touch-btns .tbtn .ico{font-size:26px;line-height:1}
 #touch-btns .tbtn.on{background:rgba(22,163,74,.8);border-color:#fff}
+#touch-btns .tbtn.nho{width:64px;height:64px;font-size:11px}
+#hud-sieu-pham{position:fixed;left:12px;top:60px;z-index:19;background:rgba(11,18,32,.85);color:#fff;padding:8px 12px;border-radius:14px;font-weight:800;font-size:13px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3);min-width:212px}
+#hud-sieu-pham .sp-bar{height:10px;background:#334155;border-radius:999px;overflow:hidden;margin:4px 0 6px}
+#hud-sieu-pham .sp-bar>i{display:block;height:100%;background:linear-gradient(90deg,#38BDF8,#A78BFA);width:100%}
+#hud-sieu-pham .sp-icons{display:flex;gap:12px}
+#hud-sieu-pham .sp-ic{display:flex;flex-direction:column;align-items:center;font-size:10.5px;gap:1px}
+#hud-sieu-pham .sp-ic svg{width:22px;height:22px}
+#hud-sieu-pham .sp-ic.hoi{opacity:.35}
+#hud-sieu-pham .sp-ic.bat{outline:2px solid #FDE047;border-radius:8px}
+@media (max-width:640px){#hud-sieu-pham{top:118px;min-width:172px;font-size:12px}}
 #ctrl-hint{position:fixed;right:12px;bottom:12px;z-index:15;background:rgba(255,255,255,.85);border-radius:10px;padding:6px 10px;font-size:12px;font-weight:600;color:#334155;max-width:230px}
 .overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(8,15,30,.55);padding:14px}
 .card{background:#FFFDF5;border-radius:20px;max-width:620px;width:100%;max-height:92vh;overflow-y:auto;padding:22px 22px 20px;box-shadow:0 12px 40px rgba(0,0,0,.4)}
@@ -150,6 +160,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
   <button id="btn-mo-cua" class="btn green"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6v-2h6V5h-6V3zM10.2 16.2 12.3 14H3v-2h9.3l-2.1-2.2L11.6 8l5.4 5-5.4 5-1.4-1.8z"/></svg> Mở cửa Bài 1</button>
 <div id="fade"></div>
 <div id="hud-pha-le"><span id="hud-tim"><svg width="18" height="18" viewBox="0 0 24 24" fill="#EF4444"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="#EF4444"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="#EF4444"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span> • <span class="hud-diem"><svg width="18" height="18" viewBox="0 0 24 24" fill="#FDE047"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg> <span id="hud-diem-so">0</span> điểm</span> • <svg width="18" height="18" viewBox="0 0 24 24" fill="#C084FC"><path d="M12 2C7 2 3 6 3 11v8l2.6-2.2L8 19l2-2.4L12 19l2-2.4L16 19l2.4-2.2L21 19v-8c0-5-4-9-9-9z"/><circle cx="8.6" cy="10.5" r="1.7" fill="#fff"/><circle cx="15.4" cy="10.5" r="1.7" fill="#fff"/></svg> Quái <span id="hud-quai-so">1</span>/9</div>
+<div id="hud-sieu-pham"><div>⚡ Năng lượng <span id="sp-nl-so">100</span> • Cấp <span id="sp-cap">0</span></div><div class="sp-bar"><i id="sp-nl-bar"></i></div><div class="sp-icons"><span class="sp-ic" id="sp-ic-bay" title="Bay — giữ Space / giữ NHẢY"><svg viewBox="0 0 24 24" fill="#7DD3FC"><path d="M3 20 Q7 6 21 4 Q16 12 12 13 Q17 15 15 17 Q11 17 9 18 Q6 20 3 20Z"/></svg>BAY</span><span class="sp-ic" id="sp-ic-nhay" title="Nhảy đôi + lộn nhào — bấm Space 2 lần"><svg viewBox="0 0 24 24" fill="none" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/><path d="M6 20l6-6 6 6"/></svg>NHẢY ĐÔI</span><span class="sp-ic" id="sp-ic-dash" title="Lao nhanh — phím F / nút DASH"><svg viewBox="0 0 24 24" fill="#FACC15"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>LAO</span><span class="sp-ic" id="sp-ic-an" title="Tàng hình 1,5 giây — phím V / nút ẨN"><svg viewBox="0 0 24 24" fill="#C4B5FD"><path d="M12 2a7 7 0 0 0-7 7v11l2.5-2 2.5 2 2-2 2 2 2.5-2 2.5 2V9a7 7 0 0 0-7-7z"/><circle cx="9.5" cy="10" r="1.4" fill="#0B1220"/><circle cx="14.5" cy="10" r="1.4" fill="#0B1220"/></svg>ẨN</span></div></div>
 <button id="btn-ra-san-btn" class="btn green"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6v-2h6V5h-6V3zM10.2 16.2 12.3 14H3v-2h9.3l-2.1-2.2L11.6 8l5.4 5-5.4 5-1.4-1.8z"/></svg> Ra sân trường</button>
 <div id="thong-bao-vt"></div>
 
@@ -157,8 +168,10 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 <div id="touch-btns">
   <button class="tbtn" id="btn-chay" type="button"><span class="ico"><svg viewBox="0 0 24 24" fill="#fff"><circle cx="14" cy="4.5" r="2.2"/><path d="M13.5 7.5 11 11l-3.5 1.5L5 11l-.8 2.2 3 .8L9 17l-1 4h2.2l1.2-3.8 2.5-.7 2 2.5 3.5.5.6-2.2-3-.5-1.8-2.3.5-3.5 2.8-1.2.5-2.5-3.5.7z"/></svg></span><span>CHẠY</span></button>
   <button class="tbtn" id="btn-nhay" type="button"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></span><span>NHẢY</span></button>
+  <button class="tbtn nho" id="btn-dash" type="button"><span class="ico"><svg viewBox="0 0 24 24" fill="#FACC15"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></span><span>DASH</span></button>
+  <button class="tbtn nho" id="btn-an" type="button"><span class="ico"><svg viewBox="0 0 24 24" fill="#C4B5FD"><path d="M12 2a7 7 0 0 0-7 7v11l2.5-2 2.5 2 2-2 2 2 2.5-2 2.5 2V9a7 7 0 0 0-7-7z"/><circle cx="9.5" cy="10" r="1.4" fill="#0B1220"/><circle cx="14.5" cy="10" r="1.4" fill="#0B1220"/></svg></span><span>ẨN</span></button>
 </div>
-<div id="ctrl-hint">⌨️ Di chuyển: WASD / phím mũi tên • Chạy nhanh: Shift • Mở cửa: phím E • Nhảy: Space</div>
+<div id="ctrl-hint">⌨️ Di chuyển: WASD / mũi tên • Chạy: Shift • Mở cửa: E • Nhảy: Space • Giữ NHẢY để BAY • Nhảy 2 lần: NHẢY SIÊU CAO + LỘN NHÀO • F: LAO NHANH • V: TÀNG HÌNH</div>
 
 <div id="teacher-panel">
   <h3>👥 Các bạn đang chơi</h3>
@@ -182,6 +195,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
       <button class="btn navy" id="btn-thay-xem">👁 Thầy xem</button>
     </div>
     <p class="sub" id="note-tai-mau">Chọn 1 nhân vật rồi bấm Vào chơi — nhân vật 3D chỉ tải trong vài giây.</p>
+    <p class="sub" id="goi-y-sieu-pham">✨ <b>Siêu phàm:</b> Giữ NHẢY để BAY • Nhảy 2 lần để NHẢY SIÊU CAO + LỘN NHÀO • Phím F để LAO NHANH • Phím V để TÀNG HÌNH • Bấm NHẢY hơi sớm trước khi chạm đất để nhún nhảy liên tiếp.</p>
     <p class="sub">Chỉ lấy tên để hiện trong game, không lấy vị trí, danh bạ, ảnh hay thông tin nào khác của em.</p>
   </div>
 </div>
@@ -206,6 +220,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
     <p>🕹️ <b>Di chuyển:</b> phím WASD hoặc mũi tên trên laptop; trên điện thoại thì kéo cần điều khiển ở góc trái dưới. Kéo trên màn hình trống để xoay góc nhìn (kéo nhẹ không xoay, phải kéo rõ mới xoay).</p>
     <p>🧭 <b>Tìm cửa đang mở:</b> nhìn mũi tên la bàn ở giữa màn hình — mũi tên chỉ hướng cửa đang mở gần nhất chưa xong, kèm số mét còn lại. Tất cả các cửa đều đã mở, đi sát cửa nào cũng vào được.</p>
     <p>🚪 <b>Mở cửa:</b> đi sát vào cửa là cửa tự mở; trên máy tính cũng có thể bấm phím <b>E</b> hoặc nút <b>“Mở cửa”</b>.</p>
+    <p>✨ <b>Siêu phàm:</b> giữ <b>Space</b> khi đang nhảy để <b>BAY</b> • nhảy 2 lần để <b>NHẢY SIÊU CAO + LỘN NHÀO</b> • <b>F</b> để <b>LAO NHANH</b> • <b>V</b> để <b>TÀNG HÌNH</b> 1,5 giây • bấm Space hơi sớm trước khi chạm đất để <b>NHÚN NHẢY</b> liên tiếp. Bay tốn năng lượng — nhặt cầu năng lượng trên sân để hồi.</p>
     <p>👥 <b>Chơi cùng nhau:</b> mỗi bạn 1 nhân vật, cùng đi trong 1 sân trường. Bạn nào đang chơi sẽ hiện tên trên đầu nhân vật.</p>
     <p>🚪 <b>Tất cả các cửa</b> đã mở — vào cửa nào cũng được, chơi bài nào cũng được.</p>
     <p>👁 <b>Thầy:</b> bấm nút “Góc xem của thầy” để xem toàn cảnh sân và danh sách các bạn đang chơi.</p>
@@ -511,7 +526,17 @@ sun.shadow.mapSize.set(2048, 2048);
 sun.shadow.camera.left=-60; sun.shadow.camera.right=60;
 sun.shadow.camera.top=60; sun.shadow.camera.bottom=-60;
 sun.shadow.camera.far=160;
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; // LOT 1b: bong sac net hon, het vet den (acne)
 scene.add(sun);
+const fillAm = new THREE.DirectionalLight(0xFFE8C2, 0.45); // LOT 1b: den fill am tu huong nguoc mat troi (khong bong do)
+fillAm.position.set(-25, 28, -18); scene.add(fillAm);
+/* LOT 1b: MAT TROI NHIN THAY DUOC tren bau troi phia bac (thap, ngay tren mai truong) + quang + tia sang — chi o san chung */
+const matTroiNhom = new THREE.Group();
+const matTroiHao = taoSpritePhatSang(0xFFDF6B, 70); matTroiHao.material.opacity = 0.4; matTroiHao.material.fog = false; matTroiHao.material.blending = THREE.NormalBlending; matTroiNhom.add(matTroiHao); // LOT 1b: fog:false (suong 70-160 m) + NormalBlending — additive tren nen troi trang se hoa trang, khong thay
+const matTroiLoi = taoSpritePhatSang(0xFFC53D, 30); matTroiLoi.material.opacity = 0.95; matTroiLoi.material.fog = false; matTroiLoi.material.blending = THREE.NormalBlending; matTroiNhom.add(matTroiLoi); // dia vang dac, doc duoc tren troi trang
+const matTroiTia = [];
+[0, Math.PI/3, 2*Math.PI/3].forEach(a=>{ const s = taoSpritePhatSang(0xFFE9A8, 1); s.material.rotation = a; s.material.opacity = 0.4; s.material.fog = false; s.scale.set(60, 4, 1); matTroiNhom.add(s); matTroiTia.push(s); });
+matTroiNhom.position.set(-30, 20.5, -120); scene.add(matTroiNhom);
 
 function mat(color, rough=0.85, metal=0){
   return new THREE.MeshStandardMaterial({color, roughness:rough, metalness:metal});
@@ -554,6 +579,8 @@ const plaza = new THREE.Mesh(new THREE.PlaneGeometry(76, 12), new THREE.MeshStan
 plaza.rotation.x = -Math.PI/2; plaza.position.set(0, 0.02, -21); plaza.receiveShadow = true; scene.add(plaza);
 const path = new THREE.Mesh(new THREE.PlaneGeometry(5, 64), new THREE.MeshStandardMaterial({map:daLatTex(1,10), roughness:1}));
 path.rotation.x = -Math.PI/2; path.position.set(0, 0.02, 8); path.receiveShadow = true; scene.add(path);
+/* LOT 1b: vien sang nhe 2 mep loi di lat da */
+[-2.62, 2.62].forEach(x=>{ const v = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 64), new THREE.MeshBasicMaterial({color:0xFDE68A, transparent:true, opacity:0.45})); v.rotation.x = -Math.PI/2; v.position.set(x, 0.035, 8); scene.add(v); });
 
 /* Núi xa + mây */
 const nuiMat = mat(0x58A85C, 1);
@@ -569,6 +596,7 @@ function lamMay(x,y,z,s){
   g.position.set(x,y,z); g.scale.setScalar(s); scene.add(g); clouds.push(g);
 }
 lamMay(-30,26,-60,1.4); lamMay(20,30,-70,1.8); lamMay(45,24,-40,1.1); lamMay(-50,28,-20,1.2);
+lamMay(-62,20,-52,2.4); lamMay(58,18,-58,2.2); lamMay(0,36,-82,1.6); lamMay(-78,32,8,1.5); lamMay(72,34,22,1.3); // LOT 1b: them 5 cum may — 2 cum gan to ro + 3 cum xa cao mo
 
 /* Tòa nhà trường phía sau dãy cửa */
 const school = new THREE.Group(); scene.add(school);
@@ -615,6 +643,7 @@ function textTexture(lines, w, h, bg, fg, sub){
 const bienTruong = new THREE.Mesh(new THREE.PlaneGeometry(32, 1.4),
   new THREE.MeshBasicMaterial({map:textTexture([{t:"TRƯỜNG PTDTBT THCS CAO MINH", big:true}], 1024, 96, "#1E3A8A", "#FDE68A")}));
 bienTruong.position.set(0, 7.0, -29.2); school.add(bienTruong);
+const bienTruongHao = taoSpritePhatSang(0xFDE68A, 15); bienTruongHao.material.opacity = 0.4; bienTruongHao.position.set(0, 7.0, -29.45); school.add(bienTruongHao); // LOT 1b: quang sang nhe quanh bien truong
 
 /* Cột cờ */
 cyl(0.09,0.12,11, mat(0xCBD5E1,0.5,0.6), -38, 5.5, -20);
@@ -647,6 +676,36 @@ function lamHoa(x,z,mau,parent=scene){ // B11: them parent de trong hoa trong ma
   sph(0.16, mat(mau,0.6), x,0.55,z,parent);
 }
 [[-8,-16,0xF472B6],[8,-16,0xFBBF24],[-4,12,0xF472B6],[4,12,0xFB7185],[-14,-18,0xFBBF24],[14,-18,0xF472B6],[-3.2,-8,0xF472B6],[3.2,-8,0xFBBF24],[-3.2,-2,0xFB7185],[3.2,-2,0xF472B6],[-3.2,4,0xFBBF24],[3.2,4,0xFB7185],[-3.2,16,0xF472B6],[3.2,16,0xFBBF24]].forEach(([x,z,m])=>lamHoa(x,z,m));
+/* LOT 1b: chim — buom — co lay — hoa dai lap lanh (san chung; 30 mesh moi; cap nhat chung trong capNhatDoHoaSan) */
+const chim = [];
+function lamChim(cx, cz, r, h, toc, ph){
+  const g = new THREE.Group();
+  const mChim = mat(0x334155, 0.9);
+  const c1 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.45), mChim);
+  c1.position.x = -0.7; c1.rotation.z = 0.45; g.add(c1);
+  const c2 = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.06, 0.45), mChim);
+  c2.position.x = 0.7; c2.rotation.z = -0.45; g.add(c2);
+  scene.add(g); chim.push({g, w1:c1, w2:c2, cx, cz, r, h, toc, ph, goc: ph});
+}
+lamChim(0, -10, 32, 15, 0.05, 0); lamChim(-6, -4, 40, 17, 0.04, 2.1); lamChim(8, -16, 26, 14, 0.06, 4.2);
+const buom = [];
+function lamBuom(cx, cz, mau){
+  const g = new THREE.Group();
+  const mB = new THREE.MeshBasicMaterial({color:mau, side:THREE.DoubleSide});
+  const t1 = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.26), mB); t1.position.x = -0.17; g.add(t1);
+  const t2 = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.26), mB); t2.position.x = 0.17; g.add(t2);
+  scene.add(g); buom.push({g, w1:t1, w2:t2, cx, cz, ph: Math.random()*6});
+}
+lamBuom(-3.2, -8, 0xF59E0B); lamBuom(3.2, 4, 0xEC4899); lamBuom(-3.2, 16, 0xA78BFA);
+const coLay = [];
+[[-4.6,-10],[-4.6,2],[4.6,-4],[4.6,12],[-5,20],[5,22],[-4.6,-16],[4.6,-14],[-12,24],[12,26],[-4.6,8],[4.6,-10]].forEach(([x,z],i)=>{
+  const c = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.85, 5), mat(0x4CAF50, 1));
+  c.position.set(x, 0.42, z); scene.add(c); coLay.push({m:c, ph:i*0.9});
+});
+const hoaLapLanh = [];
+[[-3.2,-8,0xF472B6],[3.2,-8,0xFBBF24],[-3.2,4,0xFB7185],[3.2,4,0xF472B6],[-3.2,16,0xFBBF24],[3.2,16,0xFB7185]].forEach(([x,z,mau],i)=>{
+  const s = taoSpritePhatSang(mau, 1.1); s.position.set(x, 0.75, z); s.material.opacity = 0.3; scene.add(s); hoaLapLanh.push({s, ph:i*1.1});
+});
 function lamGhe(x,z,ry,mau=0x8B5A2B,parent=scene){ // B11: them parent de dat ghe trong map
   const g=new THREE.Group();
   box(2.4,0.12,0.6, mat(mau,0.85), 0,0.5,0, g);
@@ -1623,7 +1682,7 @@ function dungVatSao(bai, parent){ // B11 #17: vat "ngoi sao" cua bai — switch 
     lamKhomHoa(-8, 16, [0xDC2626, 0xFBBF24, 0xFFFFFF], p); lamKhomHoa(8, 16, [0xF472B6, 0xFBBF24, 0xFFFFFF], p);
     neo = {x:0, z:-19};
   } else if(ma === '7.A1.2'){ // PHONG KHAM + GOC DUONG XE AI (HT-7A12) — MO RONG (tuan 14): map 80x80 (gap doi dien tich cu 56x56), duong hanh trinh dai ~207 m noi 6 tram zigzag tu phong kham (tay) sang goc duong xe tu lai (dong-bac); tra loi sai thi hau qua hien ngay trong map (benh nhan om bung + bang do / xe nghieng + bang do)
-    HT_7A12.dia = []; HT_7A12.may = []; HT_7A12.sao = []; HT_7A12.hauQua = null; HT_7A12.xe = null; HT_7A12.benhNhan = null; HT_7A12.denDoMat = null; HT_7A12.dauDoBenhNhan = null; HT_7A12.dauDoXe = null; HT_7A12.xeLai = null; HT_7A12.robotCanhBao = null; HT_7A12.xeTai = null; HT_7A12.robotDenMat = null;
+    HT_7A12.dia = []; HT_7A12.may = []; HT_7A12.sao = []; HT_7A12.hauQua = null; HT_7A12.xe = null; HT_7A12.benhNhan = null; HT_7A12.denDoMat = null; HT_7A12.dauDoBenhNhan = null; HT_7A12.dauDoXe = null; HT_7A12.xeLai = null; HT_7A12.robotCanhBao = null; HT_7A12.xeTai = null; HT_7A12.robotDenMat = null; HT_7A12.denXe = null; // LOT 2: quang den truoc xe lai
     state.gioiHanMap = {xMin:-40, xMax:40, zMin:-40, zMax:40}; // mo rong gioi han di chuyen theo map moi
     // Vanh dat mo rong: san chung r=30 -> r=44, vien cam chay
     const mauDat7a12 = new THREE.Color(mau).lerp(new THREE.Color(0xFFFFFF), 0.7);
@@ -1715,6 +1774,8 @@ function dungVatSao(bai, parent){ // B11 #17: vat "ngoi sao" cua bai — switch 
     sph(0.12, new THREE.MeshStandardMaterial({color:0xEF4444, emissive:0xEF4444, emissiveIntensity:1.2}), -1.2, 0.9, 0.72, xeLai); // den hau do
     sph(0.12, new THREE.MeshStandardMaterial({color:0xFDE047, emissive:0xEAB308, emissiveIntensity:1.0}), 1.2, 0.9, 0.72, xeLai); // den truoc vang
     sph(0.12, new THREE.MeshStandardMaterial({color:0xFDE047, emissive:0xEAB308, emissiveIntensity:1.0}), 1.2, 0.9, -0.72, xeLai); // den truoc vang ben kia
+    HT_7A12.denXe = []; // LOT 2: quang den truoc — sang khi chay, sang manh khi dash (2 sprite, tai dung 1 lan theo map)
+    [0.72, -0.72].forEach(dz=>{ const s = taoSpritePhatSang(0xFDE047, 1.8); s.position.set(1.5, 0.9, dz); s.material.opacity = 0.25; xeLai.add(s); HT_7A12.denXe.push(s); });
     // Robot canh bao dung canh o DUNG NGAY cua tram hien tai (di chuyen theo tram trong capNhatLaiXe7a12)
     const rb7 = new THREE.Group(); rb7.visible = false; p.add(rb7); HT_7A12.robotCanhBao = rb7;
     box(0.7, 0.9, 0.5, mat(0xF8FAFC, 0.6), 0, 0.95, 0, rb7);
@@ -3620,6 +3681,8 @@ function datBieuCamQuaiCua1(tt){ // bieu cam: binh-thuong | mo-the (ra the) | du
   Q.the.visible = tt === 'mo-the';
   Q.tayPhai.rotation.x = tt === 'mo-the' ? -2.1 : 0.3; // ra the: gio cao the viec; binh thuong: tay xuoi
   htCua1.bieuCamQuai = tt;
+  if(tt === 'dung') burstDung(quaiCua1.position.x, 1.8, quaiCua1.position.z); // LOT 1b
+  else if(tt === 'sai') burstSai(quaiCua1.position.x, 1.8, quaiCua1.position.z, quaiCua1); // LOT 1b
 }
 function capNhatMatQuaiCua1(){ // mat nhin theo nguoi choi (con nguoi lech ve phia nguoi choi trong mat)
   const Q = htCua1.quai; if(!Q || !quaiCua1.visible) return;
@@ -3746,6 +3809,8 @@ function datBieuCamQuai9a11(tt){ // bieu cam: binh-thuong | dung (can bang + cuo
   if(HT_9A11.pheDoiMoi) HT_9A11.pheDoiMoi.material.opacity = tt === 'sai' ? 0.85 : (tt === 'dung' ? 0.5 : 0.25);
   if(HT_9A11.pheAnToan) HT_9A11.pheAnToan.material.opacity = tt === 'dung' ? 0.5 : 0.25;
   HT_9A11.bieuCamQuai = tt;
+  if(tt === 'dung') burstDung(quai9a11.position.x, 2.5, quai9a11.position.z); // LOT 1b
+  else if(tt === 'sai') burstSai(quai9a11.position.x, 2.5, quai9a11.position.z, quai9a11); // LOT 1b
 }
 function capNhatMatQuai9a11(){ // mat nhin theo nguoi choi (con nguoi lech ve phia nguoi choi trong mat)
   const Q = HT_9A11.quai; if(!Q || !quai9a11.visible) return;
@@ -3870,6 +3935,9 @@ function datPhanHoi6a12(dung){ // phan hoi dung/sai thay ngay trong map: bieu ca
   if(HT_6A12.sangManHinh){ HT_6A12.sangManHinh.material.color.setHex(dung ? 0x22C55E : 0xEF4444); HT_6A12.sangManHinh.material.opacity = 0.85; }
   if(HT_6A12.denDoMat) HT_6A12.denDoMat.emissiveIntensity = dung ? 0.3 : 1.6;
   if(HT_6A12.denXanhMat) HT_6A12.denXanhMat.emissiveIntensity = dung ? 1.6 : 0.3;
+  // LOT 1b: burst ngay cho nguoi choi dung (luong hanh dong: quai khong hien trong map; luong quai: nguoi choi dung sat quai)
+  if(dung) burstDung(state.x, 2.2, state.z);
+  else burstSai(state.x, 2.2, state.z, quai6a12.visible ? quai6a12 : null);
 }
 function datLaiPhanHoi6a12(){ // tra man hinh goi y + den tin hieu ve trang thai mac dinh (tram moi / reset tran)
   if(HT_6A12.sangManHinh){ HT_6A12.sangManHinh.material.color.setHex(0x3B82F6); HT_6A12.sangManHinh.material.opacity = 0.4; }
@@ -3987,6 +4055,8 @@ function datBieuCamQuai7a12(tt){ // bieu cam: binh-thuong (cuoi nhe tu tin, mat 
   else if(tt === 'dung') Q.nguc.scale.set(1.05, 0.8, 0.6);
   else Q.nguc.scale.set(1.2, 0.9, 0.7);
   HT_7A12.bieuCamQuai = tt;
+  if(tt === 'dung') burstDung(quai7a12.position.x, 2.5, quai7a12.position.z); // LOT 1b
+  else if(tt === 'sai') burstSai(quai7a12.position.x, 2.5, quai7a12.position.z, quai7a12); // LOT 1b
 }
 function capNhatMatQuai7a12(){ // mat nhin theo nguoi choi (con nguoi lech ve phia nguoi choi trong mat)
   const Q = HT_7A12.quai; if(!Q || !quai7a12.visible) return;
@@ -6143,15 +6213,442 @@ function datNhanVatCuaMinh(){
   scene.add(myChar);
 }
 
+/* ================= SIEU PHAM (lo 1a, 05/12/2026) =================
+   Bay / nhay doi + lon nhao / nhun nhay (nhay dem) / dash / tang hinh /
+   hao quang / canh nang luong / cau nang luong / cap do / leo treo / boi.
+   Chi tang cuong di chuyen + cam giac hung trang. KHONG doi dap an, diem,
+   tim, huy hieu, YCCD cua bat ky cua nao. Chi chay o san chung + map cua
+   thuong; leoMay/canBay/laiXe giu nguyen vat ly nhip 1 (LOT 2: them nhay doi
+   trong leoMay, dash khi lai xe, canh xoe khi bay giua cac dia can — chi
+   cong them do cao/toc do, khong doi dap an/diem/tim). Hat dung chung 1 he
+   tai che (60 sprite), canh ve bang canvas, khong them file thu vien/model moi. */
+const MAU_SIEU_PHAM = {'m1':0x2563EB,'m2':0x0EA5E9,'m3':0x1D4ED8,'m4':0x3B82F6,'f1':0xEC4899,'f2':0xA855F7,'f3':0xF472B6,'f4':0xC026D3};
+const SP = {
+  nangLuong:100, capDo:0, dangBay:false, bayY:0, nhayDangGiu:false,
+  daNhayDoi:false, nhayDoiExtra:0, demNhay:false, demNhayLuc:0,
+  dangLon:false, gocLon:0, soLanLonNhao:0, khuyT:0, jumpYHienTai:0,
+  dashT:0, dashHoi:0, dashMx:0, dashMz:1, caoRoi:0, rungCamT:0, loangT:0, // LOT 1b: do cao roi lon nhat (de rung cam khi dap) + bo dem rung camera; LOT 2: loangT = loang choang sau khi dap sai dia can
+  dangAn:false, anT:0, anHoi:0, anChar:null,
+  leoY:0, dangLeo:false, leoT:0,
+  dangBoi:false, boiEp:false, boiT:0, botT:0, vungNuoc:[],
+  cau:[], visualDaTao:false, luuDem:0, capDem:0,
+};
+function mauSieuPham(){ if(myChar && myChar.userData.laChibi) return 0xFDE047; return MAU_SIEU_PHAM[state.avatar] || 0x38BDF8; }
+function heSoSieuPham(){ return 1 + Math.min(SP.capDo, 10)*0.02; } // cap 10 -> bay/dash nhanh hon toi da +20%
+function tinhCapDo(){ try{ const k = layKhoThuong(); const hh = (k[tenHienTai()] || {}).huyHieu || []; SP.capDo = hh.length; }catch(e){ SP.capDo = 0; } return SP.capDo; }
+function napNangLuong(){ try{ const k = layKhoThuong(); const v = (k[tenHienTai()] || {}).nangLuong; if(typeof v === 'number') SP.nangLuong = Math.max(0, Math.min(100, v)); }catch(e){} }
+function luuNangLuong(){ try{ const kho = layKhoThuong(); kho[tenHienTai()].nangLuong = Math.round(SP.nangLuong); luuKhoThuong(kho); }catch(e){} }
+function hienGoiYSieuPham(){
+  try{ if(localStorage.getItem('g12cua-sp-hint')) return; localStorage.setItem('g12cua-sp-hint', '1'); }catch(e){}
+  const tb = document.getElementById('thong-bao-vt'); if(!tb) return;
+  tb.textContent = '✨ Siêu phàm: Giữ NHẢY để BAY • Nhảy 2 lần để NHẢY SIÊU CAO + LỘN NHÀO • F để LAO NHANH • V để TÀNG HÌNH';
+  tb.style.display = 'block'; setTimeout(()=>{ tb.style.display = 'none'; }, 6000);
+}
+/* --- Bấm NHẢY / Space: nhay thuong / nhay doi + lon nhao / nhay dem --- */
+function nhanNhay(){
+  SP.nhayDangGiu = true;
+  if(!myChar || state.mode !== 'choi') return;
+  if(state.gameOpen && !state.dangTimThe) return;
+  if(state.laiXe7a12){ if(state.jumping <= 0) state.jumping = 0.001; return; } // lai xe: giu hanh vi cu
+  if(state.jumping <= 0 && SP.bayY <= 0.01 && !SP.dangBay){
+    state.jumping = 0.001; SP.daNhayDoi = false; SP.nhayDoiExtra = 0; SP.dangLon = false; SP.gocLon = 0; return;
+  }
+  if(SP.dangBay) return;
+  if(!SP.daNhayDoi && SP.nangLuong >= 10){ // NHAY DOI: cao them ~1,2 m + lon nhao 1 vong
+    SP.daNhayDoi = true; SP.nhayDoiExtra = 1.2; state.jumping = 0.001;
+    SP.nangLuong = Math.max(0, SP.nangLuong - 10); SP.dangLon = true; SP.gocLon = 0; SP.soLanLonNhao++;
+    spawnVongSang(state.x, state.z, mauSieuPham()); luuNangLuong(); return;
+  }
+  if(state.jumping > 0.67){ SP.demNhay = true; SP.demNhayLuc = performance.now(); } // NHUN NHAY: bam som trong 0,15 s cuoi truoc khi cham dat
+}
+function xuLyDapDat(){
+  if(SP.bayY > 0.05) return; // chua cham dat that (dang bay tren cao)
+  if((SP.caoRoi || 0) > 2) SP.rungCamT = 0.15; // LOT 1b: dap tu tren cao (> 2 m) thi rung camera nhe 0,15 s
+  SP.caoRoi = 0;
+  SP.dangLon = false; SP.gocLon = 0; SP.nhayDoiExtra = 0; SP.daNhayDoi = false;
+  SP.khuyT = 0.12; // khuy nhe 0,12 s
+  spawnBui(state.x, state.z);
+  if(SP.demNhay){ SP.demNhay = false; state.jumping = 0.001; SP.daNhayDoi = false; } // nhay dem: bat ngay khi cham dat
+}
+/* --- BAY: giu NHAY khi dang o tren khong --- */
+function batBay(){
+  if(!myChar || state.leoMay || state.canBay || state.laiXe7a12) return false;
+  if(SP.nangLuong <= 0) return false;
+  if(state.jumping <= 0 && SP.bayY <= 0) state.jumping = 0.5;
+  SP.nhayDangGiu = true; SP.dangBay = true; return true;
+}
+function dungBay(){ SP.nhayDangGiu = false; SP.dangBay = false; }
+/* --- LAO NHANH (dash): 22 m/s trong 0,35 s, hoi chieu 1,2 s, ton 15 --- */
+function thuDash(){
+  if(!myChar || state.mode !== 'choi') return false;
+  if(state.leoMay || state.canBay || SP.dangBay) return false; // LOT 2: cho phep dash khi LAI XE (tang toc cuu nguoi) — huong dash = huong xe dang chay; dash chi tang toc, khong bo qua tram/kiem chung
+  if(SP.dashHoi > 0 || SP.nangLuong < 15) return false;
+  const dangDi = state.moving || keys['w'] || keys['a'] || keys['s'] || keys['d'] || keys['arrowup'] || keys['arrowdown'] || keys['arrowleft'] || keys['arrowright'] || joy.active;
+  if(!dangDi) return false; // dung yen thi khong dash duoc
+  if(SP.dashMx === 0 && SP.dashMz === 0){ SP.dashMx = Math.sin(state.ry); SP.dashMz = Math.cos(state.ry); }
+  SP.dashT = 0.35; SP.dashHoi = 1.2; SP.nangLuong = Math.max(0, SP.nangLuong - 15);
+  spawnVetDash(); luuNangLuong(); return true;
+}
+/* --- TANG HINH: mo ~70% trong 1,5 s, hoi chieu 4 s, ton 10 --- */
+function tangHinh(){
+  if(!myChar || SP.dangAn || SP.anHoi > 0 || SP.nangLuong < 10) return false;
+  SP.nangLuong = Math.max(0, SP.nangLuong - 10); SP.dangAn = true; SP.anT = 1.5; SP.anHoi = 4;
+  apDungTangHinh(true); luuNangLuong(); return true;
+}
+function apDungTangHinh(bat){
+  if(!myChar) return;
+  if(bat){
+    SP.anChar = myChar;
+    myChar.traverse(o=>{
+      if(!o.isMesh && !o.isSprite) return;
+      if(o.isSprite){ if(o.userData.opGoc === undefined) o.userData.opGoc = o.material.opacity; o.material.opacity = 0.35; return; }
+      if(o.userData.matAnGoc === undefined) o.userData.matAnGoc = o.material;
+      const goc = o.userData.matAnGoc;
+      const lamMo = m=>{ const c = m.clone(); c.transparent = true; c.opacity = 0.3; return c; };
+      o.material = Array.isArray(goc) ? goc.map(lamMo) : lamMo(goc);
+    });
+  } else {
+    const ch = SP.anChar; SP.anChar = null;
+    if(!ch) return;
+    ch.traverse(o=>{
+      if(o.userData.matAnGoc !== undefined){ o.material = o.userData.matAnGoc; o.userData.matAnGoc = undefined; }
+      if(o.userData.opGoc !== undefined){ o.material.opacity = o.userData.opGoc; o.userData.opGoc = undefined; }
+    });
+  }
+}
+/* --- LEO TREO + BOI (khung cho cua sau; cua sau goi + dang ky vung nuoc) --- */
+function leoTrèo(){
+  if(!myChar) return false;
+  SP.dangLeo = true; SP.leoT = 3; return true;
+}
+function leoTreo(){ return leoTrèo(); }
+function kiemTraVungNuoc(x, z){
+  return SP.vungNuoc.some(v=>{
+    if(v.r != null) return Math.hypot(x - v.x, z - v.z) < v.r;
+    return x >= v.xMin && x <= v.xMax && z >= v.zMin && z <= v.zMax;
+  });
+}
+function dangKyVungNuoc(o){ SP.vungNuoc.push(o); return SP.vungNuoc.length; }
+function boi(){
+  if(!myChar) return false;
+  SP.boiEp = true; SP.boiT = 5; return true; // ep boi 5 s de test qua hook (san chung hien chua co vung nuoc)
+}
+/* --- He hat tai che (toi da 60 sprite) --- */
+let spHatPool = [], spHatTex = null, spVisuals = null;
+function taoHatPool(){
+  if(spHatTex) return;
+  spHatTex = taoSpritePhatSang(0xFFFFFF, 1).material.map;
+  for(let i = 0; i < 60; i++){
+    const m = new THREE.SpriteMaterial({map: spHatTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending});
+    const s = new THREE.Sprite(m); s.visible = false; scene.add(s);
+    spHatPool.push({sp: s, life: 0, max: 1, vx: 0, vy: 0, vz: 0});
+  }
+}
+function spawnHat(x, y, z, mau, life, scale, vx, vy, vz){
+  if(state.chatLuong === 2 || !spHatPool.length) return; // chatLuong 2: tat hat
+  let h = spHatPool.find(p=>p.life <= 0) || spHatPool[0];
+  h.life = life; h.max = life; h.vx = vx; h.vy = vy; h.vz = vz;
+  h.sp.position.set(x, y, z); h.sp.material.color.setHex(mau); h.sp.material.opacity = 0.85;
+  h.sp.scale.set(scale, scale, 1); h.sp.visible = true;
+}
+function capNhatHat(dt){
+  for(const h of spHatPool){
+    if(h.life <= 0) continue;
+    h.life -= dt;
+    if(h.life <= 0){ h.sp.visible = false; h.sp.material.opacity = 0; continue; }
+    h.sp.position.x += h.vx*dt; h.sp.position.y += h.vy*dt; h.sp.position.z += h.vz*dt;
+    h.sp.material.opacity = 0.85 * (h.life / h.max);
+  }
+}
+function spawnBui(x, z){
+  for(let i = 0; i < 6; i++){
+    const a = Math.random()*Math.PI*2, v = 0.8 + Math.random()*0.9;
+    spawnHat(x + Math.cos(a)*0.3, 0.15, z + Math.sin(a)*0.3, 0xE2E8F0, 0.5, 0.5, Math.cos(a)*v, 0.5, Math.sin(a)*v);
+  }
+}
+function spawnBuiMay(x, y, z){ // LOT 2: bui may tung o do cao may/dia khi dap dung (spawnBui chi dung o mat dat y=0,15)
+  for(let i = 0; i < 6; i++){
+    const a = Math.random()*Math.PI*2, v = 0.8 + Math.random()*0.9;
+    spawnHat(x + Math.cos(a)*0.4, y + Math.random()*0.3, z + Math.sin(a)*0.4, 0xFFFFFF, 0.7, 0.8, Math.cos(a)*v, 0.6, Math.sin(a)*v);
+  }
+}
+function spawnVongSang(x, z, mau){
+  for(let i = 0; i < 10; i++){
+    const a = i/10*Math.PI*2;
+    spawnHat(x + Math.cos(a)*0.9, 0.12, z + Math.sin(a)*0.9, mau, 0.6, 0.7, Math.cos(a)*1.5, 0.4, Math.sin(a)*1.5);
+  }
+}
+function spawnVetDash(){
+  for(let i = 0; i < 3; i++)
+    spawnHat(state.x - SP.dashMx*(0.4 + i*0.4), 0.8, state.z - SP.dashMz*(0.4 + i*0.4), mauSieuPham(), 0.35, 0.9, -SP.dashMx*3, 0, -SP.dashMz*3);
+}
+function spawnVetBay(){
+  spawnHat(state.x + (Math.random() - 0.5)*0.5, (state.y || 0) + SP.jumpYHienTai - 0.2, state.z + (Math.random() - 0.5)*0.5, mauSieuPham(), 0.4, 0.7, 0, -0.5, 0);
+}
+function spawnVetLon(){
+  spawnHat(state.x + (Math.random() - 0.5)*1.2, (state.y || 0) + SP.jumpYHienTai + 0.6, state.z + (Math.random() - 0.5)*1.2, mauSieuPham(), 0.5, 0.6, 0, 0.3, 0);
+}
+function spawnBotNuoc(){
+  for(let i = 0; i < 2; i++)
+    spawnHat(state.x + (Math.random() - 0.5)*0.8, 0.3, state.z + (Math.random() - 0.5)*0.8, 0xBAE6FD, 0.6, 0.4, 0, 0.9, 0);
+}
+/* --- LOT 1b: hieu ung phan hoi dung/sai (dung chung he hat tai che lo 1a, khong tao he moi) --- */
+const phanHoiFX = { halo:null, t:0, rungG:null, rungT:0, rungPrev:0 };
+function taoPhanHoiHalo(){
+  if(phanHoiFX.halo) return;
+  const s = taoSpritePhatSang(0xFDE047, 7); s.visible = false; scene.add(s); phanHoiFX.halo = s;
+}
+function burstDung(x, y, z){ // tra loi DUNG: burst hat vang lap lanh + vong sang + quang sang
+  if(state.chatLuong === 2) return;
+  taoPhanHoiHalo();
+  for(let i = 0; i < 14; i++){
+    const a = i/14*Math.PI*2, v = 1.2 + Math.random()*1.6;
+    spawnHat(x + Math.cos(a)*0.4, y + (Math.random()-0.5)*0.8, z + Math.sin(a)*0.4, 0xFDE047, 1.2, 1.3, Math.cos(a)*v, 1.6 + Math.random(), Math.sin(a)*v);
+  }
+  spawnVongSang(x, z, 0xFDE047);
+  const h = phanHoiFX.halo; h.position.set(x, y, z); h.material.color.setHex(0xFDE047); h.material.opacity = 0.9; h.scale.set(8, 8, 1); h.visible = true; phanHoiFX.t = 0.9;
+}
+function burstSai(x, y, z, quaiG){ // tra loi SAI: hat do roi + quang do + quai rung nhe
+  if(state.chatLuong === 2) return;
+  taoPhanHoiHalo();
+  for(let i = 0; i < 10; i++)
+    spawnHat(x + (Math.random()-0.5)*1.6, y + 1.2 + Math.random()*0.8, z + (Math.random()-0.5)*1.6, 0xEF4444, 1.1, 1.1, (Math.random()-0.5)*0.5, -1.8, (Math.random()-0.5)*0.5);
+  const h = phanHoiFX.halo; h.position.set(x, y, z); h.material.color.setHex(0xEF4444); h.material.opacity = 0.8; h.scale.set(6, 6, 1); h.visible = true; phanHoiFX.t = 0.6;
+  if(quaiG){ phanHoiFX.rungG = quaiG; phanHoiFX.rungT = 0.35; phanHoiFX.rungPrev = 0; }
+}
+/* LOT 1b: cap nhat chung moi khung cho do hoa san (goi 1 lan tu animate): mat troi, chim, buom, co, hoa, halo phan hoi, rung quai, do cao roi.
+   Ton trong chatLuong: muc 2 thi tat hat/chim/buom/tia mat troi, chi giu hao quang mo. */
+function capNhatDoHoaSan(dt, t){
+  const oSan = !state.inVienTuong;
+  const chatThap = state.chatLuong === 2;
+  matTroiNhom.visible = oSan;
+  if(oSan){
+    matTroiHao.material.opacity = chatThap ? 0.15 : 0.45 + Math.sin(t*1.5)*0.06;
+    matTroiLoi.material.opacity = chatThap ? 0.5 : 0.95;
+    matTroiTia.forEach(s=>{ s.visible = !chatThap; });
+  }
+  bienTruongHao.material.opacity = 0.34 + Math.sin(t*1.8)*0.08;
+  coLay.forEach(c=>{ c.m.visible = oSan; });
+  hoaLapLanh.forEach(f=>{ f.s.visible = oSan; });
+  if(oSan && !chatThap){
+    chim.forEach(c=>{
+      c.g.visible = true;
+      c.goc += dt*c.toc;
+      c.g.position.set(c.cx + Math.cos(c.goc)*c.r, c.h + Math.sin(t*0.7 + c.ph)*1.5, c.cz + Math.sin(c.goc)*c.r);
+      c.g.rotation.y = -c.goc;
+      const vot = Math.sin(t*8 + c.ph)*0.5;
+      c.w1.rotation.z = 0.45 + vot; c.w2.rotation.z = -0.45 - vot;
+    });
+    buom.forEach(b=>{
+      b.g.visible = true;
+      b.g.position.set(b.cx + Math.sin(t*0.5 + b.ph)*1.2, 0.9 + Math.sin(t*1.3 + b.ph)*0.3, b.cz + Math.cos(t*0.4 + b.ph)*1.2);
+      b.g.rotation.y = Math.sin(t*0.5 + b.ph)*0.6;
+      const vot = 0.3 + Math.sin(t*12 + b.ph)*0.55;
+      b.w1.rotation.y = vot; b.w2.rotation.y = -vot;
+    });
+    coLay.forEach(c=>{ c.m.rotation.z = Math.sin(t*1.3 + c.ph)*0.07; c.m.rotation.x = Math.cos(t*1.1 + c.ph)*0.05; });
+    hoaLapLanh.forEach(f=>{ f.s.material.opacity = 0.22 + 0.14*(0.5 + 0.5*Math.sin(t*2 + f.ph)); });
+  } else {
+    chim.forEach(c=>{ c.g.visible = false; });
+    buom.forEach(b=>{ b.g.visible = false; });
+  }
+  if((state.jumping > 0 || SP.bayY > 0.05) && SP.jumpYHienTai > (SP.caoRoi || 0)) SP.caoRoi = SP.jumpYHienTai;
+  if(phanHoiFX.halo && phanHoiFX.halo.visible){
+    phanHoiFX.t -= dt;
+    if(phanHoiFX.t <= 0) phanHoiFX.halo.visible = false;
+    else phanHoiFX.halo.material.opacity = Math.max(0, phanHoiFX.t);
+  }
+  if(phanHoiFX.rungG){
+    phanHoiFX.rungT -= dt;
+    const g = phanHoiFX.rungG;
+    if(phanHoiFX.rungT <= 0){ g.position.x -= phanHoiFX.rungPrev; phanHoiFX.rungG = null; phanHoiFX.rungPrev = 0; }
+    else {
+      const off = Math.sin(t*45)*0.09*(phanHoiFX.rungT/0.35);
+      g.position.x += off - phanHoiFX.rungPrev; phanHoiFX.rungPrev = off;
+    }
+  }
+}
+Object.assign(window.GAME12, {doHoaSan:{get matTroi(){ return matTroiNhom; }, get may(){ return clouds; }, get chim(){ return chim; }, get buom(){ return buom; }, get coLay(){ return coLay; }, get hoaLapLanh(){ return hoaLapLanh; }, burstDung, burstSai, get phanHoiFX(){ return phanHoiFX; }, get rungCamT(){ return SP.rungCamT; }, get caoRoi(){ return SP.caoRoi; }}});
+/* --- Canh + hao quang + cau nang luong --- */
+function taoCanhTexture(){
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'); g.clearRect(0, 0, 256, 256);
+  const gr = g.createLinearGradient(0, 0, 256, 0);
+  gr.addColorStop(0, 'rgba(255,255,255,0.98)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0.45)');
+  g.fillStyle = gr; g.beginPath();
+  g.moveTo(12, 215); g.quadraticCurveTo(30, 90, 120, 45); g.quadraticCurveTo(190, 12, 248, 28);
+  g.quadraticCurveTo(225, 70, 200, 88); g.quadraticCurveTo(228, 105, 208, 132); g.quadraticCurveTo(185, 140, 170, 158);
+  g.quadraticCurveTo(145, 185, 105, 200); g.quadraticCurveTo(60, 222, 12, 215);
+  g.closePath(); g.fill();
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; return tx;
+}
+const VI_TRI_CAU = [[-30,-14,1.8],[-14,-18,2.2],[4,-16,1.6],[22,-14,2.4],[36,-10,1.8],[-38,4,2.0],[-20,8,1.6],[12,6,2.2],[30,10,1.8],[40,24,2.4],[-28,26,1.8],[-6,28,2.2]];
+function khoiTaoSieuPhamVisuals(){
+  if(SP.visualDaTao) return; SP.visualDaTao = true;
+  taoHatPool();
+  const texCanh = taoCanhTexture();
+  const matCanh = new THREE.MeshBasicMaterial({map: texCanh, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false});
+  const canh = new THREE.Group();
+  const trai = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.0), matCanh);
+  trai.position.set(-0.62, 0.12, -0.28); trai.rotation.y = 0.55;
+  const phai = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.0), matCanh);
+  phai.position.set(0.62, 0.12, -0.28); phai.rotation.y = -0.55;
+  canh.add(trai); canh.add(phai); scene.add(canh);
+  const vong = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.78, 40),
+    new THREE.MeshBasicMaterial({color: mauSieuPham(), transparent: true, opacity: 0.4, side: THREE.DoubleSide, depthWrite: false}));
+  vong.rotation.x = -Math.PI/2; scene.add(vong);
+  const sang = taoSpritePhatSang(mauSieuPham(), 2.4); scene.add(sang);
+  spVisuals = {canh, trai, phai, matCanh, vong, sang};
+  VI_TRI_CAU.forEach(([x, z, y])=>{
+    const g = new THREE.Group();
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12),
+      new THREE.MeshStandardMaterial({color: 0x38BDF8, emissive: 0x0EA5E9, emissiveIntensity: 1.2, roughness: 0.3}));
+    core.position.y = y;
+    const glow = taoSpritePhatSang(0x38BDF8, 2.2); glow.position.y = y;
+    g.add(core); g.add(glow); g.position.set(x, 0, z); scene.add(g);
+    SP.cau.push({g, core, x, y, z, con: true, hoiT: 0});
+  });
+}
+function capNhatCauNangLuong(dt, t){
+  const charY = (state.y || 0) + SP.jumpYHienTai;
+  SP.cau.forEach((c, i)=>{
+    if(!c.con){
+      c.hoiT -= dt;
+      if(c.hoiT <= 0){ c.con = true; c.g.visible = true; }
+      return;
+    }
+    c.g.visible = !state.inVienTuong && state.mode === 'choi';
+    c.core.position.y = c.y + Math.sin(t*2 + i)*0.25;
+    c.core.rotation.y = t*1.5;
+    if(!state.inVienTuong && state.mode === 'choi' && Math.hypot(state.x - c.x, state.z - c.z) < 1.3 && Math.abs(charY - c.core.position.y) < 1.6){
+      c.con = false; c.g.visible = false; c.hoiT = 20; // bien mat 20 s roi moc lai
+      SP.nangLuong = Math.min(100, SP.nangLuong + 25); luuNangLuong();
+    }
+  });
+}
+let spHudCache = '';
+function capNhatHUDSieuPham(){
+  const el = document.getElementById('hud-sieu-pham'); if(!el) return;
+  const nl = Math.round(SP.nangLuong);
+  const key = nl + '|' + SP.capDo + '|' + (SP.dashHoi > 0) + '|' + (SP.anHoi > 0) + '|' + SP.dangBay + '|' + SP.daNhayDoi + '|' + (state.leoMay && state.leoMay.daNhayDoi);
+  if(key === spHudCache) return; spHudCache = key;
+  const datIc = (id, bat, hoi)=>{ const e = document.getElementById(id); if(!e) return; e.classList.toggle('bat', !!bat); e.classList.toggle('hoi', !!hoi); };
+  document.getElementById('sp-nl-so').textContent = nl;
+  document.getElementById('sp-cap').textContent = SP.capDo;
+  document.getElementById('sp-nl-bar').style.width = nl + '%';
+  datIc('sp-ic-bay', SP.dangBay, SP.nangLuong <= 0);
+  datIc('sp-ic-nhay', false, SP.daNhayDoi || !!(state.leoMay && state.leoMay.daNhayDoi));
+  datIc('sp-ic-dash', SP.dashT > 0, SP.dashHoi > 0 || SP.nangLuong < 15);
+  datIc('sp-ic-an', SP.dangAn, SP.anHoi > 0 || SP.nangLuong < 10);
+}
+/* --- Cap nhat moi khung (goi tu animate, sau khoi di chuyen) --- */
+function capNhatSieuPham(dt, t){
+  if(!myChar) return;
+  khoiTaoSieuPhamVisuals();
+  const trongHanhTrinh = !!(state.leoMay || state.canBay || state.laiXe7a12);
+  if(SP.dashHoi > 0) SP.dashHoi -= dt;
+  if(SP.dashT > 0){ SP.dashT -= dt; if(state.chatLuong < 2) spawnVetDash(); }
+  if(SP.anHoi > 0) SP.anHoi -= dt;
+  if(SP.dangAn){
+    SP.anT -= dt;
+    if(SP.anT <= 0){ SP.dangAn = false; apDungTangHinh(false); }
+    else if(SP.anChar !== myChar) apDungTangHinh(true); // nhan vat doi GLB giua luc an
+  }
+  if(SP.khuyT > 0) SP.khuyT -= dt;
+  if(SP.dangLeo){
+    SP.leoT -= dt;
+    if(SP.leoT <= 0) SP.dangLeo = false;
+    else if(keys['w'] || keys['arrowup'] || (joy.active && joy.y < -0.3)){
+      SP.leoY = Math.min(2.5, SP.leoY + dt*1.2);
+      if(state.chatLuong < 2 && Math.random() < 0.3) spawnHat(state.x, (state.y || 0) + SP.jumpYHienTai + 1.2, state.z, 0xFDE68A, 0.4, 0.4, 0, 0.2, 0);
+    }
+  }
+  if(!SP.dangLeo && SP.leoY > 0) SP.leoY = Math.max(0, SP.leoY - dt*1.5);
+  SP.dangBoi = !trongHanhTrinh && (SP.boiEp || kiemTraVungNuoc(state.x, state.z));
+  if(SP.boiEp){ SP.boiT -= dt; if(SP.boiT <= 0) SP.boiEp = false; }
+  if(SP.dangBoi && state.chatLuong < 2){ SP.botT -= dt; if(SP.botT <= 0){ SP.botT = 0.3; spawnBotNuoc(); } }
+  // BAY: giu NHAY khi dang o tren khong; nha thi ha dan; het nang luong thi tu ha
+  if(!trongHanhTrinh && state.mode === 'choi' && (!state.gameOpen || state.dangTimThe)){
+    if(SP.dangBay && state.jumping <= 0 && SP.bayY <= 0) state.jumping = 0.5; // giu pha nhay song de dap dat dung
+    const muonBay = SP.nhayDangGiu && (state.jumping > 0.02 || SP.bayY > 0.05 || SP.dangBay) && SP.nangLuong > 0;
+    if(muonBay && !SP.dangBay) SP.dangBay = true;
+    if(!SP.nhayDangGiu && SP.dangBay) SP.dangBay = false;
+    if(SP.dangBay){
+      SP.bayY = Math.min(8, SP.bayY + dt*3.2*heSoSieuPham());
+      SP.nangLuong = Math.max(0, SP.nangLuong - 25*dt);
+      if(SP.nangLuong <= 0) SP.dangBay = false;
+      if(state.chatLuong < 2) spawnVetBay();
+    } else if(SP.bayY > 0){
+      SP.bayY = Math.max(0, SP.bayY - dt*2.8);
+    }
+    if(!SP.dangBay && SP.dashT <= 0){ // hoi nang luong: dung yen 8/s, di bo 4/s
+      const trenDat = state.jumping <= 0 && SP.bayY <= 0.01;
+      if(trenDat) SP.nangLuong = Math.min(100, SP.nangLuong + (state.moving ? 4 : 8)*dt);
+    }
+  } else if(SP.dangBay){ SP.dangBay = false; }
+  // LOT 2: hoi nang luong trong 3 cua mau — dung yen tren may/dia (leo/can) hoac xe dung (lai xe) thi hoi 6/s; het nang luong thi ky nang tam khoa toi khi hoi lai
+  if(trongHanhTrinh && state.mode === 'choi' && !state.gameOpen){
+    const dungYen = (state.leoMay || state.canBay) ? state.leoTrenDat : !state.moving;
+    if(dungYen) SP.nangLuong = Math.min(100, SP.nangLuong + 6*dt);
+  }
+  capNhatCauNangLuong(dt, t);
+  capNhatHat(dt);
+  // HAO QUANG + CANH theo nhan vat (canh/hao quang manh hon khi bay/dash/leoMay/canBay)
+  const mau = mauSieuPham();
+  const nhip = Math.sin(t*2)*0.5 + 0.5;
+  const dangBayCan = state.canBay && !state.leoTrenDat && state.dangTimThe; // LOT 2: dang bay giua cac dia can — canh xoe ro nhu bay o san
+  let doSang = 0.32 + nhip*0.14 + SP.capDo*0.02;
+  if(SP.dangBay || SP.dashT > 0 || dangBayCan) doSang = 0.75;
+  else if(trongHanhTrinh) doSang = 0.6;
+  if(state.chatLuong === 2) doSang *= 0.55;
+  const hienVisual = state.mode === 'choi';
+  spVisuals.canh.visible = hienVisual; spVisuals.vong.visible = hienVisual; spVisuals.sang.visible = hienVisual;
+  if(hienVisual){
+    const yNhanVat = myChar.position.y;
+    spVisuals.canh.position.set(state.x, yNhanVat + 1.15, state.z);
+    spVisuals.canh.rotation.y = state.ry;
+    const doCanh = SP.dangBay ? 0.95 : (SP.dangLon ? 0.95 : (dangBayCan ? 0.9 : (trongHanhTrinh ? 0.6 : 0.12))); // LOT 2: canh xoe het co khi lon nhao / bay giua cac dia can
+    spVisuals.matCanh.opacity = state.chatLuong === 2 ? doCanh*0.85 : doCanh;
+    spVisuals.matCanh.color.setHex(0xFFFFFF);
+    const vot = Math.sin(t*((SP.dangBay || SP.dangLon || dangBayCan) ? 10 : 3))*0.35;
+    spVisuals.trai.rotation.z = 0.3 + vot; spVisuals.phai.rotation.z = -0.3 - vot;
+    spVisuals.vong.position.set(state.x, 0.06, state.z);
+    spVisuals.vong.material.color.setHex(mau); spVisuals.vong.material.opacity = doSang;
+    const sVong = 1 + nhip*0.08 + SP.capDo*0.01; spVisuals.vong.scale.set(sVong, sVong, 1);
+    spVisuals.sang.position.set(state.x, 0.9, state.z);
+    spVisuals.sang.material.color.setHex(mau); spVisuals.sang.material.opacity = doSang*0.5;
+  }
+  SP.capDem += dt; if(SP.capDem > 3){ SP.capDem = 0; tinhCapDo(); } // cap do theo huy hieu moi nhat
+  capNhatHUDSieuPham();
+  SP.luuDem += dt; if(SP.luuDem > 2){ SP.luuDem = 0; luuNangLuong(); }
+}
+window.GAME12.sieuPham = {
+  get dangBay(){ return SP.dangBay; }, get nangLuong(){ return Math.round(SP.nangLuong); },
+  get capDo(){ return SP.capDo; }, get dashSanSang(){ return SP.dashHoi <= 0; },
+  get soCauNangLuong(){ return SP.cau.filter(c=>c.con).length; },
+  get dangAn(){ return SP.dangAn; }, get soLanLonNhao(){ return SP.soLanLonNhao; },
+  get dangLonNhao(){ return SP.dangLon; }, get gocLonNhao(){ return SP.gocLon; },
+  get doCaoBay(){ return SP.bayY; }, get doCaoNhay(){ return SP.jumpYHienTai; },
+  get dangBoi(){ return SP.dangBoi; }, get dangLeo(){ return SP.dangLeo; },
+  get dashT(){ return SP.dashT; }, get anHoi(){ return SP.anHoi; },
+  get loangT(){ return SP.loangT; }, get doCanh(){ return spVisuals ? spVisuals.matCanh.opacity : 0; },
+  get leoY(){ return SP.leoY; },
+  batBay, dungBay, dash: thuDash, tangHinh, leoTrèo, leoTreo, boi, kiemTraVungNuoc, dangKyVungNuoc, nhanNhay,
+  get SP(){ return SP; },
+};
+
+
 /* ---------- Điều khiển ---------- */
 const keys = {};
 addEventListener('keydown', e=>{
   keys[e.key.toLowerCase()] = true;
   if(e.key.toLowerCase()==='e' && !state.gameOpen){ if(state.hanhDongBai2 && state.inVienTuong){ hanhDongBamE(); return; } moCuaGanNhat(); }
-  if(e.code==='Space'){ e.preventDefault(); if(state.canBay){ canBayNhay(); } else if(state.leoMay){ leoNhay(); } else if(state.jumping<=0) state.jumping = 0.001; }
+  if(e.code==='Space'){ e.preventDefault(); if(state.canBay){ canBayNhay(); } else if(state.leoMay){ leoNhay(); } else if(!e.repeat){ nhanNhay(); } }
+  if(e.key.toLowerCase()==='f' && !e.repeat){ thuDash(); }
+  if(e.key.toLowerCase()==='v' && !e.repeat){ tangHinh(); }
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
 });
-addEventListener('keyup', e=>{ keys[e.key.toLowerCase()] = false; });
+addEventListener('keyup', e=>{ keys[e.key.toLowerCase()] = false; if(e.code==='Space') SP.nhayDangGiu = false; });
 
 /* Cần điều khiển ảo (điện thoại) */
 const joy = {x:0, y:0, active:false, id:null};
@@ -6177,7 +6674,13 @@ joyEl.addEventListener('touchend', joyEnd); joyEl.addEventListener('touchcancel'
 const touchBtnsEl = document.getElementById('touch-btns');
 if(matchMedia('(pointer: coarse)').matches || innerWidth < 760) touchBtnsEl.style.display = 'flex';
 const btnNhay = document.getElementById('btn-nhay'), btnChay = document.getElementById('btn-chay');
-btnNhay.addEventListener('pointerdown', e=>{ e.preventDefault(); if(state.canBay){ canBayNhay(); } else if(state.leoMay){ leoNhay(); } else if(state.jumping<=0) state.jumping = 0.001; }); // = phím Space (LEO MAY / BAN CAN BAY: nhay that bang trong luc)
+btnNhay.addEventListener('pointerdown', e=>{ e.preventDefault(); if(state.canBay){ canBayNhay(); } else if(state.leoMay){ leoNhay(); } else nhanNhay(); }); // = phím Space (LEO MAY / BAN CAN BAY: nhay that bang trong luc; san/map: nhay doi + lon nhao, giu de bay)
+btnNhay.addEventListener('pointerup', ()=>{ SP.nhayDangGiu = false; });
+btnNhay.addEventListener('pointercancel', ()=>{ SP.nhayDangGiu = false; });
+btnNhay.addEventListener('pointerleave', ()=>{ SP.nhayDangGiu = false; });
+const btnDash = document.getElementById('btn-dash'), btnAn = document.getElementById('btn-an');
+if(btnDash) btnDash.addEventListener('pointerdown', e=>{ e.preventDefault(); thuDash(); });
+if(btnAn) btnAn.addEventListener('pointerdown', e=>{ e.preventDefault(); tangHinh(); });
 const chayBat = e=>{ e.preventDefault(); keys['shift'] = true; btnChay.classList.add('on'); }; // giữ đè = chạy nhanh
 const chayTat = ()=>{ keys['shift'] = false; btnChay.classList.remove('on'); };
 btnChay.addEventListener('pointerdown', chayBat);
@@ -7644,6 +8147,7 @@ function traLoiHanhDong(dung, giaiThich, them){
     capNhatHUDChung();
     if(state.tim <= 0){ state.gameOpen = true; state.dangTimThe = false; hienHetTimChung(bai); return; }
   }
+  if(hd.ma === '6.A1.2' || hd.ma === '7.A1.2'){ if(dung) burstDung(state.x, 2.2, state.z); else burstSai(state.x, 2.2, state.z, null); } // LOT 1b: hieu ung dung/sai ngay cho dap an trong map
   capNhatHUDChung();
   hienPhanHoiHanhDong(thu, dung, giaiThich, them);
 }
@@ -7717,7 +8221,8 @@ function hanhDongBamE(){ // bấm nút hành động / phím E khi đứng gần
     return;
   }
   if(ma === '7.A1.2' && tg.kind === 'dung-ngay'){ // DÙNG NGAY — hậu quả hiện ngay trong map, mất 1 tim, ở lại trạm
-    laiXeDam7a12(); // LAI XE: xe dam vao chuong ngai vat — nghieng + giat 900 ms
+    laiXeDam7a12(true); // LOT 2: DUNG NGAY sai — xe dam MANH (1400 ms + rung camera + vet do)
+    burstSai(state.x, 2.2, state.z, null); // LOT 1b: hat do roi + quang do khi dung ngay
     hienHauQua7a12();
     state.soSai++; state.tim--; rungTimMat(); phatSFX('bup'); capNhatHUDChung();
     hd.thongBao = 'Hậu quả hiện ngay! ' + thu.giai_thich;
@@ -7913,6 +8418,16 @@ function leoDungBonus(){
     leo.bonus.push(may); leo.mayTatCa.push(may);
   });
 }
+function leoDungMayTrangTri(){ // LOT 2: 3 dam may trang tri troi quanh thap may (9 mesh, dung chung 1 vat lieu may)
+  const leo = state.leoMay; if(!leo) return;
+  const mm = new THREE.MeshStandardMaterial({color:0xFFFFFF, roughness:0.9, transparent:true, opacity:0.85});
+  [[-6.5, 8.5, 13.5, 2.2], [7.0, 13.5, 8.0, 2.6], [-5.5, 17.5, 5.5, 2.0]].forEach(([x, y, z, r], i)=>{
+    const g = new THREE.Group(); g.position.set(x, y, z);
+    sph(r, mm, 0, 0, 0, g); sph(r*0.7, mm, r*0.8, -0.2, 0, g); sph(r*0.6, mm, -r*0.8, -0.25, 0.1, g);
+    mapHienTai.add(g);
+    leo.mayTrangTri.push({group:g, baseX:x, baseY:y, phase:i*2.1});
+  });
+}
 function batDauLeoMay(bai){
   if(!bai) return;
   bai = cat5Cau(bai);
@@ -7928,7 +8443,7 @@ function batDauLeoMay(bai){
   state.ry = Math.PI; state.camYawAbs = Math.PI;
   LEO_MAY.topY = (bai.thu_thach.length + 1) * LEO_MAY.caoTang; // 5 tang: dinh vang o 20,4 (1 tang tren tang 5)
   state.gioiHanMap = {xMin:-10, xMax:10, zMin:-4, zMax:28}; // HANH TRINH: kep doc duong tu xuat phat (z=18) toi dinh (z=3), khoi di lac xuong dat
-  const leo = {anToanY:0, anToan:{x:LEO_MAY.tamX, z:LEO_MAY.tamZ}, trenDat:true, dangRoi:false, choPhanHoi:null, soLanRoi:0, doCaoMax:0, tang:[], mayTatCa:[], bonus:[], mayVo:[], mayDangDung:null, thongBao:'', thongBaoDen:0};
+  const leo = {anToanY:0, anToan:{x:LEO_MAY.tamX, z:LEO_MAY.tamZ}, trenDat:true, dangRoi:false, choPhanHoi:null, soLanRoi:0, doCaoMax:0, tang:[], mayTatCa:[], bonus:[], mayVo:[], mayDangDung:null, thongBao:'', thongBaoDen:0, daNhayDoi:false, mayTrangTri:[], namBay:null, namBayT:0, hatT:0}; // LOT 2: daNhayDoi + may trang tri + nam vang bay len + hat sang
   state.leoMay = leo;
   leo.nen = leoThemMay(LEO_MAY.tamX, 0, LEO_MAY.tamZ, 3.4, 'trang', -1, '☁️ XUẤT PHÁT', 'Nhảy lên bằng Space');
   const dinhTam = leoTamTang(5); // HANH TRINH: dinh vang o cuoi duong (z=3), cao 20,4 m
@@ -7937,13 +8452,26 @@ function batDauLeoMay(bai){
   leo.mocCuoi = leoLamCotMoc(mapHienTai, dinhTam.x + 4.6, LEO_MAY.topY + 0.6, dinhTam.z, '🏁 ĐÍCH', LEO_MAY.topY.toFixed(1) + 'm — Đỉnh mây!');
   leo.mayTatCa.push(leo.nen, leo.dinh);
   leoDungBonus();
+  leoDungMayTrangTri(); // LOT 2: may trang tri quanh thap
+  leo.namBay = leoLamNam(mapHienTai, 0, 1, 0, true); leo.namBay.visible = false; // LOT 2: nam vang bay len khi dap dung may (tai dung 1 nhom)
   leoDungTang(0);
   datBadgeDiem(); capNhatHUDChung();
 }
 function leoNhay(){
   if(!state.leoMay || state.gameOpen || !state.dangTimThe) return false;
-  if(!state.leoTrenDat) return false; // dang bay thi khong nhay doi
-  state.vy = LEO_MAY.v0; state.leoTrenDat = false; state.leoMay.trenDat = false;
+  const leo = state.leoMay;
+  if(state.leoTrenDat){
+    state.vy = LEO_MAY.v0; state.leoTrenDat = false; leo.trenDat = false; leo.daNhayDoi = false;
+    phatSFX('whoosh');
+    return true;
+  }
+  // LOT 2 — NHAY DOI TREN KHONG: nhip 2 cong them do cao (~1,5 m) de voi may dap an xa/cao hon, kem lon nhao + canh xoe + vet sang vong cung; chi 1 lan moi chuyen nhay, ton 10 nang luong; dang roi sau khi tra loi sai thi khong duoc cuu (choPhanHoi='sai')
+  if(leo.daNhayDoi || leo.choPhanHoi || SP.nangLuong < 10) return false;
+  leo.daNhayDoi = true;
+  state.vy = Math.min(state.vy + 8, LEO_MAY.v0 * 1.1); // giu nguyen v0/g nhip 1 — chi nhip 2 moi cong them
+  SP.nangLuong = Math.max(0, SP.nangLuong - 10); luuNangLuong();
+  SP.dangLon = true; SP.gocLon = 0; SP.soLanLonNhao++;
+  for(let i = 0; i < 8; i++){ const a = i/8*Math.PI*2; spawnHat(state.x + Math.cos(a)*0.9, (state.y || 0) + 1.0, state.z + Math.sin(a)*0.9, mauSieuPham(), 0.6, 0.7, Math.cos(a)*1.5, 0.4, Math.sin(a)*1.5); } // vong sang tren khong khi lon nhao
   phatSFX('whoosh');
   return true;
 }
@@ -7956,10 +8484,15 @@ function leoGiaiQuyet(may){
     const diemCu = state.score; state.score += 10; demDiemLen(diemCu, state.score); phatSFX('ding');
     state.leoMay.anToanY = may.y; state.leoMay.anToan = {x:may.x, z:may.z}; // may nay thanh may an toan moi
     datBadgeDiem(); capNhatHUDChung();
+    burstDung(state.x, (state.y || 0) + 1.5, state.z); // LOT 1b: burst vang + quang sang khi dap dung may
+    spawnBuiMay(state.x, (state.y || 0) + 0.3, state.z); // LOT 2: bui may tung khi dap dung
+    const leo2 = state.leoMay; // LOT 2: nam vang bay len tu may dap dung
+    if(leo2 && leo2.namBay){ leo2.namBay.position.set(state.x, (state.y || 0) + 0.6, state.z); leo2.namBay.visible = true; leo2.namBayT = 1.2; }
     leoHienPhanHoi(true, thu.giai_thich);
   } else {
     may.vo = true; state.leoMay.mayVo.push(may); // MAY VO: roi theo nhan vat, khong dap lai duoc
     state.soSai++; state.tim--; rungTimMat(); phatSFX('bup'); capNhatHUDChung();
+    burstSai(state.x, (state.y || 0) + 1.5, state.z, null); // LOT 1b: hat do roi + quang do khi dap nham may
     state.leoMay.dangRoi = true; state.leoMay.choPhanHoi = 'sai';
     state.vy = -1; state.leoTrenDat = false; state.leoMay.trenDat = false; // bat dau ROI XUONG mot tang
     if(state.tim <= 0){ state.leoMay.choPhanHoi = null; state.gameOpen = true; state.dangTimThe = false; hienHetTimChung(bai); }
@@ -8032,6 +8565,10 @@ function capNhatLeoMay(dt, t){
   leo.mayVo.forEach(c=>{ c.group.position.y -= dt*6; c.group.rotation.z += dt*0.8; });
   leo.mayVo = leo.mayVo.filter(c=> c.group.position.y > leo.anToanY - 14);
   leo.bonus.forEach(b=>{ if(!b.daAn && b.nam) b.nam.rotation.y += dt*2; });
+  // LOT 2: may trang tri troi quanh thap + hat sang lap lanh doc duong leo + nam vang bay len
+  if(leo.mayTrangTri) leo.mayTrangTri.forEach(c=>{ c.group.position.x = c.baseX + Math.sin(t*0.12 + c.phase)*2.5; c.group.position.y = c.baseY + Math.sin(t*0.2 + c.phase)*0.4; });
+  if(leo.namBayT > 0){ leo.namBayT -= dt; if(leo.namBay){ leo.namBay.position.y += dt*2.2; leo.namBay.rotation.y += dt*4; if(leo.namBayT <= 0) leo.namBay.visible = false; } }
+  if(state.dangTimThe && !state.gameOpen){ leo.hatT -= dt; if(leo.hatT <= 0){ leo.hatT = 0.5; const tam = leoTamTang(Math.min(state.thuIdx + 1, 4)); spawnHat(tam.x + (Math.random()-0.5)*4, tam.y + (Math.random()-0.5)*2, tam.z + (Math.random()-0.5)*3, 0xFDE68A, 0.9, 0.7, 0, 0.4, 0); } }
   if(state.gameOpen || !state.dangTimThe){ if(myChar) myChar.position.set(state.x, state.y || 0, state.z); return; }
   // --- VAT LY ROI THAT: vy -= g*dt; dap may khi roi xuong cat mat may ---
   const yTruoc = state.y;
@@ -8061,7 +8598,7 @@ function capNhatLeoMay(dt, t){
     }
   }
   if(daDap){
-    state.y = daDap.y; state.vy = 0; state.leoTrenDat = true; leo.trenDat = true; leo.mayDangDung = daDap;
+    state.y = daDap.y; state.vy = 0; state.leoTrenDat = true; leo.trenDat = true; leo.mayDangDung = daDap; leo.daNhayDoi = false; // LOT 2: dap xuong thi duoc nhay doi lai o chuyen sau
     if(daDap.loai === 'dap-an' && !daDap.daCham){ daDap.daCham = true; leoGiaiQuyet(daDap); }
     else if(leo.choPhanHoi === 'sai' && daDap.y <= leo.anToanY + 0.01){ // SUA: roi dap xuong may tang cu (khong phai luoi an toan) thi cung hien bang phan hoi sai ngay — neu khong bang khong bao gio hien, tran ket
       const th = state.bai.thu_thach[state.thuIdx];
@@ -8073,7 +8610,7 @@ function capNhatLeoMay(dt, t){
     if(state.y < leo.anToanY - 1.2){ // LUOI AN TOAN: roi qua tang an toan thi do o may dung gan nhat ben duoi
       leo.soLanRoi++;
       state.x = leo.anToan.x; state.z = leo.anToan.z; state.y = leo.anToanY; state.vy = 0;
-      state.leoTrenDat = true; leo.trenDat = true; leo.dangRoi = false;
+      state.leoTrenDat = true; leo.trenDat = true; leo.dangRoi = false; leo.daNhayDoi = false; // LOT 2: roi ve luoi an toan thi duoc nhay doi lai
       if(leo.choPhanHoi === 'sai'){
         const th = state.bai.thu_thach[state.thuIdx];
         leo.choPhanHoi = null;
@@ -8090,7 +8627,8 @@ function leoTrangThai(){
   const leo = state.leoMay; if(!leo) return null;
   return {y:+((state.y || 0).toFixed(2)), vy:+((state.vy || 0).toFixed(2)), tang:state.thuIdx + 1, tim:state.tim, score:state.score, soSai:state.soSai, trenDat:state.leoTrenDat, anToanY:leo.anToanY, soLanRoi:leo.soLanRoi, doCaoMax:+leo.doCaoMax.toFixed(2),
     may:(leo.tang[state.thuIdx] ? leo.tang[state.thuIdx].may.map(m=>({idx:m.idx, x:+m.x.toFixed(1), z:+m.z.toFixed(1), y:m.y, r:m.r, vo:m.vo, daCham:m.daCham})) : []),
-    bonus:leo.bonus.map(b=>({x:+b.x.toFixed(1), z:+b.z.toFixed(1), y:b.y, daAn:b.daAn}))};
+    bonus:leo.bonus.map(b=>({x:+b.x.toFixed(1), z:+b.z.toFixed(1), y:b.y, daAn:b.daAn})),
+    nhayDoi: !!leo.daNhayDoi, dangLon: SP.dangLon, nangLuong: Math.round(SP.nangLuong), mayTrangTri: (leo.mayTrangTri || []).length};
 }
 Object.assign(window.GAME12, {batDauLeoMay, leoNhay, leoTrangThai, leoLaMay6a12, LEO_MAY});
 /* ================= HẾT LEO MÂY ĂN NẤM — 6.A1.2 ================= */
@@ -8136,8 +8674,8 @@ function batDauLaiXe7a12(bai){
   state.ry = Math.PI; state.camYawAbs = Math.PI;
   capNhatHUDChung();
 }
-function laiXeDam7a12(){ // xe dam / phanh gap: dat co dam de capNhatLaiXe7a12 lam hieu ung nghieng + giat 900 ms
-  if(state.laiXe7a12) state.laiXe7a12.dam = {t0: performance.now()};
+function laiXeDam7a12(manh){ // xe dam / phanh gap: dat co dam de capNhatLaiXe7a12 lam hieu ung nghieng + giat 900 ms (manh: DUNG NGAY sai — dam manh 1400 ms + rung camera + vet do)
+  if(state.laiXe7a12){ state.laiXe7a12.dam = {t0: performance.now(), manh: !!manh}; if(manh) SP.rungCamT = Math.max(SP.rungCamT, 0.4); }
 }
 function capNhatLaiXe7a12(dt, t){
   const lx = state.laiXe7a12; if(!lx || !state.bai || !state.inVienTuong) return;
@@ -8151,13 +8689,17 @@ function capNhatLaiXe7a12(dt, t){
   xe.position.set(state.x, 0, state.z);
   xe.rotation.y = state.ry - Math.PI/2; // mui xe (+x cuc bo) huong theo huong lai
   if(lx.dam){
+    const tgDam = lx.dam.manh ? 1400 : 900, bienDam = lx.dam.manh ? 0.24 : 0.14; // LOT 2: dam manh (DUNG NGAY sai) rung manh hon + lau hon
     const el = performance.now() - lx.dam.t0;
-    if(el >= 900){ lx.dam = null; xe.rotation.z = 0; xe.position.y = 0; }
-    else { const k = 1 - el/900; xe.rotation.z = Math.sin(el/90)*0.14*k; xe.position.x += Math.sin(el/60)*0.06*k; xe.position.y = Math.abs(Math.sin(el/70))*0.12*k; }
+    if(el >= tgDam){ lx.dam = null; xe.rotation.z = 0; xe.position.y = 0; }
+    else { const k = 1 - el/tgDam; xe.rotation.z = Math.sin(el/90)*bienDam*k; xe.position.x += Math.sin(el/60)*0.06*k; xe.position.y = Math.abs(Math.sin(el/70))*0.12*k; if(lx.dam.manh && state.chatLuong < 2 && Math.random() < 0.5) spawnHat(state.x + (Math.random()-0.5)*2, 1, state.z + (Math.random()-0.5)*2, 0xEF4444, 0.5, 0.9, 0, 1, 0); } // vet do khi dam manh
   } else {
     xe.rotation.z = 0;
     xe.position.y = state.moving ? Math.abs(Math.sin(t*10))*0.03 : Math.sin(t*3)*0.012; // rung may khi lai / no may khi dung
   }
+  // LOT 2: den xe sang khi chay (sang manh khi dash) + khoi nhe sau xe khi tang toc
+  if(HT_7A12.denXe) HT_7A12.denXe.forEach(s=>{ s.material.opacity = SP.dashT > 0 ? 0.95 : (state.moving ? 0.55 : 0.25); });
+  if(SP.dashT > 0 && state.chatLuong < 2) spawnHat(state.x - SP.dashMx*1.6, 0.4, state.z - SP.dashMz*1.6, 0xCBD5E1, 0.7, 0.8, -SP.dashMx + (Math.random()-0.5), 1.2, -SP.dashMz + (Math.random()-0.5)); // khoi xam nhe sau xe khi dash
   // Robot canh bao dung canh o DUNG NGAY cua tram hien tai, lac lu khi nguoi choi toi gan o do
   const rb = HT_7A12.robotCanhBao;
   if(rb){
@@ -8247,7 +8789,7 @@ function batDauCanBay9a11(bai){
   state.x = CAN_BAY.tamX; state.z = CAN_BAY.tamZ; state.y = 0; state.vy = 0; state.leoTrenDat = true;
   state.ry = Math.PI; state.camYawAbs = Math.PI;
   state.gioiHanMap = {xMin:-12, xMax:12, zMin:-28, zMax:4}; // HANH TRINH: kep doc duong bay tu xuat phat (z=-8) toi dinh (z=-23), khoi di lac xuong dat
-  const can = {anToanY:0, anToan:{x:CAN_BAY.tamX, z:CAN_BAY.tamZ}, trenDat:true, dangRoi:false, choPhanHoi:null, soLanRoi:0, doCaoMax:0, tang:[], tatCa:[], chim:[], dangDung:null, thongBao:'', thongBaoDen:0, nghieng:0, nghiengMucTieu:0.12, chuongNgai:null};
+  const can = {anToanY:0, anToan:{x:CAN_BAY.tamX, z:CAN_BAY.tamZ}, trenDat:true, dangRoi:false, choPhanHoi:null, soLanRoi:0, doCaoMax:0, tang:[], tatCa:[], chim:[], dangDung:null, thongBao:'', thongBaoDen:0, nghieng:0, nghiengMucTieu:0.12, chuongNgai:null, namBay:null, namBayT:0, hatT:0, votTayT:0, coPhe:[]}; // LOT 2: nam vang bay len + hat sang + vo tay 2 phe
   state.canBay = can;
   // Dia ban can bay (san dung): dia vang + thanh can + 2 dia nho 2 ben — bay len theo tung tang
   const san = new THREE.Group(); san.position.set(CAN_BAY.tamX, 0, CAN_BAY.tamZ);
@@ -8298,7 +8840,7 @@ function batDauCanBay9a11(bai){
   [[-6, -2, 0xEA580C], [6, -2, 0x2563EB], [-6, -14, 0x2563EB], [6, -14, 0xEA580C]].forEach(([x, z, mau])=>{
     cyl(0.05, 0.06, 2.6, mat(0x8B5A2B, 0.8), x, 1.3, z, tt);
     const co = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.6), new THREE.MeshBasicMaterial({color:mau, side:THREE.DoubleSide}));
-    co.position.set(x + 0.45, 2.3, z); tt.add(co);
+    co.position.set(x + 0.45, 2.3, z); tt.add(co); can.coPhe.push(co); // LOT 2: co 2 phe — vo tay (nhun nhay) khi dap dung dia
   });
   // Xe hoi do + xe buy t xanh 2 ben quang truong (phuong tien)
   const xeDo = new THREE.Group(); xeDo.position.set(-14, 0, -2); xeDo.rotation.y = 0.5; tt.add(xeDo);
@@ -8344,6 +8886,7 @@ function batDauCanBay9a11(bai){
   });
   // Den vang tren dia ban can bay — sang manh + nhap nhay khi can bang, do mo khi nghieng
   can.glow = new THREE.PointLight(0xF59E0B, 1.6, 12); can.glow.position.set(0, 2.0, 0); san.add(can.glow);
+  can.namBay = leoLamNam(mapHienTai, 0, 1, 0, true); can.namBay.visible = false; // LOT 2: nam vang bay len khi dap dung dia (tai dung 1 nhom)
   datBadgeDiem(); capNhatHUDChung();
 }
 function canBayNhay(){
@@ -8363,14 +8906,20 @@ function canBayGiaiQuyet(dao){
     can.nghiengMucTieu = 0; // can bang: ban can het nghieng
     if(can.robotDenMat){ can.robotDenMat.color.setHex(0x22C55E); can.robotDenMat.emissive.setHex(0x22C55E); }
     datBadgeDiem(); capNhatHUDChung();
+    burstDung(state.x, (state.y || 0) + 1.5, state.z); // LOT 1b: burst vang + quang sang khi chon dung dia can
+    spawnBuiMay(state.x, (state.y || 0) + 0.3, state.z); // LOT 2: bui vang tung khi dap dung dia
+    if(can.namBay){ can.namBay.position.set(state.x, (state.y || 0) + 0.6, state.z); can.namBay.visible = true; can.namBayT = 1.2; } // LOT 2: nam vang bay len
+    can.votTayT = 1.6; // LOT 2: 2 phe vo tay — co + robot nhun nhay
     canBayHienPhanHoi(true, thu.giai_thich);
   } else {
     dao.chim = true; can.chim.push(dao); // DIA CHIM: roi theo nguoi choi, khong dap lai duoc
     state.soSai++; state.tim--; rungTimMat(); phatSFX('bup'); capNhatHUDChung();
+    burstSai(state.x, (state.y || 0) + 1.5, state.z, null); // LOT 1b: hat do roi + quang do khi chon sai dia can
     can.nghiengMucTieu = dao.x > (can.tang[state.thuIdx] ? can.tang[state.thuIdx].tam.x : CAN_BAY.tamX) ? 0.4 : -0.4; // HANH TRINH: ban can nghieng manh ve phia lua chon sai (so voi tam tang hien tai)
     if(can.robotDenMat){ can.robotDenMat.color.setHex(0xEF4444); can.robotDenMat.emissive.setHex(0xEF4444); }
     can.dangRoi = true; can.choPhanHoi = 'sai';
     state.vy = -1; state.leoTrenDat = false; can.trenDat = false; // bat dau ROI XUONG dia ban can
+    SP.loangT = 0.6; // LOT 2: nhan vat loang choang nhe khi dap sai dia
     if(state.tim <= 0){ can.choPhanHoi = null; state.gameOpen = true; state.dangTimThe = false; hienHetTimChung(bai); }
   }
 }
@@ -8470,8 +9019,17 @@ function capNhatCanBay(dt, t){
   // LAM DEP (05/12): may troi troi nhe + chim bay vong + robot di lai + den vang theo do can bang — chay ca khi bang phan hoi dang mo
   if(can.mayTroi) can.mayTroi.forEach(c=>{ c.group.position.x = c.baseX + Math.sin(t*0.08 + c.phase)*2; });
   if(can.chimBay) can.chimBay.forEach(b=>{ const a = t*b.toc + b.phase; b.g.position.set(can.anToan.x + Math.cos(a)*b.r, b.y + Math.sin(t*0.8 + b.phase)*0.5, can.anToan.z + Math.sin(a)*b.r); b.g.rotation.y = -a + Math.PI/2; }); // HANH TRINH: chim bay vong quanh vi tri hien tai cua nguoi choi tren duong bay
-  if(can.robotDi) can.robotDi.forEach(r=>{ r.g.position.x = r.x0 + Math.sin(t*r.toc + r.phase)*r.amp; r.g.position.y = Math.abs(Math.sin(t*4 + r.phase))*0.06; r.g.rotation.y = Math.cos(t*r.toc + r.phase) >= 0 ? Math.PI/2 : -Math.PI/2; });
+  if(can.robotDi) can.robotDi.forEach((r, i)=>{ r.g.position.x = r.x0 + Math.sin(t*r.toc + r.phase)*r.amp; r.g.position.y = Math.abs(Math.sin(t*4 + r.phase))*0.06 + (can.votTayT > 0 ? Math.abs(Math.sin(t*6 + i*1.5))*0.3*(can.votTayT/1.6) : 0); r.g.rotation.y = Math.cos(t*r.toc + r.phase) >= 0 ? Math.PI/2 : -Math.PI/2; }); // LOT 2: robot nhun nhay vo tay khi dap dung dia
   if(can.glow){ const cb = Math.abs(can.nghieng) < 0.08; can.glow.intensity = cb ? 1.6 + Math.sin(t*3)*0.5 : 0.7; can.glow.color.setHex(cb ? 0xF59E0B : 0xDC2626); }
+  // LOT 2: hat sang vang quanh ban can bay + nam vang bay len + 2 phe vo tay (co + robot nhun nhay)
+  if(can.namBayT > 0){ can.namBayT -= dt; if(can.namBay){ can.namBay.position.y += dt*2.2; can.namBay.rotation.y += dt*4; if(can.namBayT <= 0) can.namBay.visible = false; } }
+  if(state.dangTimThe && !state.gameOpen){ can.hatT -= dt; if(can.hatT <= 0){ can.hatT = 0.5; spawnHat(can.anToan.x + (Math.random()-0.5)*6, can.anToanY + 1 + Math.random()*2, can.anToan.z + (Math.random()-0.5)*6, 0xFDE68A, 0.9, 0.7, 0, 0.4, 0); } }
+  if(can.votTayT > 0){
+    can.votTayT -= dt;
+    const k = Math.max(0, can.votTayT/1.6);
+    (can.coPhe || []).forEach((co, i)=>{ co.position.y = 2.3 + Math.abs(Math.sin(t*6 + i))*0.25*k; co.rotation.z = Math.sin(t*6 + i)*0.2*k; });
+    if(can.votTayT <= 0){ (can.coPhe || []).forEach(co=>{ co.position.y = 2.3; co.rotation.z = 0; }); }
+  }
   if(state.gameOpen || !state.dangTimThe){ if(myChar) myChar.position.set(state.x, state.y || 0, state.z); return; }
   // --- VAT LY ROI THAT: vy -= g*dt; dap dia khi roi xuong cat mat dia / dia ban can ---
   const yTruoc = state.y;
@@ -8524,7 +9082,8 @@ function capNhatCanBay(dt, t){
 function canBayTrangThai(){
   const can = state.canBay; if(!can) return null;
   return {y:+((state.y || 0).toFixed(2)), vy:+((state.vy || 0).toFixed(2)), tang:state.thuIdx + 1, tim:state.tim, score:state.score, soSai:state.soSai, trenDat:state.leoTrenDat, anToanY:can.anToanY, soLanRoi:can.soLanRoi, doCaoMax:+((can.doCaoMax || 0).toFixed(2)), nghieng:+((can.nghieng || 0).toFixed(2)),
-    dao:(can.tang[state.thuIdx] ? can.tang[state.thuIdx].dao.map(d=>({idx:d.idx, x:+d.x.toFixed(1), z:+d.z.toFixed(1), y:d.y, r:d.r, chim:!!d.chim, daCham:!!d.daCham})) : [])};
+    dao:(can.tang[state.thuIdx] ? can.tang[state.thuIdx].dao.map(d=>({idx:d.idx, x:+d.x.toFixed(1), z:+d.z.toFixed(1), y:d.y, r:d.r, chim:!!d.chim, daCham:!!d.daCham})) : []),
+    nangLuong: Math.round(SP.nangLuong), votTay: +(can.votTayT || 0).toFixed(2), loangT: SP.loangT};
 }
 Object.assign(window.GAME12, {batDauLaiXe7a12, laiXeDam7a12, capNhatLaiXe7a12, batDauCanBay9a11, canBayNhay, canBayTrangThai, canBayLaCua9a11, CAN_BAY, CANBAY_LUAT});
 Object.assign(window.GAME12, {HT_7A12, HT_9A11, quai7a12, quai9a11, quai6a12}); // moc kiem thu: cho phep test doc trang thai xe/robot/quai qua GAME12 (cac bien nay o pham vi module, evaluate khong thay ten tran)
@@ -10528,6 +11087,8 @@ function vaoChoi(ten, avatarId, mode){
     document.getElementById('teacher-panel').style.display = 'block';
     document.getElementById('btn-goc-thay').textContent = '▶ Về chơi';
   }
+  napNangLuong(); tinhCapDo(); hienGoiYSieuPham(); // SIEU PHAM: nap nang luong theo ten + cap do theo huy hieu da co
+  const hudSP = document.getElementById('hud-sieu-pham'); if(hudSP && mode === 'choi') hudSP.style.display = 'block';
   state.daVao = true;
 }
 /* Vào chơi KHÔNG kẹt khi mạng yếu (sửa 05/12 — thầy bấm Vào chơi mà không vào được):
@@ -10598,7 +11159,8 @@ function animate(){
 
   /* Mây trôi + cờ bay */
   clouds.forEach((c,i)=>{ c.position.x += dt*(0.4+i*0.15); if(c.position.x > 90) c.position.x = -90; });
-  laCo.rotation.y = Math.sin(t*1.4)*0.12;
+  laCo.rotation.y = Math.sin(t*1.4)*0.22; laCo.rotation.x = Math.sin(t*2.1)*0.04; // LOT 1b: co bay ro hon
+  capNhatDoHoaSan(dt, t); // LOT 1b: mat troi/chim/buom/co/hoa + halo phan hoi + rung quai (1 vong lap chung)
   /* B4: cot sang + vong sang nhap nhay nhe o cua mo gan nhat chua xong; het cua mo thi tat */
   if(beamCuaMo){
     const mucBeam = cuaMoGanNhat();
@@ -10628,14 +11190,17 @@ function animate(){
     const sA = Math.sin(state.camYawAbs), cA = Math.cos(state.camYawAbs);
     let mx = tien*sA + phai*(-cA);
     let mz = tien*cA + phai*sA;
+    if(SP.dashT > 0){ mx = SP.dashMx; mz = SP.dashMz; } // SIEU PHAM: dang dash thi giu huong dash
     const len = Math.hypot(mx, mz);
-    state.moving = len > 0.15;
+    state.moving = len > 0.15 || SP.dashT > 0;
     if(state.moving){
       mx/=Math.max(1,len); mz/=Math.max(1,len);
-      const nhanh = (keys['shift'] || (joy.active && Math.hypot(joy.x, joy.y) > 0.92)) ? 9 : 6; // giữ CHẠY hoặc đẩy cần hết cỡ = chạy nhanh
+      if(SP.dashT <= 0){ SP.dashMx = mx; SP.dashMz = mz; } // SIEU PHAM: nho huong di de dash theo
+      let nhanh = (keys['shift'] || (joy.active && Math.hypot(joy.x, joy.y) > 0.92)) ? 9 : 6; // giữ CHẠY hoặc đẩy cần hết cỡ = chạy nhanh
+      if(SP.dangBoi) nhanh = 3; // SIEU PHAM: boi cham hon (3 m/s)
       const pxHT = state.x, pzHT = state.z;
-      state.x += mx*nhanh*dt;
-      state.z += mz*nhanh*dt;
+      if(SP.dashT > 0){ state.x += SP.dashMx*22*heSoSieuPham()*dt; state.z += SP.dashMz*22*heSoSieuPham()*dt; } // SIEU PHAM: dash 22 m/s
+      else { state.x += mx*nhanh*dt; state.z += mz*nhanh*dt; }
       const gh = state.gioiHanMap || YARD; // B11: trong map thi kep theo gioi han map, o san thi YARD
       state.x = Math.max(gh.xMin, Math.min(gh.xMax, state.x));
       state.z = Math.max(gh.zMin, Math.min(gh.zMax, state.z));
@@ -10648,15 +11213,27 @@ function animate(){
       phatBuocChan();
     }
     /* Nhảy — LEO MAY: nhay that bang vy/trong luc (capNhatLeoMay), khong dung cosin trang tri */
-    if(!state.leoMay && !state.canBay && state.jumping > 0){
+    if(!state.leoMay && !state.canBay && state.jumping > 0 && !SP.dangBay && SP.bayY <= 0.05){
       state.jumping += dt*2.2;
-      if(state.jumping >= 1) state.jumping = 0;
+      if(state.jumping >= 1){ state.jumping = 0; xuLyDapDat(); }
     }
-    const jumpY = (!state.leoMay && !state.canBay && state.jumping>0) ? Math.sin(state.jumping*Math.PI)*0.55 : 0;
+    const jumpY = (!state.leoMay && !state.canBay && state.jumping>0) ? Math.sin(state.jumping*Math.PI)*(0.55 + SP.nhayDoiExtra) : 0;
+    SP.jumpYHienTai = jumpY + SP.bayY + SP.leoY;
     const laChibi = !!myChar.userData.laChibi;
     const bob = laChibi ? (state.moving ? Math.abs(Math.sin(state.walkPhase))*0.05 : Math.sin(t*2)*0.012) : 0;
-    myChar.position.set(state.x, (state.y || 0) + jumpY + bob, state.z); // LEO MAY: cong them do cao that
+    myChar.position.set(state.x, (state.y || 0) + jumpY + SP.bayY + SP.leoY + (SP.dangBoi ? -0.45 : 0) + bob, state.z); // LEO MAY: cong them do cao that + SIEU PHAM: bay/leo/boi
     myChar.rotation.y = state.ry;
+    if(SP.dangLon){
+      if(SP.dangBay || SP.bayY > 0.05 || state.leoMay || state.canBay){ SP.gocLon += dt*14; if(SP.gocLon >= Math.PI*2){ SP.dangLon = false; SP.gocLon = 0; } } // dang bay / leo may / can bay: nhay bi dong bang nen lon quay theo thoi gian cho xong vong
+      else SP.gocLon = state.jumping * Math.PI * 2;
+      myChar.rotation.x = SP.gocLon; if(state.chatLuong < 2) spawnVetLon();
+    }
+    else if(SP.dangBay || (state.canBay && !state.leoTrenDat)) myChar.rotation.x = -0.44; // bay: nghieng ve truoc ~25 do (ca bay giua cac dia can)
+    else myChar.rotation.x = 0;
+    if(SP.loangT > 0){ SP.loangT -= dt; myChar.rotation.z = Math.sin(t*22)*0.12*Math.max(0, SP.loangT/0.6); if(SP.loangT <= 0) myChar.rotation.z = 0; } // LOT 2: loang choang nhe sau khi dap sai dia can
+    if(SP.khuyT > 0) myChar.scale.set(1, 0.92, 1); // dap dat: khuy nhe 0,12 s
+    else if(SP.dangBay) myChar.scale.set(1, 1.04, 1);
+    else myChar.scale.set(1, 1, 1);
     if(laChibi){
       const sw = state.moving ? Math.sin(state.walkPhase)*0.65 : 0;
       const P = myChar.userData.parts;
@@ -10664,6 +11241,10 @@ function animate(){
       P.tayTrai.rotation.x = -sw*0.8; P.tayPhai.rotation.x = sw*0.8;
       P.tayTrai.rotation.z = 0.12; P.tayPhai.rotation.z = -0.12;
       P.dau.rotation.x = state.moving ? 0.06 : 0;
+      if(SP.dangBay || (state.canBay && !state.leoTrenDat)){ P.tayTrai.rotation.z = 1.25; P.tayPhai.rotation.z = -1.25; P.tayTrai.rotation.x = -0.5; P.tayPhai.rotation.x = -0.5; P.dau.rotation.x = -0.25; } // LOT 2: dang tay nhu bay khi bay giua cac dia can
+      else if(SP.dangLon){ P.tayTrai.rotation.z = 1.1; P.tayPhai.rotation.z = -1.1; }
+      else if(SP.dangLeo){ P.tayTrai.rotation.x = -2.6; P.tayPhai.rotation.x = -2.6; P.tayTrai.rotation.z = 0.2; P.tayPhai.rotation.z = -0.2; }
+      else if(SP.dangBoi){ P.tayTrai.rotation.x = -1.2 + Math.sin(t*6)*0.5; P.tayPhai.rotation.x = -1.2 - Math.sin(t*6)*0.5; }
     } else {
       myChar.userData.datTrangThaiDi(state.moving, keys['shift']);
     }
@@ -10702,6 +11283,7 @@ function animate(){
       }
     }
   }
+  capNhatSieuPham(dt, t); // SIEU PHAM: bay/hat/hao quang/canh/cau nang luong/HUD (ton trong chatLuong)
   if(state.hanhDongBai2 && !state.inVienTuong){ state.hanhDongBai2 = null; const bh = document.getElementById('btn-hanh-dong'); if(bh) bh.style.display='none'; } // MAU BAI 2: ra san thi xoa trang thai hanh dong
   if(state.leoMay && !state.inVienTuong){ state.leoMay = null; state.y = 0; state.vy = 0; state.leoTrenDat = false; } // LEO MAY: ra san thi ha do cao ve 0
   if(state.canBay && !state.inVienTuong){ state.canBay = null; state.y = 0; state.vy = 0; state.leoTrenDat = false; } // BAN CAN BAY: ra san thi ha do cao ve 0
@@ -10810,11 +11392,12 @@ function animate(){
     const kcCam = (state.leoMay || state.canBay) ? 12 : 10.5; // SUA NHIN (05/12): leo may / ban can bay thi camera lui xa hon de thay ca nhan vat + 2-3 may/dia dap an (truoc 10,5 m thi may gan che het man hinh; 14 m thi nhan vat nho qua nen ha xuong 12 m + nang camera)
     const cx = state.x - Math.sin(yaw)*kcCam;
     const cz = state.z - Math.cos(yaw)*kcCam;
-    const camY = (state.leoMay || state.canBay) ? (state.y || 0) + 7.5 + state.camPitch : 5.0 + state.camPitch; // LEO MAY / BAN CAN BAY: camera bay theo do cao, cao hon de nhin xuong ca thap may
-    const lookY = (state.leoMay || state.canBay) ? (state.y || 0) + 1.2 : 1.4;
+    const camY = (state.leoMay || state.canBay) ? (state.y || 0) + 7.5 + state.camPitch : 5.0 + SP.bayY*0.7 + state.camPitch; // LEO MAY / BAN CAN BAY: camera bay theo do cao + SIEU PHAM: camera nang theo khi bay
+    const lookY = (state.leoMay || state.canBay) ? (state.y || 0) + 1.2 : 1.4 + SP.bayY*0.7; // SIEU PHAM: camera nhin theo khi bay
     camera.position.lerp(new THREE.Vector3(cx, camY, cz), Math.min(1, dt*6));
     camera.lookAt(state.x, lookY, state.z);
   }
+  if(SP.rungCamT > 0){ SP.rungCamT -= dt; camera.position.x += (Math.random()-0.5)*0.07; camera.position.y += (Math.random()-0.5)*0.07; } // LOT 1b: rung nhe khi dap tu cao (> 2 m)
   if(composer && bloomBat && state.chatLuong < 2) composer.render(); // dot 2: bloom vua phai
   else renderer.render(scene, camera);
 }
