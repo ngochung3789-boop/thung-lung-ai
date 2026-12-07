@@ -484,14 +484,128 @@ function dungNhacNen(){
   nhacNen = null;
 }
 let amGioiThieu = null;
+/* --- HANG DOI AM THANH GIONG NOI DUY NHAT (07/12, sua loi LAN GIONG) ---
+   Truoc day moi giong (intro cua, intro khu 48, huong dan, chao, cau hoi, giai thich)
+   tu tao 1 Audio() rieng, khong dung nhau nen chong len nhau:
+   - chao (8-10 giay) phat ngay khi huong dan het, cau hoi phat sau do 0,8 giay -> chong ~7-9 giay;
+   - tra loi nhanh khi cau hoi con doc -> giai thich phat chong cau hoi;
+   - huong dan khu 48 hen co dinh 12,5 giay trong khi intro khu 48 dai 11,56 giay (lech nhau 0,94 giay),
+     neu intro bat dau tre thi chong; mo cua nhanh sau khi toi cong thi huong dan khu 48 van phat
+     trong cua, chong intro cua + huong dan doan 1;
+   - huong dan doan 1 hen co dinh 15 giay trong khi intro cua dai 13,36-14,80 giay (lech 0,2 giay o 7A12).
+   Nay TAT CA giong noi di qua 1 hang doi duy nhat: chi 1 file phat tai 1 thoi diem, file sau chi
+   bat dau khi file truoc ket thuc han (ended / loi / het thoi luong an toan).
+   Thu tu trong cung 1 doan: huong dan (1) -> chao (2) -> cau hoi (3) -> giai thich (4).
+   Chuyen doan: huy cac file DANG CHO cua doan cu; file DANG PHAT duoc doc het roi moi toi luot doan moi.
+   Mo cua / toi cong khu 48 (intro): CAT (preempt) — dung file dang phat + xoa sach hang doi.
+   KHONG dung speechSynthesis. --- */
+let amHangDoi = [], amDangPhat = null, amLichSu = [], amBomHen = null;
+const AM_THU_TU = {intro:0, huongdan:1, chao:2, cau:3, gt:4};
+const CHAO_DUR = {'6A12':[8.12,7.92,9.44,9.24,8.60],'7A12':[8.56,8.80,9.08,10.08,9.00],'9A11':[9.44,9.72,10.28,9.68,8.40]}; // thoi luong mp3 chao do that (giay)
+const INTRO_DUR = {'6.A1.2':13.76,'7.A1.2':14.80,'9.A1.1':13.36,'KHU48':11.56}; // thoi luong mp3 intro do that
+function amDurCua(file, loai){
+  var m = /-(6A12|7A12|9A11)-[a-z](\d)\.mp3$/.exec(file || '');
+  if(m){ var ng = m[1], i = (+m[2]) - 1;
+    if(loai === 'chao') return (CHAO_DUR[ng] || [])[i] || 9;
+    if(loai === 'cau') return (CAU_DUR[ng] || [])[i] || 4;
+    if(loai === 'gt') return (GT_DUR[ng] || [])[i] || 8;
+    if(loai === 'huongdan') return (HUONGDAN_DUR[ng] || [])[i] || 8;
+  }
+  if(loai === 'intro'){ for(var k in INTRO_DUR){ if(file && file.indexOf(INTRO_AUDIO[k].split('/').pop()) >= 0) return INTRO_DUR[k]; } return 14; }
+  if(file && file.indexOf('huongdan-khu48') >= 0) return HUONGDAN_KHU48.dur;
+  return 8;
+}
+function amThanhChoVaoHang(file, loai, doan, sanSangLuc, opt){
+  opt = opt || {};
+  if(!file) return null;
+  if(opt.thayTheCungLoai){ amHangDoi = amHangDoi.filter(function(it){ if(it.loai === loai && it.doan === doan){ it.ketThuc = performance.now(); it.ok = false; it.biHuy = true; return false; } return true; }); }
+  var item = {file:file, loai:loai, doan:(doan == null ? 0 : doan), sanSangLuc: sanSangLuc || performance.now(),
+    dur: (opt.dur || amDurCua(file, loai) || 8) * 1000,
+    dieuKien: opt.dieuKien || null, id: (amThanhChoVaoHang._id = (amThanhChoVaoHang._id || 0) + 1),
+    batDau:null, ketThuc:null, ok:false, biCat:false, biHuy:false};
+  amLichSu.push(item);
+  var pl = state.phieuLuu;
+  if(pl && loai !== 'intro' && item.doan >= 1) pl.amDaPhat.push(item); // amDaPhat.doan = 1..5 nhu cu
+  amHangDoi.push(item);
+  amHangDoi.sort(function(a, b){ return (a.doan - b.doan) || (AM_THU_TU[a.loai] - AM_THU_TU[b.loai]) || (a.id - b.id); });
+  amThanhBom();
+  return item;
+}
+function amThanhBom(){
+  if(amDangPhat) return;
+  if(amBomHen){ clearTimeout(amBomHen); amBomHen = null; }
+  if(!amHangDoi.length) return;
+  var it = amHangDoi[0];
+  if(it.dieuKien && !it.dieuKien()){ amHangDoi.shift(); it.ketThuc = performance.now(); it.ok = false; it.biHuy = true; amThanhBom(); return; }
+  if(!state.sound || (it.loai === 'huongdan' && !huongDanBat)){ amHangDoi.shift(); it.ketThuc = performance.now(); it.ok = false; it.biHuy = true; amThanhBom(); return; }
+  var cho = it.sanSangLuc - performance.now();
+  if(cho > 0){ amBomHen = setTimeout(amThanhBom, Math.min(cho, 1000) + 50); return; }
+  amHangDoi.shift();
+  amDangPhat = it;
+  var a = null, xong = false;
+  function ketThucPhat(cat){
+    if(xong) return; xong = true;
+    try{ if(a){ a.pause(); } }catch(e){}
+    it.ketThuc = performance.now(); it.ok = !cat; it.biCat = !!cat;
+    if(amDangPhat === it) amDangPhat = null;
+    if(amGioiThieu === a) amGioiThieu = null;
+    if(amHuongDan === a) amHuongDan = null;
+    if(it.loai === 'intro'){ try{ dungNhacNen(); }catch(e){} } // het intro thi tat nhac nen pad
+    amThanhBom();
+  }
+  it._ketThuc = ketThucPhat;
+  try{
+    a = new Audio(it.file); a.volume = 0.9;
+    it._audio = a;
+    if(it.loai === 'intro') amGioiThieu = a;
+    if(it.loai === 'huongdan') amHuongDan = a;
+    it.batDau = performance.now();
+    a.addEventListener('ended', function(){ ketThucPhat(false); });
+    a.addEventListener('error', function(){ ketThucPhat(false); });
+    var p = a.play();
+    if(p && p.catch) p.catch(function(){ ketThucPhat(false); });
+    // Luoi an toan: neu 'ended' khong bao gio toi (vd trinh duyet chan autoplay), van chuyen
+    // sang file sau khi het thoi luong that + 2 giay, khong de hang doi ket cung.
+    setTimeout(function(){ if(!xong) ketThucPhat(false); }, it.dur + 2000);
+  }catch(e){ ketThucPhat(false); }
+}
+function amThanhCat(file, loai, doan){
+  // CAT (preempt): xoa sach hang doi TRUOC, roi moi dung file dang phat (neu cat truoc
+  // thi pump kip phat file cu trong hang doi), roi phat loi moi ngay. Dung cho intro.
+  amHangDoi.forEach(function(it){ it.ketThuc = performance.now(); it.ok = false; it.biHuy = true; });
+  amHangDoi = [];
+  if(amBomHen){ clearTimeout(amBomHen); amBomHen = null; }
+  if(amDangPhat && amDangPhat._ketThuc) amDangPhat._ketThuc(true);
+  return amThanhChoVaoHang(file, loai, doan, performance.now());
+}
+function amThanhHuyDoanCu(doanMoi){
+  // Chuyen doan: huy cac file DANG CHO cua doan cu; file DANG PHAT duoc doc het.
+  amHangDoi = amHangDoi.filter(function(it){
+    var cu = (it.doan !== doanMoi) && (it.loai === 'huongdan' || it.loai === 'chao' || it.loai === 'cau' || it.loai === 'gt');
+    if(cu){ it.ketThuc = performance.now(); it.ok = false; it.biHuy = true; }
+    return !cu;
+  });
+  amThanhBom();
+}
+function amThanhDungLoai(loai){
+  // Tat 1 loai giong (vd tat huong dan): dung file dang phat neu thuoc loai do + xoa file cho.
+  amHangDoi = amHangDoi.filter(function(it){ if(it.loai === loai){ it.ketThuc = performance.now(); it.ok = false; it.biHuy = true; return false; } return true; });
+  if(amDangPhat && amDangPhat.loai === loai && amDangPhat._ketThuc) amDangPhat._ketThuc(true);
+  amThanhBom();
+}
+function amThanhTrangThai(){
+  return {dangPhat: amDangPhat ? {file: amDangPhat.file, loai: amDangPhat.loai, doan: amDangPhat.doan, batDau: amDangPhat.batDau} : null,
+    cho: amHangDoi.map(function(it){ return {file: it.file, loai: it.loai, doan: it.doan}; })};
+}
+function amThanhLichSu(){
+  return amLichSu.map(function(it){ return {file: it.file, loai: it.loai, doan: it.doan, batDau: it.batDau, ketThuc: it.ketThuc, ok: it.ok, biCat: it.biCat, biHuy: it.biHuy}; });
+}
+
 function phatAmGioiThieu(file){
   if(!state.sound || !file) return false;
   try{
-    if(amGioiThieu){ try{ amGioiThieu.pause(); }catch(e){} amGioiThieu = null; }
     dungNhacNen(); batNhacNen();
-    const a = new Audio(file); a.volume = 0.9; amGioiThieu = a;
-    a.addEventListener('ended', ()=>{ dungNhacNen(); });
-    const p = a.play(); if(p && p.catch) p.catch(()=>{ dungNhacNen(); });
+    amThanhCat(file, 'intro', 0); // HANG DOI (07/12): intro CAT — dung moi giong dang phat + xoa hang doi
     return true;
   }catch(e){ dungNhacNen(); return false; }
 }
@@ -551,27 +665,19 @@ function phieuLuuPhatHuongDan(){
   hienHuongDan(text);
   setTimeout(function(){ if(pl === state.phieuLuu) anHuongDan(); }, tre + dur * 1000 + 500);
   if(!huongDanBat || !state.sound || !file) return pl.huongDanCauDelayMs;
-  var tok = (pl.huongDanToken = (pl.huongDanToken || 0) + 1);
-  setTimeout(function(){
-    if(pl !== state.phieuLuu || pl.huongDanToken !== tok || !huongDanBat || !state.sound) return;
-    try{
-      if(amHuongDan){ try{ amHuongDan.pause(); }catch(e){} }
-      var a = new Audio(file); a.volume = 0.9; amHuongDan = a;
-      a.addEventListener('ended', function(){ if(amHuongDan === a) amHuongDan = null; });
-      var p = a.play(); if(p && p.catch) p.catch(function(){});
-      pl.amDaPhat.push({loai: 'huongdan', file: file, doan: i + 1, ok: true});
-    }catch(e){ pl.amDaPhat.push({loai: 'huongdan', file: file, doan: i + 1, ok: false}); }
-  }, tre);
+  // HANG DOI (07/12): huong dan xep hang, chi phat khi file truoc het (khong tu tao Audio nua)
+  amThanhChoVaoHang(file, 'huongdan', i + 1, performance.now() + tre, {dur: dur});
   return pl.huongDanCauDelayMs;
 }
 function phatHuongDanKhu48(){
   hienHuongDan(HUONGDAN_KHU48.text);
   setTimeout(function(){ anHuongDan(); }, 11560 + HUONGDAN_KHU48.dur * 1000 + 500);
   if(!huongDanBat || !state.sound) return false;
-  setTimeout(function(){
-    if(!huongDanBat || !state.sound) return;
-    try{ var a = new Audio(HUONGDAN_KHU48.file); a.volume = 0.9; amHuongDan = a; var p = a.play(); if(p && p.catch) p.catch(function(){}); }catch(e){}
-  }, 12500); // cho loi gioi thieu khu 48 (11,56 giay) doc xong
+  // HANG DOI (07/12): khong hen co dinh 12,5 giay nua — xep sau intro khu 48 trong hang doi,
+  // chi phat khi intro doc het that (neu intro bat dau tre thi khong chong); neu da vao trong
+  // cua thi bo luon (dieuKien), khong phat chen vao intro cua.
+  amThanhChoVaoHang(HUONGDAN_KHU48.file, 'huongdan', -1, performance.now() + 12500,
+    {dur: HUONGDAN_KHU48.dur, dieuKien: function(){ return !state.inVienTuong; }});
   return true;
 }
 
@@ -694,7 +800,7 @@ document.getElementById('btn-xoay-cam').addEventListener('click', ()=>{
 document.getElementById('btn-huong-dan').addEventListener('click', ()=>{
   huongDanBat = !huongDanBat;
   document.getElementById('btn-huong-dan').textContent = '🎙️ Hướng dẫn: ' + (huongDanBat ? 'Bật' : 'Tắt');
-  if(!huongDanBat){ if(amHuongDan){ try{ amHuongDan.pause(); }catch(e){} amHuongDan = null; } anHuongDan(); }
+  if(!huongDanBat){ amThanhDungLoai('huongdan'); anHuongDan(); }
 });
 document.getElementById('btn-tro-giup').addEventListener('click', ()=>{ if(!dungTroGiup()){ const hd = state.hanhDongBai2; if(hd){ hd.thongBao = 'Chặng này đã dùng trợ giúp rồi, hoặc đã hết gói trợ giúp!'; hd.thongBaoDen = performance.now() + 3000; } } });
 document.getElementById('btn-tu-do').addEventListener('click', ()=>hienTuDo());
@@ -1419,7 +1525,7 @@ function dungVatSao(bai, parent){ // B11 #17: vat "ngoi sao" cua bai — switch 
     HT_6A11.dia = []; HT_6A11.phaLe = []; HT_6A11.sanPham = []; HT_6A11.may = []; HT_6A11.phaLeBay = null;
     // Bien xuong + bien bang chuyen
     dungBien({x:13, z:-19, ry:-0.2, lines:[{t:'XƯỞNG CHẾ TẠO AI'}], sub:'AI do con người tạo ra', bg:'#7C2D12', fg:'#FFFFFF', w:6, h:1.6, scale:0.75, parent:p}); // LOT 17
-    bienNho(-4, 6, 'BĂNG CHUYỀN LẮP RÁP', '#7C2D12', 0.75); // LOT 18-c: doi bac 10m doc bang chuyen (-4,16 -> -4,6) de khong che goc duoi-trai khi moi vao; van tren bang chuyen, doc ro tu camera nam
+    bienNho(-7, 6, 'BĂNG CHUYỀN LẮP RÁP', '#7C2D12', 0.75); // LOT 18-c: doi bac 10m doc bang chuyen (-4,16 -> -4,6) de khong che goc duoi-trai khi moi vao; LOT 19: doi tay 3m (-4 -> -7) de khong che loa robot (-4,4) khi nhin tu cua vao; van sat bang chuyen, doc ro tu camera nam
     // Bang chuyen chay doc xuong (x=-4, z -20..20): de + mat bang + ray 2 ben + con lan
     box(3.2, 0.5, 40, mat(0x475569, 0.7), -4, 0.25, 0, p);
     box(2.8, 0.08, 40, mat(0x1F2937, 0.6), -4, 0.54, 0, p);
@@ -1520,9 +1626,9 @@ function dungVatSao(bai, parent){ // B11 #17: vat "ngoi sao" cua bai — switch 
     lamKhomHoa(-8, 16, [0xF97316, 0xFBBF24, 0xFFFFFF], p); lamKhomHoa(10, 16, [0xF472B6, 0xFBBF24, 0xFFFFFF], p);
     neo = {x:-4, z:0};
   } else if(ma === '9.A2.1'){ // THANH PHO THU NHO 5 KHU PHO (HT-9A21): giao duc / tai chinh / y te / truyen thong / giao thong — moi khu co bien + ung dung AI dang chay rieng; 6 tram di VONG qua tung khu (khac 6.A1.1: 7 tram THANG HANG doc bang chuyen)
-    HT_9A21.dia = []; HT_9A21.phaLe = []; HT_9A21.xe = []; HT_9A21.may = []; HT_9A21.phaLeBay = null;
+    HT_9A21.dia = []; HT_9A21.phaLe = []; HT_9A21.xe = []; HT_9A21.may = []; HT_9A21.phaLeBay = null; HT_9A21.bienKhu = {}; HT_9A21.manHinh = {}; // LOT 20: ref bien khu/man hinh — an/hien theo khu dang choi
     // Bien thanh pho o tuong bac
-    dungBien({x:0, z:-21, lines:[{t:'THÀNH PHỐ AI — 5 KHU PHỐ'}], sub:'AI thay đổi cách con người học, làm việc, ra quyết định', bg:'#0369A1', fg:'#FFFFFF', w:7, h:1.8, scale:0.75, parent:p}); // LOT 17
+    HT_9A21.bienKhu.tieuDe = dungBien({x:0, z:-21, lines:[{t:'THÀNH PHỐ AI — 5 KHU PHỐ'}], sub:'AI thay đổi cách con người học, làm việc, ra quyết định', bg:'#0369A1', fg:'#FFFFFF', w:7, h:1.8, scale:0.75, parent:p}); // LOT 17; LOT 20: giu ref — bien ten thanh pho LUON hien (nhu bien ten bai cac cua LOT 17)
     // Duong vong noi 4 khu goc: duong tay / dong / bac / nam
     dungDuongDi({x:-13, z:0, w:4, d:24, parent:p});
     dungDuongDi({x:13, z:0, w:4, d:24, parent:p});
@@ -1560,11 +1666,11 @@ function dungVatSao(bai, parent){ // B11 #17: vat "ngoi sao" cua bai — switch 
       p.add(g);
     };
     lamDenGiaoThong(7.5, -2); lamDenGiaoThong(-7.5, -2);
-    bienNho(6, 3, 'KHU GIAO THÔNG', '#B45309', 0.75); // LOT 17
-    dungBien({x:4.5, z:-5.8, lines:[{t:'QUẢNG TRƯỜNG'}], sub:'AI ra quyết định', bg:'#075985', fg:'#FFFFFF', w:3.2, h:1.2, scale:0.75, parent:p}); // LOT 17
+    HT_9A21.bienKhu.giaoThong = bienNho(6, 3, 'KHU GIAO THÔNG', '#B45309', 0.75); // LOT 17; LOT 20: giu ref — khong co tram nao o khu Giao thong nen AN trong luc choi cho rong khung hinh
+    HT_9A21.bienKhu.quangTruong = dungBien({x:4.5, z:-5.8, lines:[{t:'QUẢNG TRƯỜNG'}], sub:'AI ra quyết định', bg:'#075985', fg:'#FFFFFF', w:3.2, h:1.2, scale:0.75, parent:p}); // LOT 17; LOT 20: giu ref — chi hien khi tram dang choi o Quang truong
     // KHU GIAO DUC (tay-nam): truong hoc + man hinh AI ca nhan hoa + 2 hoc sinh cam may tinh bang
     dungNha({x:-20, z:8, w:6, h:3.5, d:5, mauTuong:0xFEF9C3, mauMai:0x16A34A, ry:0.5, parent:p});
-    dungManHinh({x:-16.6, z:8, w:3, h:1.8, lines:[{t:'AI CÁ NHÂN HÓA'}, {t:'Bài tập riêng cho em'}], ry:Math.PI/2, parent:p});
+    HT_9A21.manHinh.giaoDuc = dungManHinh({x:-16.6, z:8, w:3, h:1.8, lines:[{t:'AI CÁ NHÂN HÓA'}, {t:'Bài tập riêng cho em'}], ry:Math.PI/2, parent:p}); // LOT 20: giu ref — chi hien khi tram dang choi o khu Giao duc
     const lamHocSinh = (x, z, ry, ao)=>{
       const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry;
       cyl(0.09, 0.11, 0.5, mat(0x1F2937, 0.8), -0.15, 0.25, 0, g);
@@ -1575,34 +1681,34 @@ function dungVatSao(bai, parent){ // B11 #17: vat "ngoi sao" cua bai — switch 
       p.add(g);
     };
     lamHocSinh(-15.5, 6, Math.PI/2, 0x2563EB); lamHocSinh(-15.5, 10, Math.PI/2, 0xDC2626);
-    bienNho(-13, 13.5, 'KHU GIÁO DỤC', '#15803D', 0.75); // LOT 17
+    HT_9A21.bienKhu.giaoDuc = bienNho(-13, 13.5, 'KHU GIÁO DỤC', '#15803D', 0.75); // LOT 17; LOT 20: giu ref — chi hien khi tram dang choi o khu Giao duc
     // KHU TAI CHINH (tay-bac): ngan hang + man hinh AI phat hien gian lan + tien xu vang
     dungNha({x:-18, z:-19, w:6, h:3.5, d:5, mauTuong:0xDBEAFE, mauMai:0x2563EB, ry:0.3, parent:p});
-    dungManHinh({x:-14.6, z:-17, w:3, h:1.8, lines:[{t:'AI PHÁT HIỆN'}, {t:'GIAN LẬN ✓'}], ry:Math.PI/2, parent:p});
+    HT_9A21.manHinh.taiChinh = dungManHinh({x:-14.6, z:-17, w:3, h:1.8, lines:[{t:'AI PHÁT HIỆN'}, {t:'GIAN LẬN ✓'}], ry:Math.PI/2, parent:p}); // LOT 20: giu ref — chi hien khi tram dang choi o khu Tai chinh
     cyl(0.35, 0.35, 0.08, mat(0xFACC15, 0.4, 0.6), -15.5, 0.06, -15, p);
     cyl(0.35, 0.35, 0.08, mat(0xFACC15, 0.4, 0.6), -15, 0.06, -15.8, p);
     cyl(0.35, 0.35, 0.08, mat(0xFACC15, 0.4, 0.6), -15, 0.14, -14.2, p);
-    bienNho(-13, -13.5, 'KHU TÀI CHÍNH', '#1D4ED8', 0.75); // LOT 17
+    HT_9A21.bienKhu.taiChinh = bienNho(-13, -13.5, 'KHU TÀI CHÍNH', '#1D4ED8', 0.75); // LOT 17; LOT 20: giu ref — chi hien khi tram dang choi o khu Tai chinh
     // KHU Y TE (dong-bac): benh vien + thap do + man hinh AI doc anh + giuong benh
     dungNha({x:18, z:-19, w:6, h:3.5, d:5, mauTuong:0xFFFFFF, mauMai:0xDC2626, ry:-0.3, parent:p});
     box(0.9, 0.25, 0.12, mat(0xDC2626, 0.6), 18, 3.0, -16.4, p); // thap do tren mat truoc benh vien
     box(0.25, 0.9, 0.12, mat(0xDC2626, 0.6), 18, 3.0, -16.4, p);
-    dungManHinh({x:14.6, z:-17, w:3, h:1.8, lines:[{t:'AI ĐỌC ẢNH'}, {t:'Chẩn đoán nhanh'}], ry:-Math.PI/2, parent:p});
+    HT_9A21.manHinh.yTe = dungManHinh({x:14.6, z:-17, w:3, h:1.8, lines:[{t:'AI ĐỌC ẢNH'}, {t:'Chẩn đoán nhanh'}], ry:-Math.PI/2, parent:p}); // LOT 20: giu ref — chi hien khi tram dang choi o khu Y te
     box(1.9, 0.25, 0.9, mat(0xF8FAFC, 0.7), 15.5, 0.6, -12.5, p); // giuong benh
     box(0.5, 0.15, 0.7, mat(0xFFFFFF, 0.7), 14.8, 0.78, -12.5, p); // goi
-    bienNho(11.5, -12.5, 'KHU Y TẾ', '#B91C1C', 0.75); // LOT 17; lech tay duong dong de cay chung (16,-14) khong che bien
+    HT_9A21.bienKhu.yTe = bienNho(11.5, -12.5, 'KHU Y TẾ', '#B91C1C', 0.75); // LOT 17; LOT 20: giu ref — chi hien khi tram dang choi o khu Y te; lech tay duong dong de cay chung (16,-14) khong che bien
     // KHU TRUYEN THONG (dong-nam): dai truyen hinh + anten + man hinh AI tom tat tin + loa
     dungNha({x:20, z:8, w:6, h:3.5, d:5, mauTuong:0xF3E8FF, mauMai:0x7C3AED, ry:-0.5, parent:p});
     cyl(0.05, 0.07, 2.5, mat(0x334155, 0.6), 20, 4.7, 8, p); // anten tren mai dai
     sph(0.18, new THREE.MeshStandardMaterial({color:0xEF4444, emissive:0xEF4444, emissiveIntensity:1.2}), 20, 6.0, 8, p);
-    dungManHinh({x:16.6, z:8, w:3, h:1.8, lines:[{t:'AI TÓM TẮT TIN'}, {t:'Tin mới mỗi giờ'}], ry:-Math.PI/2, parent:p});
+    HT_9A21.manHinh.truyenThong = dungManHinh({x:16.6, z:8, w:3, h:1.8, lines:[{t:'AI TÓM TẮT TIN'}, {t:'Tin mới mỗi giờ'}], ry:-Math.PI/2, parent:p}); // LOT 20: giu ref — chi hien khi tram dang choi o khu Truyen thong
     box(0.7, 1.0, 0.5, mat(0x1F2937, 0.6), 16.5, 0.5, 11.5, p); // loa phat thanh
     const loaVong = cyl(0.3, 0.15, 0.15, mat(0x7C3AED, 0.5), 16.5, 0.9, 11.2, p); loaVong.rotation.x = Math.PI/2;
-    bienNho(13, 13.5, 'KHU TRUYỀN THÔNG', '#6D28D9', 0.75); // LOT 17
+    HT_9A21.bienKhu.truyenThong = bienNho(13, 13.5, 'KHU TRUYỀN THÔNG', '#6D28D9', 0.75); // LOT 17; LOT 20: giu ref — chi hien khi tram dang choi o khu Truyen thong
     // GOC CANH BAO tram 6 (tay, giua duong tay): ban hoc sinh + dien thoai 'AI LAM THAY BAI TAP' + bien do
     dungBan({x:-18, z:0, ry:Math.PI/2, parent:p});
     const dtLamThay = box(0.35, 0.05, 0.7, mat(0x0B1220, 0.4), -18, 0.85, 0, p); dtLamThay.rotation.x = -0.3; // dien thoai tren ban
-    dungBien({x:-19.5, z:2.5, lines:[{t:'⚠ DÙNG AI LÀM THAY'}], sub:'Dễ phụ thuộc!', bg:'#991B1B', fg:'#FFFFFF', w:3.6, h:1.3, scale:0.75, parent:p}); // LOT 17
+    HT_9A21.bienKhu.canhBao = dungBien({x:-19.5, z:2.5, lines:[{t:'⚠ DÙNG AI LÀM THAY'}], sub:'Dễ phụ thuộc!', bg:'#991B1B', fg:'#FFFFFF', w:3.6, h:1.3, scale:0.75, parent:p}); // LOT 17; LOT 20: giu ref — bien do thuoc doan 6 (tram 6, anh DUNG AI LAM THAY), chi hien khi thuIdx=5
     // 6 tram: dia so mau theo khu pho + pha le (pha le dung mau chu dao xanh thep nhu 6.A1.1)
     const mauTram9a21 = [0x16A34A, 0x2563EB, 0xDC2626, 0x7C3AED, 0x0369A1, 0x16A34A];
     HT_9A21.tram.forEach(([x, z], i)=>{
@@ -1624,6 +1730,7 @@ function dungVatSao(bai, parent){ // B11 #17: vat "ngoi sao" cua bai — switch 
     lamMay(-10, 12, -18); lamMay(8, 13, -22); lamMay(16, 11, -10);
     lamCay(-24, 2, 1, 0x3E9B4F, p); lamCay(24, -2, 1, 0x57B368, p);
     lamKhomHoa(-8, 16, [0x38BDF8, 0xFBBF24, 0xFFFFFF], p); lamKhomHoa(10, 16, [0xF472B6, 0xFBBF24, 0xFFFFFF], p);
+    capNhatBien9a21(); // LOT 20: an bien cac khu khac ngay tu dau (chi hien bien khu Giao duc — tram 1)
     neo = {x:0, z:-2};
   } else if(ma === '8.A2.1'){ // PHO QUANG CAO BAM DUOI (HT-8A21A22 — CUA DI SAN DU LIEU DAU TIEN, muc 9): bien quang cao doi giay chay theo nguoi choi + camera tren cao + man hinh de xuat giong het nhau + 5 goc pho nguy co + 8 tram zigzag + 10 mau du lieu de san (6 an toan / 4 nhay cam)
     HT_8A21A22.dia = []; HT_8A21A22.sanVat = []; HT_8A21A22.may = [];
@@ -2305,7 +2412,7 @@ function dungVatSao(bai, parent){ // B11 #17: vat "ngoi sao" cua bai — switch 
       chopDen.position.set(bx + 0.85, 1.4, bz - 0.3); p.add(chopDen); // chop den
       const bongDen = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), new THREE.MeshStandardMaterial({color:0xFDE047, emissive:0xFDE047, emissiveIntensity:1.6}));
       bongDen.position.set(bx + 0.85, 1.32, bz - 0.3); p.add(bongDen); // bong den sang
-      htCua2.bienBuoc.push(dungBien({x:bx, z:bz - 1.8, lines:[{t:'BƯỚC ' + (i + 1)}, {t:tenBuoc8a12[i]}], bg:'#0B1220', fg:'#FFFFFF', w:3.4, h:1.2, scale:0.75, parent:p})); // LOT 17: bien buoc thu nho x0,75 + giu ref
+      htCua2.bienBuoc.push(dungBien({x:bx, z:bz - 1.8, lines:[{t:'BƯỚC ' + (i + 1)}, {t:tenBuoc8a12[i]}], bg:'#0B1220', fg:'#FFFFFF', w:3.4, h:1.2, scale:0.75, parent:p})); // LOT 17: bien buoc thu nho x0,75 + giu ref; LOT 19 (sua lai o luc gop): BUOC giu nguyen x:bx — doi ca cap giu nguyen hinh hoc tuong doi nen TRAM van bi BUOC che (loi B da do); chi TRAM doi tay 3m
       const xong = new THREE.Group(); xong.position.set(bx, 2.7, bz);
       const nenX = new THREE.Mesh(new THREE.BoxGeometry(3.0, 1.0, 0.1), mat(0x16A34A, 0.6)); xong.add(nenX);
       const chuX = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 0.9),
@@ -2313,7 +2420,7 @@ function dungVatSao(bai, parent){ // B11 #17: vat "ngoi sao" cua bai — switch 
       chuX.position.z = 0.06; xong.add(chuX);
       xong.visible = false; p.add(xong);
       htCua2.bangXong.push(xong);
-      htCua2.bienTram.push(bienNho(bx + (i === 0 ? -3 : 0), bz - 3.2, 'TRẠM ' + (i + 1), mauBuoc8a12[i], 0.75)); // LOT 17: bien tram thu nho x0,75 + giu ref; LOT 18-c: TRAM 1 doi tay 3m (-8 -> -11) de khong chong BUOC 1 tu camera nam (tram 2-4 giu nguyen)
+      htCua2.bienTram.push(bienNho(bx - 3, bz - 3.2, 'TRẠM ' + (i + 1), mauBuoc8a12[i], 0.75)); // LOT 17: bien tram thu nho x0,75 + giu ref; LOT 19: bo dieu kien i===0 — ca 4 tram doi tay 3m (bx-3); BUOC giu nguyen x:bx nen cap tach nhau 3m theo x, doc ro ca 2 tu camera nam
     });
     // Ban trung bay giua phong (HT_CUA2.banSao): 5 bai van GIONG HET NHAU tren 1 ban dai + bien hoi
     dungBan({x:0, z:-9, w:4.5, d:1.6, parent:p});
@@ -6589,7 +6696,7 @@ function nhanNhay(){
     SP.daNhayBa = true; SP.nhayDoiExtra = 2.7; state.jumping = 0.001;
     SP.nangLuong = Math.max(0, SP.nangLuong - 15); SP.soLanNhayBa++; SP.vetCauVongT = 2.0; // LOT 18: vet song 2 s (cu 0,9 s chet truoc khi anh headless chup)
     SP.dangLon = true; SP.gocLon = 0; SP.soLanLonNhao++;
-    spawnVetCauVong(state.x, (state.y || 0) + SP.jumpYHienTai + 1.0, state.z);
+    spawnVetCauVong(state.x, (state.y || 0) + SP.jumpYHienTai + 0.35, state.z); // LOT 19: y +0,35 (cu +1,0) — dai ribbon o ngang hong/chan, khong che than
     phatSFX('ting'); luuNangLuong(); return;
   }
   if(state.jumping > 0.67){ SP.demNhay = true; SP.demNhayLuc = performance.now(); } // NHUN NHAY: bam som trong 0,15 s cuoi truoc khi cham dat
@@ -6743,16 +6850,16 @@ function taoVetPool(){
   for(let i = 0; i < 96; i++){
     const m = new THREE.SpriteMaterial({map: spVetTex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.NormalBlending});
     const s = new THREE.Sprite(m); s.visible = false; scene.add(s);
-    spVetPool.push({sp: s, life: 0, max: 1, vx: 0, vy: 0, vz: 0});
+    spVetPool.push({sp: s, life: 0, max: 1, vx: 0, vy: 0, vz: 0, opMax: 0.95}); // LOT 20: opMax = do dam rieng tung hat (vet gio muc 1 mo hon)
   }
 }
-function spawnVetHat(x, y, z, mau, life, sx, sy, vx, vy, vz){
+function spawnVetHat(x, y, z, mau, life, sx, sy, vx, vy, vz, op = 0.95){ // LOT 20: op = do dam rieng (mac dinh 0,95 nhu cu; vet gio muc 1 truyen 0,55)
   if(!spVetPool.length) return;
   if(state.chatLuong === 2 && Math.random() < 0.5) return; // governor: muc 2 giam 1 nua so hat
   const h = spVetPool.find(p=>p.life <= 0) || spVetPool[0];
-  h.life = life; h.max = life; h.vx = vx; h.vy = vy; h.vz = vz;
+  h.life = life; h.max = life; h.vx = vx; h.vy = vy; h.vz = vz; h.opMax = op;
   h.sp.position.set(x, y, z); h.sp.material.color.setHex(mau);
-  h.sp.material.opacity = 0.95; h.sp.scale.set(sx, sy, 1); h.sp.visible = true;
+  h.sp.material.opacity = op; h.sp.scale.set(sx, sy, 1); h.sp.visible = true;
 }
 function capNhatVet(dt){
   for(const h of spVetPool){
@@ -6761,22 +6868,24 @@ function capNhatVet(dt){
     if(h.life <= 0){ h.sp.visible = false; h.sp.material.opacity = 0; continue; }
     h.sp.position.x += h.vx*dt; h.sp.position.y += h.vy*dt; h.sp.position.z += h.vz*dt;
     const f = h.life / h.max;
-    h.sp.material.opacity = 0.95 * (f > 0.5 ? 1 : f/0.5); // giu dam nua doi dau, mo dan nua sau
+    h.sp.material.opacity = (h.opMax || 0.95) * (f > 0.5 ? 1 : f/0.5); // LOT 20: giu dam nua doi dau, mo dan nua sau (opMax rieng tung hat)
   }
 }
 const MAU_CAU_VONG = [0xEF4444, 0xF97316, 0xFDE047, 0x22C55E, 0x38BDF8, 0x6366F1, 0xA855F7];
-function spawnVetCauVong(x, y, z){ // LOT 18: vet cau vong — 7 hat TO (1,5) song 2 s (LOT 18e: cu 14 hat 1,8) + phat lien tuc khi vetCauVongT>0 (xem capNhatSieuPham)
+function spawnVetCauVong(x, y, z){ // LOT 19: vet cau vong dang DAI RIBBON — 7 hat NHO (0,55), moi mau 1 dai rieng (lech ngang theo mau), xep doc duong bay thay vi cum no TO (LOT 18: 7 hat 1,5 quanh tam nhan vat, doc nhu cum mau tu camera sau) + phat lien tuc khi vetCauVongT>0 (xem capNhatSieuPham)
   const dx = Math.sin(state.ry), dz = Math.cos(state.ry); // huong nhan vat dang quay mat
-  MAU_CAU_VONG.forEach((m, i)=>{ // LOT 18e: 7 hat (1/mau, cu 14) — bot chong chat che nhan vat
-    const a = (i/7 + (Math.random()-0.5)*0.08)*Math.PI*2;
-    spawnVetHat(x - dx*(0.4 + Math.random()*0.7) + Math.cos(a)*0.6, y + (Math.random()-0.5)*1.0, z - dz*(0.4 + Math.random()*0.7) + Math.sin(a)*0.6, m, 2.0, 1.5, 1.5, -dx*0.4, -0.15, -dz*0.4);
+  const px = -dz, pz = dx; // vuong goc huong di — moi mau 1 dai rieng doc duong bay
+  MAU_CAU_VONG.forEach((m, i)=>{ // LOT 19: hat nho 0,55 (cu 1,5); lech ngang (i-3)*0,22 (dai 7 mau rong ~1,9 m); lui dan 0,15*i doc duong bay; y thap (diem goi truyen vao da +0,35) de khong che than nhan vat
+    spawnVetHat(x - dx*(0.5 + i*0.15) + px*(i - 3)*0.22, y + (Math.random()-0.5)*0.2, z - dz*(0.5 + i*0.15) + pz*(i - 3)*0.22, m, 2.0, 0.55, 0.55, -dx*0.3, 0, -dz*0.3);
   });
 }
-function spawnVetGio(){ // LOT 18: 2 dai vet gio xanh duong (0x3B82F6 — LOT 18c dam hon 0x60A5FA vi tren troi sang mau nhat bi chim; thay trang 0xFFFFFF) dai 2,6 x 0,9, song 1,8 s, sau lung doc huong di THAT (ry — cu dung dashMx/dashMz nen sai huong khi chua dash)
+function spawnVetGio(){ // LOT 18: vet gio xanh duong (0x3B82F6) sau lung doc huong di THAT (ry); LOT 20: muc 0/1 NHO + MO + HEP hon — 2 dai (cu 3), co 1,1x0,45 (cu 1,8x0,7), song 1,2 s (cu 1,8 s), op 0,55 (cu 0,95) — anh tinh khong con dam xanh dac che nhan vat; song ~24 hat (cu ~54). Muc 2 giu 4 dai de bu governor, cung nho/mo hon: op 0,8, song ~12 hat.
   const dx = Math.sin(state.ry), dz = Math.cos(state.ry);
   const px = -dz, pz = dx; // vuong goc huong di
-  [-1.2, 0, 1.2].forEach(s=>{ // LOT 18b: 3 dai/lan (cu 2) — 1 luot luon (~1 giay game) cho ~18-24 hat song, du thay ro ca khi chatLuong 2 giam 1 nua; LOT 18f: tach +-1,2 (cu +-0,7), 1,8x0,7 (cu 2,4x0,8) — 3 dai rieng biet
-    spawnVetHat(state.x - dx*1.2 + px*s, (state.y || 0) + SP.jumpYHienTai + 0.6, state.z - dz*1.2 + pz*s, 0x3B82F6, 1.8, 1.8, 0.7, -dx*1.2, 0.05, -dz*1.2);
+  const lv2 = state.chatLuong === 2;
+  const dai = lv2 ? [-1.8, -0.6, 0.6, 1.8] : [-0.55, 0.55]; // LOT 20: muc 0/1 chi 2 dai hep (rong ~2,2 m thay vi ~4,2 m); muc 2 giu 4 dai (LOT 19)
+  dai.forEach(s=>{ // LOT 20: hat nho 1,1x0,45, song 1,2 s, op 0,55 (muc 0/1) / 0,8 (muc 2)
+    spawnVetHat(state.x - dx*1.2 + px*s, (state.y || 0) + SP.jumpYHienTai + 0.6, state.z - dz*1.2 + pz*s, 0x3B82F6, 1.2, 1.1, 0.45, -dx*1.2, 0.05, -dz*1.2, lv2 ? 0.8 : 0.55);
   });
 }
 function spawnBotNuoc(){
@@ -7075,16 +7184,15 @@ function capNhatSieuPham(dt, t){
   const muonLuon = SP.nhayDangGiu && !SP.dangBay && daDoiLuon && SP.nangLuong > 0 && trenKhongLuon && state.mode === 'choi' && !state.gameOpen && !state.laiXe7a12;
   if(muonLuon && !SP.dangLuon){ SP.dangLuon = true; SP.luonT = 0; }
   if(!muonLuon && SP.dangLuon) SP.dangLuon = false;
-  if(SP.vetCauVongT > 0){ // LOT 18: vet cau vong song 2 s + phat lien tuc doc duong bay (dai vet thay ro, song qua do tre chup headless)
+  if(SP.vetCauVongT > 0){ // LOT 19: vet cau vong dang DAI RIBBON — moi mau 1 dai rieng doc duong bay (lech ngang theo mau), hat nho 0,55, y thap de khong che nhan vat; LOT 20: phat DAY hon 1 hat/0,03 s (cu 0,05 s) + song 1,8 s (cu 2,0 s) — dai lien mach (hat cach nhau ~0,21 m doc duong bay, nho hon co hat 0,55), song ~60 hat muc 0/1 (cu ~40), van trong pool 96 (xem spawnVetGio LOT 20)
     SP.vetCauVongT -= dt;
     SP.vetCvT -= dt;
     if(SP.vetCvT <= 0){
-      SP.vetCvT = 0.09;
+      SP.vetCvT = 0.03;
       const dx = Math.sin(state.ry), dz = Math.cos(state.ry);
-      for(let k = 0; k < 3; k++){ // LOT 18b: 3 hat/lan (cu 2) + rai rong hon — cac mau tach nhau doc dai vet thay vi chong 1 cum
-        const m = MAU_CAU_VONG[SP.vetCvMau % 7]; SP.vetCvMau++;
-        spawnVetHat(state.x - dx*0.9 + (Math.random()-0.5)*2.6, (state.y || 0) + SP.jumpYHienTai + 0.45 + (Math.random()-0.5)*0.8, state.z - dz*0.9 + (Math.random()-0.5)*2.6, m, 2.0, 1.2, 1.2, -dx*0.3, 0, -dz*0.3); // LOT 18f: rai ngang +-1,3 (cu +-0,5), 1,2 (cu 1,4) — dai vet rong co khe giua, nhan vat khong bi che kin
-      }
+      const px = -dz, pz = dx; // vuong goc huong di
+      const ci = SP.vetCvMau % 7; const m = MAU_CAU_VONG[ci]; SP.vetCvMau++; // mau xoay vong 0..6 — hat moi mau ve dung dai cua no
+      spawnVetHat(state.x - dx*0.9 + px*(ci - 3)*0.22, (state.y || 0) + SP.jumpYHienTai + 0.35 + (Math.random()-0.5)*0.24, state.z - dz*0.9 + pz*(ci - 3)*0.22, m, 1.8, 0.55, 0.55, -dx*0.3, 0, -dz*0.3); // LOT 20: song 1,8 s (cu 2,0 s) de giu pool ~60 hat
     }
   }
   if(SP.dangLuon){
@@ -7139,7 +7247,7 @@ window.GAME12.sieuPham = {
   get dangAn(){ return SP.dangAn; }, get soLanLonNhao(){ return SP.soLanLonNhao; },
   get dangLonNhao(){ return SP.dangLon; }, get gocLonNhao(){ return SP.gocLon; },
   get dangLuon(){ return SP.dangLuon; }, get daNhayBa(){ return SP.daNhayBa; }, get soLanNhayBa(){ return SP.soLanNhayBa; },
-  get vetCauVong(){ return SP.vetCauVongT; }, get vetGio(){ return SP.vetGioT; }, get vetHatSong(){ return spVetPool.filter(p=>p.life > 0).length; }, get luonT(){ return SP.luonT; },
+  get vetCauVong(){ return SP.vetCauVongT; }, get vetGio(){ return SP.vetGioT; }, get vetHatSong(){ return spVetPool.filter(p=>p.life > 0).length; }, get luonT(){ return SP.luonT; }, get vetGioSong(){ let n = 0; for(const p of spVetPool) if(p.life > 0 && p.sp.material.color.getHex() === 0x3B82F6) n++; return n; }, get vetCauVongSong(){ let n = 0; for(const p of spVetPool) if(p.life > 0 && MAU_CAU_VONG.includes(p.sp.material.color.getHex())) n++; return n; }, // LOT 19: moc kiem thu CHI DOC — dem hat vet gio / vet cau vong theo mau (spVetPool la bien module, evaluate khong doc duoc)
   get doCaoBay(){ return SP.bayY; }, get doCaoNhay(){ return SP.jumpYHienTai; },
   get dangBoi(){ return SP.dangBoi; }, get dangLeo(){ return SP.dangLeo; },
   get dashT(){ return SP.dashT; }, get anHoi(){ return SP.anHoi; },
@@ -8561,14 +8669,17 @@ function hienHetTimChung(bai){ // B8: het 3 tim o dau quai chung — choi lai tu
   document.getElementById('btn-choi-lai-dau-quai-chung').addEventListener('click', ()=>{
     ovGame.classList.add('hidden');
     document.getElementById('btn-dong-game').style.display = '';
-    if(laMauBai2(bai)) batDauHanhDongBai2(bai); // LOT 3: 4 cua Bai 1+2 + 7.A1.2 choi lai bang luong hanh dong trong map (khong phai dau quai / bat pha le cu)
+    // LOT 19: 3 cua tuan 14 co luong rieng — phai kiem TRUOC laMauBai2 (giong thu tu trong batDauTranChung); neu khong 6.A1.2/7.A1.2 roi vao luong hanh dong Bai 2 cu, 9.A1.1 roi vao dau quai cu
+    if(maChinhCuaBai(bai) === '6.A1.2') batDauLeoMay(bai); // LOT 19: LEO MAY — choi lai leo may tu day thap
+    else if(maChinhCuaBai(bai) === '7.A1.2') batDauLaiXe7a12(bai); // LOT 19: LAI XE — choi lai lai xe tu lai di kiem chung
+    else if(maChinhCuaBai(bai) === '9.A1.1') batDauCanBay9a11(bai); // LOT 19: BAN CAN BAY — choi lai bay tren ban can
+    else if(laMauBai2(bai)) batDauHanhDongBai2(bai); // LOT 3: cac cua Bai 2 con lai choi lai bang luong hanh dong trong map (khong phai dau quai / bat pha le cu)
     else if(maChinhCuaBai(bai) === '8.A3.3') batDauBatPhaLe(bai); // HT-8A33: choi lai hanh trinh phong nop bai (kieu 1), khong phai dau quai
     else if(maChinhCuaBai(bai) === '8.B2.1') batDauBatPhaLe(bai); // HT-8B21: choi lai hanh trinh xuong poster (kieu 1), khong phai dau quai
     else if(maChinhCuaBai(bai) === '8.C1.1') batDauBatPhaLe(bai); // HT-8C11: choi lai hanh trinh thu vien noi (kieu 1), khong phai dau quai
     else if(maChinhCuaBai(bai) === '8.A3.1') batDauXepThe(bai); // HT-8A31: choi lai hanh trinh nha may (kieu 3), khong phai dau quai
     else if(maChinhCuaBai(bai) === '8.B3.1') batDauXepThe(bai); // HT-8B31: choi lai hanh trinh van phong chatbot (kieu 3), khong phai dau quai
     else if(maChinhCuaBai(bai) === '8.D1.1') batDauXepThe(bai); // HT-8D11: choi lai hanh trinh phong hop (kieu 3), khong phai dau quai
-    else if(maChinhCuaBai(bai) === '6.A1.2') batDauLeoMay(bai); // LEO MAY: het tim thi choi lai leo may tu day thap
     else batDauDauQuaiChung(bai);
   });
   document.getElementById('btn-ra-san').addEventListener('click', ()=>{ if(state.inVienTuong) raSanTruong(); else dongTroChoi(); }); /* LOT 18 (a) */
@@ -9164,6 +9275,7 @@ function batDauHanhDongBai2(bai){ // thay vòng quái-hỏi-đáp của 4 cửa 
   document.getElementById('btn-dong-game').style.display = '';
   state.bai = bai; GAME12.baiHienTai = bai;
   state.tim = timKhoiDau(); state.score = 0; state.soSai = 0; state.thuIdx = 0; state.startedAt = Date.now();
+  state.x = 0; state.z = 18; state.y = 0; state.vy = 0; state.leoTrenDat = false; state.ry = Math.PI; state.camYawAbs = Math.PI; // LOT 20 (c): choi lai ve dung vi tri bat dau (0,18) nhu vaoMapChung — truoc day nguoi choi dung yen cho het tim
   state.gameOpen = false; state.dangTimThe = true; state.dauQuai = false;
   datBadgeDiem();
   [quai, quai6a12, quai7a12, quai8a12, quai9a21, quai6a11, quai7a11, quai8a31, quai8a32, quai8a33, quai8b21, quai8b31, quai8d21, quai8d11].forEach(q=>{ if(q) q.visible = false; }); // LOT 13: them quai8d11 — Quai Ke Hoach Roi cua 8.D1.1 cu phai an khi choi lai bang luong LOT 13
@@ -9213,6 +9325,7 @@ function capNhatHanhDongBai2(dt, t){ // chạy mỗi khung hình khi đang chơi
     if(HT_7A12.benhNhan && !HT_7A12.hauQua) HT_7A12.benhNhan.rotation.y = Math.sin(t*0.8)*0.15;
     if(HT_7A12.dia[state.thuIdx]) HT_7A12.dia[state.thuIdx].scale.setScalar(1 + Math.sin(t*3)*0.08);
   } else if(ma === '9.A2.1'){ // LOT 3: DI SAN DU LIEU — anh hien tai nhap nhay + anh vua thu bay ve bang
+    capNhatBien9a21(); // LOT 20: chi hien bien/man hinh cua khu dang choi
     if(hd.lo3 && hd.lo3.anh) hd.lo3.anh.forEach((a, i)=>{ if(a.bien) a.bien.visible = (i === state.thuIdx) || !!(hd.bayAnh && hd.bayAnh.idx === i); }); // LOT 17 fix 2: phai boolean that — (false || null) cho null ma three.js chi an khi visible === false nen bien null van hien; anh nhu luon hien — la lua chon sai; anh dang bay ve bang van hien
     HT_9A21.xe.forEach(xe=>{ const a = xe.a0 + t*xe.tocDo; xe.g.position.set(5.5*Math.cos(a), 0, -2 + 5.5*Math.sin(a)); xe.g.rotation.y = -(a + Math.PI/2); });
     HT_9A21.may.forEach(mm=>{ mm.g.position.x += dt*0.3; if(mm.g.position.x > 26) mm.g.position.x = -26; });
@@ -11341,11 +11454,12 @@ function dungVatLo3(bai){ // LOT 3: dung vat BEN VUNG cua cua (ton tai suot tran
       const cot = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.6, 8), std(0x475569)); cot.position.y = 0.8; gg.add(cot);
       const b = bien2Mat(bien([{t:a.ten, big:true}, {t:a.phu, big:false}], 512, 256, '#' + a.mau.toString(16).padStart(6, '0')), 1.8, 1.1); // LOT 17: bien anh thu nho x0,75 (2,4x1,5 -> 1,8x1,1)
       b.position.y = 1.9; b.rotation.y = Math.atan2(-a.x, -a.z); gg.add(b);
+      if(nhu) b.visible = false; // LOT 20: bien anh nhu an ngay tu dau (capNhatBien9a21 giu an moi frame)
       return {idx, ten:a.ten, phu:a.phu, x:a.x, z:a.z, mau:a.mau, group:gg, bien:b, daThu:false, nhu:!!nhu}; // LOT 17: giu ref bien — chi hien bien anh dung dang san (anh nhu LUON hien)
     };
     lo3.anh = ANH_9A21.map((a, i)=>dungAnh(a, false, i));
     lo3.nhu = ANH_NHU_9A21.map((a, i)=>dungAnh(a, true, i));
-    const bang = new THREE.Group(); bang.position.set(0, 0, 8); g.add(bang);
+    const bang = new THREE.Group(); bang.position.set(0, 0, 8); bang.scale.setScalar(0.75); g.add(bang); lo3.bang = bang; // LOT 20: bang thu nho x0,75 (5,2m -> 3,9m) — ban cu la buc tuong xanh che tam nhin anh o z=10 khi dung phia bac; giu ref — do ti le bang qua hook lo17TrangThai
     const khung = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.8, 0.15), std(0x0369A1)); khung.position.y = 1.6; bang.add(khung);
     const td = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 0.7), bien([{t:'BẢNG THỜI GIAN — AI THAY ĐỔI XÃ HỘI', big:true}], 1024, 128, '#0369A1')); td.position.set(0, 3.0, 0.08); bang.add(td);
     lo3.oBang = ANH_9A21.map((a, i)=>{
@@ -11363,6 +11477,25 @@ function lo3MoTang(t){ // LOT 3: be cua tang <= t hien dac (dap duoc), tang chua
   const th = state.thapTuDuy; if(!th) return;
   th.be.forEach((b)=>{ const mo = b.f <= t; b.mCyl.opacity = mo ? 1 : 0.35; b.mBien.opacity = mo ? 1 : 0.5; if(b.bien) b.bien.visible = (b.f === t); }); // LOT 17: chi hien bien cua tang dang leo (tang dich); be van dap duoc theo opacity nhu cu — bien an khong anh huong vat ly
   if(th.dinh){ const moD = t >= 6; th.dinh.mDinh.opacity = moD ? 1 : 0.35; th.dinh.mCo.opacity = moD ? 1 : 0.5; }
+}
+function capNhatBien9a21(){ // LOT 20: NHIN KHONG ROI MAT (9.A2.1) — chi hien bien/man hinh cua khu dang choi (tram = thuIdx); moi phep gan deu cho boolean that (so sanh / ===), three.js chi an khi visible === false — xem LOT 17 fix 2
+  const khu = HT_9A21.khu[Math.min(state.thuIdx || 0, 5)];
+  const bk = HT_9A21.bienKhu || {};
+  if(bk.tieuDe) bk.tieuDe.visible = true; // bien ten thanh pho luon hien (nhu bien ten bai cac cua LOT 17)
+  if(bk.giaoDuc) bk.giaoDuc.visible = (khu === 'Giáo dục');
+  if(bk.taiChinh) bk.taiChinh.visible = (khu === 'Tài chính');
+  if(bk.yTe) bk.yTe.visible = (khu === 'Y tế');
+  if(bk.truyenThong) bk.truyenThong.visible = (khu === 'Truyền thông');
+  if(bk.quangTruong) bk.quangTruong.visible = (khu === 'Quảng trường');
+  if(bk.giaoThong) bk.giaoThong.visible = false; // khong co tram nao o khu Giao thong — an trong luc choi cho rong khung hinh
+  if(bk.canhBao) bk.canhBao.visible = ((state.thuIdx || 0) === 5); // bien do thuoc doan 6 (anh DUNG AI LAM THAY)
+  const mh = HT_9A21.manHinh || {};
+  if(mh.giaoDuc) mh.giaoDuc.visible = (khu === 'Giáo dục');
+  if(mh.taiChinh) mh.taiChinh.visible = (khu === 'Tài chính');
+  if(mh.yTe) mh.yTe.visible = (khu === 'Y tế');
+  if(mh.truyenThong) mh.truyenThong.visible = (khu === 'Truyền thông');
+  const hd = state.hanhDongBai2;
+  if(hd && hd.lo3 && hd.lo3.nhu) hd.lo3.nhu.forEach((a)=>{ if(a.bien) a.bien.visible = false; }); // LOT 20: bien anh nhu LUON an (LOT 17 ghi nhan luon-hien la lua chon sai) — vong tron duoi dat van danh dau anh nhu lam bay
 }
 function lo3RoiVeAnToan(){ // LOT 3: tra loi sai / dap be toi — ve be an toan (be sang tang vua qua, hoac dat)
   const th = state.thapTuDuy; if(!th) return;
@@ -11410,7 +11543,8 @@ function lo3BayAnhVeBang(){ // LOT 3: anh vua thu dung bay ve bang o quang truon
   const a = hd.lo3.anh[idx]; if(!a || a.daThu) return;
   a.daThu = true;
   const ox = -1.6 + (idx % 3) * 1.6, oy = 2.1 - Math.floor(idx / 3) * 0.9;
-  hd.bayAnh = {anh:a, idx, t0:performance.now(), tu:{x:a.x, y:1.9, z:a.z}, toi:{x:ox, y:oy - 1.9, z:8.09}};
+  const tb = 0.75; // LOT 20: bang thu nho x0,75 — o tren bang co toa do the gioi = toa do cuc bo * 0,75
+  hd.bayAnh = {anh:a, idx, t0:performance.now(), tu:{x:a.x, y:1.9, z:a.z}, toi:{x:ox * tb, y:oy * tb - 1.9, z:8 + 0.09 * tb}};
 }
 function matTimLo3(lyDo, daDemSai){ // LOT 3: mat 1 tim ngoai bang hoi (nhu / dat nham / be toi / nhay hut) — tra false neu het tim (hienHetTimChung da mo)
   const bai = state.bai; if(!bai) return false;
@@ -11470,6 +11604,8 @@ function hoanThanhLo3(ma){ // LOT 3: du cau dung — an mung 1,6 s roi mo bang C
     lo3DenBe(0, true); // be NGUOI QUYET sang xanh — ca 6 the deu dat dung o day
     burstDung(BE_7A11[0].x, 2.2, BE_7A11[0].z); phatSFX('ding');
   } else if(ma === '9.A2.1'){
+    const hd = state.hanhDongBai2; // LOT 20: anh cuoi dang bay ve bang thi dua ngay ve o — hoanThanhLo3 dat dangTimThe=false nen capNhatHanhDongBai2 khong chay nua, anh 6 dong bang vinh vien (oBang[5] mai False, loi co san tu base)
+    if(hd && hd.bayAnh){ const ba = hd.bayAnh; ba.anh.group.position.set(ba.toi.x, ba.toi.y, ba.toi.z); ba.anh.group.visible = false; if(hd.lo3 && hd.lo3.oBang && hd.lo3.oBang[ba.idx]) hd.lo3.oBang[ba.idx].visible = true; hd.bayAnh = null; }
     burstDung(0, 2.5, 8); phatSFX('ding');
   }
   anMungDangChay = true; anMungDen = performance.now() + 1600;
@@ -11498,7 +11634,7 @@ function thapNhay(){ // LOT 3: nhay leo thap — nhay thuong (Space) + nhay doi 
     th.daNhayBa = true; state.vy = Math.min(state.vy + 7, THAP.v0 * 1.3);
     SP.nangLuong = Math.max(0, SP.nangLuong - 15); SP.soLanNhayBa++; SP.vetCauVongT = 2.0; // LOT 18: vet song 2 s (cu 0,9 s chet truoc khi anh headless chup)
     SP.dangLon = true; SP.gocLon = 0; SP.soLanLonNhao++;
-    spawnVetCauVong(state.x, (state.y || 0) + 1.0, state.z); phatSFX('ting'); luuNangLuong(); return true;
+    spawnVetCauVong(state.x, (state.y || 0) + 0.35, state.z); phatSFX('ting'); luuNangLuong(); return true; // LOT 19: y +0,35 (cu +1,0)
   }
   if(th.daNhayDoi || SP.nangLuong < 10) return false;
   th.daNhayDoi = true; th.nhayDoiLuc = performance.now();
@@ -11579,7 +11715,7 @@ function lo17TrangThai(){ // LOT 17: do kiem NHIN KHONG ROI MAT — tra ve trang
     if(o.ma === '7.A1.1') o.bienHoSo = (HT_7A11.bienHoSo || []).map(b=>b.visible);
     if(o.ma === '8.A1.2' && state.thapTuDuy) o.bienThap = state.thapTuDuy.be.map(b=>b.bien ? b.bien.visible : null);
     if(o.ma === '8.A1.2') o.bienBuoc = (htCua2.bienBuoc || []).map(b=>b.visible);
-    if(o.ma === '9.A2.1' && state.hanhDongBai2.lo3){ o.bienAnh = state.hanhDongBai2.lo3.anh.map(a=>a.bien ? a.bien.visible : null); o.bienNhu = state.hanhDongBai2.lo3.nhu.map(a=>a.bien ? a.bien.visible : null); }
+    if(o.ma === '9.A2.1' && state.hanhDongBai2.lo3){ o.bienAnh = state.hanhDongBai2.lo3.anh.map(a=>a.bien ? a.bien.visible : null); o.bienNhu = state.hanhDongBai2.lo3.nhu.map(a=>a.bien ? a.bien.visible : null); const bk9 = HT_9A21.bienKhu || {}; o.bienKhu9a21 = {}; Object.keys(bk9).forEach(k=>{ o.bienKhu9a21[k] = bk9[k] ? bk9[k].visible : null; }); const mh9 = HT_9A21.manHinh || {}; o.manHinh9a21 = {}; Object.keys(mh9).forEach(k=>{ o.manHinh9a21[k] = mh9[k] ? mh9[k].visible : null; }); o.bang9a21 = {scale: state.hanhDongBai2.lo3.bang ? state.hanhDongBai2.lo3.bang.scale.x : null, oBang: state.hanhDongBai2.lo3.oBang.map(c=>c.visible)}; } // LOT 20: do kiem bien khu/man hinh/bang 9.A2.1
     if(o.ma === '8.A1.1'){ o.bienChang = (htCua1.bienChang || []).map(b=>b.visible); o.bienCheckpoint = htCua1.checkpoints.map(c=>c.bien ? c.bien.visible : null); }
   }catch(e){ o.loi = String(e); }
   return o;
@@ -11593,7 +11729,7 @@ function lo3TrangThai(){ // LOT 3: tom tat trang thai cho test Playwright
   if(hd.ma === '9.A2.1' && hd.lo3) o.anh = hd.lo3.anh.map(a=>({idx:a.idx, daThu:a.daThu, visible:a.group.visible}));
   return o;
 }
-Object.assign(window.GAME12, {laMauLo3, lo3Pha6a11, dungVatLo3, lo3TrangThai, lo17TrangThai, thapNhay, capNhatThapTuDuy, hoiCauLo3, matTimLo3, lo3BeThap, lo3MoTang, lo3RoiVeAnToan, ANH_9A21, ANH_NHU_9A21, NGUYEN_LIEU_6A11, NHU_6A11, BE_7A11, THAP}); // LOT 17: them lo17TrangThai
+Object.assign(window.GAME12, {laMauLo3, lo3Pha6a11, dungVatLo3, lo3TrangThai, lo17TrangThai, thapNhay, capNhatThapTuDuy, hoiCauLo3, matTimLo3, lo3BeThap, lo3MoTang, lo3RoiVeAnToan, ANH_9A21, ANH_NHU_9A21, NGUYEN_LIEU_6A11, NHU_6A11, BE_7A11, THAP, capNhatBien9a21}); // LOT 17: them lo17TrangThai; LOT 20: them capNhatBien9a21
 /* ================= LOT 4 (06/12/2026) — 4 cua Bai 3 lam lai thanh hoat dong that =================
    6.A1.3 THAM TU KIEM CHUNG: tin AI hien tren bang lon — chay/dash toi 1 trong 2 nguon doi chieu
      (SACH GIAO KHOA o thu vien mini, BANG TIN TRUONG); cham nguon dung thi hien bang chung roi moi
@@ -15182,6 +15318,8 @@ function batDauLeoMay(bai){
   state.ry = Math.PI; state.camYawAbs = Math.PI;
   LEO_MAY.topY = (bai.thu_thach.length + 1) * LEO_MAY.caoTang; // 5 tang: dinh vang o 20,4 (1 tang tren tang 5)
   state.gioiHanMap = {xMin:-10, xMax:10, zMin:-4, zMax:28}; // HANH TRINH: kep doc duong tu xuat phat (z=18) toi dinh (z=3), khoi di lac xuong dat
+  const leoCu = state.leoMay; // LOT 19: choi lai — xoa may/dia/cot moc/nam cua luot cu de khoi trung hinh (may vo cu dung yen giua troi); luot dau leoCu null nen khong doi gi
+  if(leoCu){ leoCu.tang.forEach((tg, i)=>{ if(tg) leoXoaTang(i); }); [leoCu.nen, leoCu.dinh].forEach(m=>{ if(m) huyNhomBai2(m.group); }); [leoCu.mocDau, leoCu.mocCuoi, leoCu.namBay].forEach(g=>{ if(g) huyNhomBai2(g); }); (leoCu.bonus || []).forEach(b=>{ if(b) huyNhomBai2(b.group); }); (leoCu.mayTrangTri || []).forEach(c=>{ if(c) huyNhomBai2(c.group); }); }
   const leo = {anToanY:0, anToan:{x:LEO_MAY.tamX, z:LEO_MAY.tamZ}, trenDat:true, dangRoi:false, choPhanHoi:null, soLanRoi:0, doCaoMax:0, tang:[], mayTatCa:[], bonus:[], mayVo:[], mayDangDung:null, thongBao:'', thongBaoDen:0, daNhayDoi:false, daNhayBa:false, nhayDoiLuc:0, mayTrangTri:[], namBay:null, namBayT:0, hatT:0}; // LOT 2: daNhayDoi + may trang tri + nam vang bay len + hat sang
   state.leoMay = leo;
   leo.nen = leoThemMay(LEO_MAY.tamX, 0, LEO_MAY.tamZ, 3.4, 'trang', -1, '☁️ XUẤT PHÁT', 'Nhảy lên bằng Space');
@@ -15213,7 +15351,7 @@ function leoNhay(){
     leo.daNhayBa = true; state.vy = Math.min(state.vy + 9, LEO_MAY.v0 * 1.3);
     SP.nangLuong = Math.max(0, SP.nangLuong - 15); SP.soLanNhayBa++; SP.vetCauVongT = 2.0; // LOT 18: vet song 2 s (cu 0,9 s chet truoc khi anh headless chup)
     SP.dangLon = true; SP.gocLon = 0; SP.soLanLonNhao++;
-    spawnVetCauVong(state.x, (state.y || 0) + 1.0, state.z); phatSFX('ting'); luuNangLuong(); return true;
+    spawnVetCauVong(state.x, (state.y || 0) + 0.35, state.z); phatSFX('ting'); luuNangLuong(); return true; // LOT 19: y +0,35 (cu +1,0)
   }
   if(leo.daNhayDoi || leo.choPhanHoi || SP.nangLuong < 10) return false;
   leo.daNhayDoi = true; leo.nhayDoiLuc = performance.now();
@@ -15441,15 +15579,11 @@ function doanPhieuLuu(ma){
 /* --- Âm thanh phiêu lưu: ghi lại lần phát đã thử (kể cả khi trình duyệt chặn autoplay) --- */
 function phatAmPhieuLuu(file, loai){
   var pl = state.phieuLuu; if(!pl) return false;
-  var ok = false;
-  try{
-    if(!state.sound || !file) throw new Error('no-sound');
-    var a = new Audio(file); a.volume = 0.9;
-    var p = a.play(); if(p && p.catch) p.catch(function(){});
-    ok = true;
-  }catch(e){ ok = false; }
-  pl.amDaPhat.push({loai:loai, file:file, doan:pl.doanHienTai + 1, ok:ok});
-  return ok;
+  if(!state.sound || !file) return false;
+  // HANG DOI (07/12): chao/cau/gt xep hang sau huong dan (chao truoc cau, giai thich sau cau);
+  // giai thich moi thay the giai thich cu DANG CHO cung doan (tra loi sai 2 lan nhanh khong chong gt).
+  amThanhChoVaoHang(file, loai, pl.doanHienTai + 1, performance.now(), {thayTheCungLoai: loai === 'gt'});
+  return true;
 }
 function phieuLuuMaNgan(){
   var ma = state.bai ? maChinhCuaBai(state.bai) : '';
@@ -15868,6 +16002,7 @@ function phieuLuuCapNhatBienDoan(){ // LOT 16 (e): NHIN KHONG ROI MAT — chi hi
 function phieuLuuVaoDoan(i){
   var pl = state.phieuLuu; if(!pl) return;
   i = Math.max(0, Math.min(4, i)); pl.doanHienTai = i;
+  amThanhHuyDoanCu(i + 1); // HANG DOI (07/12): chuyen doan thi huy file DANG CHO cua doan cu
   var ma = pl.ma;
   if(ma === '6.A1.2'){
     // Bệ mây nhỏ chỉ hiện ở đoạn 4 (tránh chặn đường nhảy các đoạn khác)
@@ -16264,7 +16399,7 @@ Object.assign(window.GAME12, {DOAN_PHIEU_LUU:doanPhieuLuu, hieuUng00:hieuUng00,
   phieuLuuQuaCauDay:phieuLuuQuaCauDay, phieuLuuBay:phieuLuuBay, phieuLuuNhayDoi:phieuLuuNhayDoi,
   phieuLuuDiXeBuyt:phieuLuuDiXeBuyt, phieuLuuDiThuyen:phieuLuuDiThuyen, phieuLuuLenDinh:phieuLuuLenDinh,
   phieuLuuVaoDoan:phieuLuuVaoDoan, xayPhieuLuu:xayPhieuLuu, phieuLuuPhatGiaiThich:phieuLuuPhatGiaiThich,
-  phieuLuuDiMayBay:phieuLuuDiMayBay, phieuLuuDuDay9a11:phieuLuuDuDay9a11, phieuLuuBuongDay9a11:phieuLuuBuongDay9a11, phieuLuuDiXeBuyt9a11:phieuLuuDiXeBuyt9a11, phieuLuuPhatHuongDan:phieuLuuPhatHuongDan, phatHuongDanKhu48:phatHuongDanKhu48});
+  phieuLuuDiMayBay:phieuLuuDiMayBay, phieuLuuDuDay9a11:phieuLuuDuDay9a11, phieuLuuBuongDay9a11:phieuLuuBuongDay9a11, phieuLuuDiXeBuyt9a11:phieuLuuDiXeBuyt9a11, phieuLuuPhatHuongDan:phieuLuuPhatHuongDan, phatHuongDanKhu48:phatHuongDanKhu48, amThanhTrangThai:amThanhTrangThai, amThanhLichSu:amThanhLichSu});
 window.GAME12.phuongTienHienTai = PHUONG_TIEN_HIEN_TAI;
 /* ================= HẾT CUỘC PHIÊU LƯU ĐI ĐƯỜNG — 6.A1.2 + 7.A1.2 + 9.A1.1 ================= */
 
@@ -16297,6 +16432,7 @@ function batDauLaiXe7a12(bai){
   bai = cat5Cau(bai); // QUY TAC 5 CAU: chi 5 tram dau — cat truoc khi dung luong hanh dong
   const lxCu = state.laiXe7a12; // choi lai: xoa cot moc tram cu
   batDauHanhDongBai2(bai); // dung luong hanh dong Bai 2 cu (pad nguon + DUNG NGAY + hau qua + diem/tim)
+  state.x = 0; state.z = 18; state.y = 0; state.vy = 0; state.leoTrenDat = true; // LOT 19: batDauHanhDongBai2 khong dat lai vi tri — choi lai phai ve diem xuat phat cua cua (0, 18) nhu vaoMapChung
   state.laiXe7a12 = {dam:null};
   if(lxCu && lxCu.trangTri) huyNhomBai2(lxCu.trangTri);
   // HANH TRINH (05/12): cot moc tram doc duong (ben phai duong, x=+4,8): ten chuong + quang duong da di
@@ -16478,7 +16614,17 @@ function batDauCanBay9a11(bai){
   mapHienTai.add(rb); can.robot = rb;
   canBayDungTang(0);
   // --- LAM DEP QUANG TRUONG BAY (05/12): hai phe nhin thay ngay + bau troi song dong ---
-  if(canCu && canCu.trangTri) huyNhomBai2(canCu.trangTri); // choi lai: xoa do trang tri cu
+  if(canCu){ // LOT 19: choi lai — xoa ca san/dinh/robot/dia tang cu (truoc day chi xoa trangTri nen dia tang cu van noi giua troi)
+    if(canCu.trangTri) huyNhomBai2(canCu.trangTri);
+    if(canCu.san) huyNhomBai2(canCu.san);
+    if(canCu.dinh) huyNhomBai2(canCu.dinh.group);
+    if(canCu.robot) huyNhomBai2(canCu.robot);
+    if(canCu.mocDau) huyNhomBai2(canCu.mocDau);
+    if(canCu.mocCuoi) huyNhomBai2(canCu.mocCuoi);
+    if(canCu.chuongNgai) huyNhomBai2(canCu.chuongNgai);
+    if(canCu.namBay) huyNhomBai2(canCu.namBay);
+    (canCu.tang || []).forEach(tg=>{ if(!tg) return; tg.dao.forEach(d=>huyNhomBai2(d.group)); if(tg.moc) huyNhomBai2(tg.moc); });
+  }
   const tt = new THREE.Group(); mapHienTai.add(tt); can.trangTri = tt;
   // Vung mau tren dat 2 ben ban can: tay = doi moi (cam nong), dong = an toan (xanh lanh)
   [[-12, 0xEA580C], [12, 0x2563EB]].forEach(([x, mau])=>{
