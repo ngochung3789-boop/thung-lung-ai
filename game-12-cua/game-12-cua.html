@@ -43,8 +43,8 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 .bst-thu-icon{width:22px;height:22px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 #ov-bst .card{max-width:760px;max-height:88vh;overflow-y:auto}
 #ov-thuong .card{max-width:480px;text-align:center}
-#hint{position:fixed;left:50%;bottom:118px;transform:translateX(-50%);z-index:20;background:rgba(11,18,32,.85);color:#fff;padding:9px 16px;border-radius:12px;font-weight:700;font-size:15px;text-align:center;width:max-content;max-width:92vw;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3)}
-#huong-dan-hien{position:fixed;left:50%;bottom:215px;transform:translateX(-50%);z-index:20;background:rgba(20,83,45,.93);color:#fff;padding:9px 16px;border-radius:12px;font-weight:700;font-size:15px;text-align:center;width:max-content;max-width:92vw;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#hint{position:fixed;left:50%;bottom:85px; /* GIAN CACH (08/12): bottom:85 (cu 118) + co 14px — hint dai nhat 149px: (240-85)-149 = 6px khoang voi bien xanh 240 */transform:translateX(-50%);z-index:20;background:rgba(11,18,32,.85);color:#fff;padding:8px 16px;border-radius:12px;font-weight:700;font-size:14px;text-align:center;width:max-content;max-width:92vw;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#huong-dan-hien{position:fixed;left:50%;bottom:240px; /* GIAN CACH (08/12): bottom:240 (cu 215) — hint dai nhat do duoc 149px (doan 2 9.A1.1, 7 dong): khoang = (240-85)-149 = 6px */transform:translateX(-50%);z-index:20;background:rgba(20,83,45,.93);color:#fff;padding:9px 16px;border-radius:12px;font-weight:700;font-size:15px;text-align:center;width:max-content;max-width:92vw;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 #btn-mo-cua{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:21;display:none;padding:14px 26px;font-size:19px;border-radius:16px}
 #btn-hanh-dong{position:fixed;left:50%;bottom:200px;transform:translateX(-50%);z-index:21;display:none;padding:14px 26px;font-size:19px;border-radius:16px;white-space:nowrap}
 #joystick{position:fixed;left:18px;bottom:18px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.55);z-index:20;display:none;touch-action:none}
@@ -53,8 +53,8 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 #touch-btns .tbtn{width:80px;height:80px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.22);color:#fff;font-weight:900;font-size:13px;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 2px 10px rgba(0,0,0,.3);touch-action:none;cursor:pointer}
 #la-ban{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:19;background:rgba(11,18,32,.85);color:#fff;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap}
 #fade{position:fixed;inset:0;background:#0B1220;opacity:0;transition:opacity .6s;pointer-events:none;z-index:60}
-#hud-pha-le{position:fixed;right:16px;bottom:210px;z-index:19;background:rgba(46,26,94,.9);color:#fff;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap}
-#btn-ra-san-btn{position:fixed;right:12px;top:60px;z-index:50;display:none;padding:10px 16px;font-size:16px;border-radius:14px;white-space:nowrap} /* LOT 18 (a): z-index 50 > overlay 40 — khi bang #ov-game mo, nut Ra san van bam duoc (truoc day z-index 21 bi overlay phu kin) */
+#hud-pha-le{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:19; /* GIAN CACH (08/12): doi tu phai/bottom:210 xuong giua-duoi/bottom:40 — o vi tri cu pill bi bien xanh de 5px + hint (dai 149px) de 24px, chu tim/diem mo di khong doc duoc; cho moi: duoi hint 10px, khong cham joystick (x<=168) hay ctrl-hint (x>=558) */background:rgba(46,26,94,.9);color:#fff;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap}
+#btn-ra-san-btn{position:fixed;right:12px;top:100px;z-index:50;display:none;padding:10px 16px;font-size:16px;border-radius:14px;white-space:nowrap} /* GIAN CACH (08/12): top:100 (cu 60) — top:60 de nut xanh len hang 2 topbar, che nut 'Huong dan' (anh 6-A1-2); top:100 nam ngay duoi topbar 2 hang, khong cham #hud-ngay-dem (top:162) */
 #thong-bao-vt{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:45;background:rgba(11,18,32,.92);color:#fff;padding:14px 20px;border-radius:16px;font-weight:800;font-size:17px;display:none;text-align:center;max-width:86vw;box-shadow:0 6px 24px rgba(0,0,0,.4)}
 #mui-ten{display:inline-block;margin-right:6px;color:#FDE047}
 #mui-ten svg{vertical-align:-2px}
@@ -138,11 +138,13 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
   .btn{font-size:12.5px;padding:7px 10px}
   #ctrl-hint{display:none}
   #hint{bottom:158px;font-size:13.5px}
-  #hud-pha-le{bottom:112px} /* giu nguyen mobile: hint da doi len 158px nen HUD o 112px khong cham hint */
+  #hud-pha-le{bottom:112px;right:16px;left:auto;transform:none} /* giu nguyen mobile: hint da doi len 158px nen HUD o 112px khong cham hint — giu pill o phai nhu cu, khong theo bo cuc giua-duoi cua desktop */
   #btn-mo-cua{bottom:210px}
   #btn-ra-san-btn{top:118px;right:8px;bottom:auto;white-space:nowrap}
   #la-ban{bottom:112px;font-size:13px} /* LOT 16 (a): doi tu bottom:212 xuong bottom:112 — bottom:212 dat la-ban o y114-148, bi HUD sieu-pham (x12-295, y118-208) che trai + panel ngay/dem che phai; bottom:112 dat la-ban o y214-248: duoi HUD sieu-pham (het y208), tren nut cam ung (y262+), khong cham hint (y164-202); HUD pha-le khong bao gio hien cung la-ban (pha-le chi trong vien tuong, la-ban an khi do) */
 }
+@media (max-height:430px){ #huong-dan-hien{bottom:215px} /* GIAN CACH (08/12): man hinh thap — bien xanh ve 215 de khoi de len topbar 2 hang (topbar het ~y90 o 360px) — KHONG doi nut Ra san len 56: o 360px nut len 56 lai de len nut 'Huong dan: Bat' o hang 2 topbar (thu dot 6, da hoan); nut top:100 chi de goc bien xanh, loi huong dan van doc bang giong noi */ }
+@media (max-height:430px) and (min-width:641px){ #hint{bottom:60px} #hud-pha-le{bottom:24px} /* GIAN CACH (08/12): man hinh thap rong — hint 149px: (215-60)-149 = 6px khoang voi bien xanh; chi ap dung khi rong >640 de khoi pha bo cuc mobile (hint mobile o 158px) */ }
 </style>
 </head>
 <body>
@@ -1681,7 +1683,7 @@ function dungVatSao(bai, parent){ // B11 #17: vat "ngoi sao" cua bai — switch 
       p.add(g);
     };
     lamHocSinh(-15.5, 6, Math.PI/2, 0x2563EB); lamHocSinh(-15.5, 10, Math.PI/2, 0xDC2626);
-    HT_9A21.bienKhu.giaoDuc = bienNho(-13, 13.5, 'KHU GIÁO DỤC', '#15803D', 0.75); // LOT 17; LOT 20: giu ref — chi hien khi tram dang choi o khu Giao duc
+    HT_9A21.bienKhu.giaoDuc = bienNho(-9.5, 13.5, 'KHU GIÁO DỤC', '#15803D', 0.75); // LOT 17; LOT 20: giu ref — chi hien khi tram dang choi o khu Giao duc; LOT 21: doi dong 3,5m (-13 -> -9,5) de khong che bien anh tram 0 khi nhin tu nam (bien anh o (-13,10); doi chung ca cap giu nguyen chong nen chi doi 1 vat) — doi tay (-16,5) da thu: bi cay vang chung (-16,14) che kin nen doi sang dong
     // KHU TAI CHINH (tay-bac): ngan hang + man hinh AI phat hien gian lan + tien xu vang
     dungNha({x:-18, z:-19, w:6, h:3.5, d:5, mauTuong:0xDBEAFE, mauMai:0x2563EB, ry:0.3, parent:p});
     HT_9A21.manHinh.taiChinh = dungManHinh({x:-14.6, z:-17, w:3, h:1.8, lines:[{t:'AI PHÁT HIỆN'}, {t:'GIAN LẬN ✓'}], ry:Math.PI/2, parent:p}); // LOT 20: giu ref — chi hien khi tram dang choi o khu Tai chinh
@@ -3701,7 +3703,11 @@ vienTuong.add(congRa);
 vienTuong.add(new THREE.HemisphereLight(0xC4B5FD, 0x3B0764, 0.9));
 window.GAME12.vienTuong = vienTuong; window.GAME12.doSan = doSan; window.GAME12.phaLe3D = phaLe3D; // móc kiểm thử
 /* Quái AI (ĐẤU QUÁI Cửa 1): 1 nhóm hình học tái dùng cho cả 9 con — thân bát diện phát sáng + 2 mắt + ăng-ten, không tải asset ngoài */
-const quai = new THREE.Group(); quai.visible = false; vienTuong.add(quai);
+/* QUAI THU NHO (07/12/2026 — thay noi quai to chiem het map): moi quai cao bang nhan vat
+   nguoi choi (1,65 m), ti le 1:1. Ti le = 1,65 / chieu cao mesh do that (Box3) cua tung
+   quai o ti le 1. Chi thu scale — khong doi hinh dang, mau sac, vi tri, hoat canh. */
+const TI_LE_QUAI = {quai:0.50, quaiCua1:0.50, quai9a11:0.47, quai6a12:0.39, quai7a12:0.46, quai7a11:0.52, quai8a12:0.89, quai6a11:0.44, quai9a21:0.35, quai8a21a22:0.41, quai8a31:0.63, quai8a32:0.57, quai8a33:0.53, quai8b21:0.61, quai8b31:0.46, quai8c11:0.52, quai8d11:0.47, quai8d21:0.44};
+const quai = new THREE.Group(); quai.visible = false; vienTuong.add(quai); quai.scale.setScalar(TI_LE_QUAI.quai);
 const quaiThan = new THREE.Mesh(new THREE.OctahedronGeometry(0.9),
   new THREE.MeshStandardMaterial({color:0xA855F7, emissive:0xA855F7, emissiveIntensity:1.6, roughness:0.3, envMapIntensity:0.4, transparent:true}));
 quaiThan.position.y = 1.6; quaiThan.castShadow = true; quai.add(quaiThan); // quái cũng đổ bóng mềm như nhân vật
@@ -3730,7 +3736,7 @@ function anQuaiRoiTiepTuc(){ // bam Tiep tuc: quai thu nho + mo dan 0,55 s roi m
   const xong = ()=>{
     dangAnQuai = false;
     if(!state.dauQuai) return; // B8: tran cua 1 da ket thuc (ra san / sang cua khac) — khong cham vao quai chung dang dung chung mesh quai
-    quaiCua1.visible = false; quaiCua1.scale.set(1, 1, 1); datOpQuaiCua1(1);
+    quaiCua1.visible = false; quaiCua1.scale.setScalar(TI_LE_QUAI.quaiCua1); datOpQuaiCua1(1);
     if(state.tim <= 0){ hienHetTim(); return; }
     state.quaiIdx++;
     if(state.quaiIdx === 3 || state.quaiIdx === 6) kichHoatCheckpoint(state.quaiIdx/3); // xong 1 chang -> checkpoint chang sau
@@ -3961,7 +3967,7 @@ function hoiSinhCheckpoint(){ // chết → hồi sinh đúng checkpoint đã l�
   state.dauQuai = true; state.dangTimThe = true; state.gameOpen = true;
   const tam = HT_CUA1.dao[luu.cp] || HT_CUA1.dao[0];
   state.x = tam.x; state.z = tam.z; state.ry = Math.PI; state.camYawAbs = Math.PI;
-  quaiCua1.visible = false; quaiCua1.scale.set(1, 1, 1); datOpQuaiCua1(1);
+  quaiCua1.visible = false; quaiCua1.scale.setScalar(TI_LE_QUAI.quaiCua1); datOpQuaiCua1(1);
   capNhatDemPhaLe(); datBadgeDiem();
   spawnQuai(); return true;
 }
@@ -4026,7 +4032,7 @@ Object.assign(window.GAME12, {HT_CUA1, htCua1, trongHanhTrinhCua1, kichHoatCheck
    trái tim đỏ trên bụng (thứ máy không có: tình cảm/thấu cảm), tay phải cầm thẻ việc, ăng-ten ngôi sao.
    Có mắt/miệng/biểu cảm thật (không khối trơn): mắt nhìn theo người chơi, miệng mở khi ra thẻ,
    cười to khi đúng, buồn khi sai. Vẽ bằng code (box/sph/cyl + textTexture), không tải asset ngoài. */
-const quaiCua1 = new THREE.Group(); quaiCua1.visible = false; vienTuong.add(quaiCua1);
+const quaiCua1 = new THREE.Group(); quaiCua1.visible = false; vienTuong.add(quaiCua1); quaiCua1.scale.setScalar(TI_LE_QUAI.quaiCua1);
 const qcThanMat = new THREE.MeshStandardMaterial({color:0x4F46E5, roughness:0.35, emissive:0x312E81, emissiveIntensity:0.5, transparent:true});
 const qcThan = new THREE.Mesh(new THREE.SphereGeometry(0.85, 24, 18), qcThanMat);
 qcThan.scale.set(1, 1.15, 0.92); qcThan.position.y = 1.45; qcThan.castShadow = true; quaiCua1.add(qcThan);
@@ -4150,7 +4156,7 @@ const HT_9A11 = {
   dangChoTiep: false, // dang cho xem bieu cam sau khi tra loi (900 ms) — khong mo lai bang hoi
   quai: null,
 };
-const quai9a11 = new THREE.Group(); quai9a11.visible = false; vienTuong.add(quai9a11);
+const quai9a11 = new THREE.Group(); quai9a11.visible = false; vienTuong.add(quai9a11); quai9a11.scale.setScalar(TI_LE_QUAI.quai9a11);
 const q9ThanMat = new THREE.MeshStandardMaterial({color:0x8B5A2B, roughness:0.8, transparent:true});
 const q9Tru = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.12, 2.0, 10), q9ThanMat);
 q9Tru.position.y = 1.2; quai9a11.add(q9Tru);
@@ -4275,7 +4281,7 @@ const HT_6A12 = {
   dangChoTiep: false, // dang cho xem bieu cam sau khi tra loi (900 ms) — khong mo lai bang hoi
   quai: null,
 };
-const quai6a12 = new THREE.Group(); quai6a12.visible = false; vienTuong.add(quai6a12);
+const quai6a12 = new THREE.Group(); quai6a12.visible = false; vienTuong.add(quai6a12); quai6a12.scale.setScalar(TI_LE_QUAI.quai6a12);
 const q6TrangMat = new THREE.MeshStandardMaterial({color:0xF8FAFC, roughness:0.5, transparent:true});
 const q6XanhMat = new THREE.MeshStandardMaterial({color:0x3B82F6, roughness:0.4, emissive:0x1D4ED8, emissiveIntensity:0.45, transparent:true});
 const q6VangMat = new THREE.MeshStandardMaterial({color:0xEAB308, roughness:0.4, emissive:0xCA8A04, emissiveIntensity:0.5, transparent:true});
@@ -4412,7 +4418,7 @@ const HT_7A12 = {
   xe: null, benhNhan: null, denDoMat: null, // vat trong map de lam hau qua / nhap nhay
   dauDoBenhNhan: null, dauDoXe: null, // hao quang do nhap nhay khi hau qua hien
 };
-const quai7a12 = new THREE.Group(); quai7a12.visible = false; vienTuong.add(quai7a12);
+const quai7a12 = new THREE.Group(); quai7a12.visible = false; vienTuong.add(quai7a12); quai7a12.scale.setScalar(TI_LE_QUAI.quai7a12);
 const q7CamMat = new THREE.MeshStandardMaterial({color:0xC2410C, roughness:0.5, emissive:0x7C2D12, emissiveIntensity:0.5, transparent:true});
 const q7CamSangMat = new THREE.MeshStandardMaterial({color:0xEA580C, roughness:0.4, emissive:0x9A3412, emissiveIntensity:0.45, transparent:true});
 const q7VangMat = new THREE.MeshStandardMaterial({color:0xF59E0B, roughness:0.4, emissive:0xB45309, emissiveIntensity:0.5, transparent:true});
@@ -4524,7 +4530,7 @@ const HT_7A11 = {
   dangChoTiep: false, // dang cho xem bieu cam + dau sau khi tra loi (900 ms) — khong mo lai bang hoi
   quai: null,
 };
-const quai7a11 = new THREE.Group(); quai7a11.visible = false; vienTuong.add(quai7a11);
+const quai7a11 = new THREE.Group(); quai7a11.visible = false; vienTuong.add(quai7a11); quai7a11.scale.setScalar(TI_LE_QUAI.quai7a11);
 const q7aDoMat = new THREE.MeshStandardMaterial({color:0x991B1B, roughness:0.5, emissive:0x7F1D1D, emissiveIntensity:0.5, transparent:true});
 const q7aDoSangMat = new THREE.MeshStandardMaterial({color:0xDC2626, roughness:0.4, emissive:0x991B1B, emissiveIntensity:0.45, transparent:true});
 const q7aVangMat = new THREE.MeshStandardMaterial({color:0xD97706, roughness:0.4, emissive:0x92400E, emissiveIntensity:0.5, transparent:true});
@@ -4661,7 +4667,7 @@ const TRAM_CAU_8A12 = [[0, 1], [2], [3, 4], [5]]; // phan bo 6 cau hoi vao 4 tra
 const THU_TU_CAU_8A12 = [0, 4, 1, 2, 5, 3]; // thu tu hoi 6 cau: TT1, TT5, TT2, TT3, TT6, TT4 (chi so trong bai.thu_thach) — de cau ve buoc nao cung hoi o tram cua buoc do
 function tramCuaCau8a12(i){ for(let s = 0; s < 4; s++) if(TRAM_CAU_8A12[s].includes(i)) return s; return 3; }
 const TEN_BUOC_8A12 = ['Tự làm trước', 'Hỏi AI mở rộng', 'Kiểm chứng', 'Viết lại bằng lời mình'];
-const quai8a12 = new THREE.Group(); quai8a12.visible = false; vienTuong.add(quai8a12);
+const quai8a12 = new THREE.Group(); quai8a12.visible = false; vienTuong.add(quai8a12); quai8a12.scale.setScalar(TI_LE_QUAI.quai8a12);
 const q8aXamMat = new THREE.MeshStandardMaterial({color:0x64748B, roughness:0.5, metalness:0.3, transparent:true});
 const q8aXamNhatMat = new THREE.MeshStandardMaterial({color:0x94A3B8, roughness:0.5, metalness:0.3, transparent:true});
 const q8aToiMat = new THREE.MeshStandardMaterial({color:0x334155, roughness:0.5, metalness:0.3, transparent:true});
@@ -4791,7 +4797,7 @@ const HT_6A11 = {
   quai: null,
   phaLeBay: null, // {pl, t0} — pha le vua bat dung, dang bay len
 };
-const quai6a11 = new THREE.Group(); quai6a11.visible = false; vienTuong.add(quai6a11);
+const quai6a11 = new THREE.Group(); quai6a11.visible = false; vienTuong.add(quai6a11); quai6a11.scale.setScalar(TI_LE_QUAI.quai6a11);
 const q11ThepMat = new THREE.MeshStandardMaterial({color:0x64748B, roughness:0.45, metalness:0.55, transparent:true});
 const q11ThepDamMat = new THREE.MeshStandardMaterial({color:0x334155, roughness:0.5, metalness:0.5, transparent:true});
 const q11CamMat = new THREE.MeshStandardMaterial({color:0xF97316, roughness:0.4, emissive:0xC2410C, emissiveIntensity:0.5, transparent:true});
@@ -4931,7 +4937,7 @@ const HT_9A21 = {
   quai: null,
   phaLeBay: null, // {pl, t0} — pha le vua bat dung, dang bay len
 };
-const quai9a21 = new THREE.Group(); quai9a21.visible = false; vienTuong.add(quai9a21);
+const quai9a21 = new THREE.Group(); quai9a21.visible = false; vienTuong.add(quai9a21); quai9a21.scale.setScalar(TI_LE_QUAI.quai9a21);
 const q21ThepMat = new THREE.MeshStandardMaterial({color:0x0369A1, roughness:0.5, metalness:0.3, transparent:true});
 const q21ThepSangMat = new THREE.MeshStandardMaterial({color:0x0284C7, roughness:0.4, emissive:0x075985, emissiveIntensity:0.5, transparent:true});
 const q21TrangMat = new THREE.MeshStandardMaterial({color:0xFFFFFF, emissive:0xFFFFFF, emissiveIntensity:0.7, roughness:0.3, transparent:true});
@@ -5058,7 +5064,7 @@ const HT_8A21A22 = {
   dangChoTiep: false, // dang cho xem bieu cam sau khi tra loi (900 ms) — khong mo lai bang hoi
   quai: null,
 };
-const quai8a21a22 = new THREE.Group(); quai8a21a22.visible = false; vienTuong.add(quai8a21a22);
+const quai8a21a22 = new THREE.Group(); quai8a21a22.visible = false; vienTuong.add(quai8a21a22); quai8a21a22.scale.setScalar(TI_LE_QUAI.quai8a21a22);
 const q22CobanMat = new THREE.MeshStandardMaterial({color:0x1D4ED8, roughness:0.5, emissive:0x1E40AF, emissiveIntensity:0.5, transparent:true});
 const q22CobanSangMat = new THREE.MeshStandardMaterial({color:0x3B82F6, roughness:0.4, emissive:0x1D4ED8, emissiveIntensity:0.7, transparent:true});
 const q22TrangMat = new THREE.MeshStandardMaterial({color:0xFFFFFF, emissive:0xFFFFFF, emissiveIntensity:0.7, roughness:0.3, transparent:true});
@@ -5203,7 +5209,7 @@ const HT_8A31 = {
   dangChoTiep: false, // dang cho xem bieu cam + thang may chay sau khi tra loi (900 ms) — khong mo lai bang hoi
   quai: null,
 };
-const quai8a31 = new THREE.Group(); quai8a31.visible = false; vienTuong.add(quai8a31);
+const quai8a31 = new THREE.Group(); quai8a31.visible = false; vienTuong.add(quai8a31); quai8a31.scale.setScalar(TI_LE_QUAI.quai8a31);
 const q31TealMat = new THREE.MeshStandardMaterial({color:0x0F766E, roughness:0.45, emissive:0x0F766E, emissiveIntensity:0.35, transparent:true});
 const q31TealDamMat = new THREE.MeshStandardMaterial({color:0x134E4A, roughness:0.5, emissive:0x0F766E, emissiveIntensity:0.3, transparent:true});
 const q31DenMat = new THREE.MeshStandardMaterial({color:0x0B1220, roughness:0.5, transparent:true});
@@ -5353,7 +5359,7 @@ const HT_8A32 = {
   dangChoTiep: false, // dang cho xem bieu cam + bua go sau khi tra loi (900 ms) — khong mo lai bang hoi
   quai: null,
 };
-const quai8a32 = new THREE.Group(); quai8a32.visible = false; vienTuong.add(quai8a32);
+const quai8a32 = new THREE.Group(); quai8a32.visible = false; vienTuong.add(quai8a32); quai8a32.scale.setScalar(TI_LE_QUAI.quai8a32);
 const q32NauMat = new THREE.MeshStandardMaterial({color:0x78350F, roughness:0.5, emissive:0x78350F, emissiveIntensity:0.35, transparent:true});
 const q32NauDamMat = new THREE.MeshStandardMaterial({color:0x451A03, roughness:0.5, emissive:0x78350F, emissiveIntensity:0.3, transparent:true});
 const q32GoMat = new THREE.MeshStandardMaterial({color:0x92400E, roughness:0.45, emissive:0x92400E, emissiveIntensity:0.35, transparent:true});
@@ -5476,7 +5482,7 @@ const HT_8A33 = {
   quai: null,
   phaLeBay: null, // {pl, t0} — pha le vua bat dung, dang bay len
 };
-const quai8a33 = new THREE.Group(); quai8a33.visible = false; vienTuong.add(quai8a33);
+const quai8a33 = new THREE.Group(); quai8a33.visible = false; vienTuong.add(quai8a33); quai8a33.scale.setScalar(TI_LE_QUAI.quai8a33);
 const q33XanhDamMat = new THREE.MeshStandardMaterial({color:0x15803D, roughness:0.5, emissive:0x15803D, emissiveIntensity:0.35, transparent:true});
 const q33XanhMat = new THREE.MeshStandardMaterial({color:0x16A34A, roughness:0.4, emissive:0x16A34A, emissiveIntensity:0.6, transparent:true});
 const q33XanhNhatMat = new THREE.MeshStandardMaterial({color:0x4ADE80, roughness:0.4, emissive:0x16A34A, emissiveIntensity:0.4, transparent:true});
@@ -5612,7 +5618,7 @@ const HT_8B21 = {
   quai: null,
   phaLeBay: null, // {pl, t0} — pha le vua bat dung, dang bay len
 };
-const quai8b21 = new THREE.Group(); quai8b21.visible = false; vienTuong.add(quai8b21);
+const quai8b21 = new THREE.Group(); quai8b21.visible = false; vienTuong.add(quai8b21); quai8b21.scale.setScalar(TI_LE_QUAI.quai8b21);
 const qB21DoMat = new THREE.MeshStandardMaterial({color:0xDC2626, roughness:0.5, emissive:0x7F1D1D, emissiveIntensity:0.5, transparent:true});
 const qB21DoDamMat = new THREE.MeshStandardMaterial({color:0x991B1B, roughness:0.5, transparent:true});
 const qB21VangMat = new THREE.MeshStandardMaterial({color:0xF59E0B, roughness:0.4, metalness:0.4, emissive:0xB45309, emissiveIntensity:0.6, transparent:true});
@@ -5773,7 +5779,7 @@ function veLichChatbot8b31(tt){ // ve lai man hinh chatbot lon trong map: 'cho' 
   if(HT_8B31.denXanh) HT_8B31.denXanh.emissiveIntensity = tt === 'dung' ? 1.6 : 0.4;
   if(HT_8B31.denDo) HT_8B31.denDo.emissiveIntensity = tt === 'sai' ? 1.6 : 0.4;
 }
-const quai8b31 = new THREE.Group(); quai8b31.visible = false; vienTuong.add(quai8b31);
+const quai8b31 = new THREE.Group(); quai8b31.visible = false; vienTuong.add(quai8b31); quai8b31.scale.setScalar(TI_LE_QUAI.quai8b31);
 const qB31TealMat = new THREE.MeshStandardMaterial({color:0x0D9488, roughness:0.5, emissive:0x0F766E, emissiveIntensity:0.5, transparent:true});
 const qB31TealDamMat = new THREE.MeshStandardMaterial({color:0x0F766E, roughness:0.5, transparent:true});
 const qB31DenMat = new THREE.MeshStandardMaterial({color:0x0B1220, roughness:0.5, transparent:true});
@@ -5934,7 +5940,7 @@ const HT_8C11 = {
   quai: null,
   phaLeBay: null, // {pl, t0} — pha le vua bat dung, dang bay len
 };
-const quai8c11 = new THREE.Group(); quai8c11.visible = false; vienTuong.add(quai8c11);
+const quai8c11 = new THREE.Group(); quai8c11.visible = false; vienTuong.add(quai8c11); quai8c11.scale.setScalar(TI_LE_QUAI.quai8c11);
 const qC11XanhMat = new THREE.MeshStandardMaterial({color:0x0284C7, roughness:0.5, emissive:0x0284C7, emissiveIntensity:0.4, transparent:true});
 const qC11XanhNhatMat = new THREE.MeshStandardMaterial({color:0x38BDF8, roughness:0.4, emissive:0x0284C7, emissiveIntensity:0.5, transparent:true});
 const qC11TrangMat = new THREE.MeshStandardMaterial({color:0xFFFBEB, roughness:0.5, transparent:true});
@@ -6090,7 +6096,7 @@ const HT_8D21 = {
   dangChoTiep: false, // dang cho xem bieu cam sau khi tra loi (900 ms) — khong mo lai bang hoi
   quai: null,
 };
-const quai8d21 = new THREE.Group(); quai8d21.visible = false; vienTuong.add(quai8d21);
+const quai8d21 = new THREE.Group(); quai8d21.visible = false; vienTuong.add(quai8d21); quai8d21.scale.setScalar(TI_LE_QUAI.quai8d21);
 const qD21HongMat = new THREE.MeshStandardMaterial({color:0xDB2777, roughness:0.5, emissive:0xDB2777, emissiveIntensity:0.4, transparent:true});
 const qD21HongDamMat = new THREE.MeshStandardMaterial({color:0x9D174D, roughness:0.5, transparent:true});
 const qD21TrangMat = new THREE.MeshStandardMaterial({color:0xFFFBEB, roughness:0.5, transparent:true});
@@ -6248,7 +6254,7 @@ const HT_8D11 = {
   dangChoTiep: false, // dang cho xem bieu cam sau khi tra loi (900 ms) — khong mo lai bang hoi
   quai: null,
 };
-const quai8d11 = new THREE.Group(); quai8d11.visible = false; vienTuong.add(quai8d11);
+const quai8d11 = new THREE.Group(); quai8d11.visible = false; vienTuong.add(quai8d11); quai8d11.scale.setScalar(TI_LE_QUAI.quai8d11);
 const qD11CamMat = new THREE.MeshStandardMaterial({color:0xD97706, roughness:0.5, emissive:0xD97706, emissiveIntensity:0.4, transparent:true});
 const qD11CamDamMat = new THREE.MeshStandardMaterial({color:0x92400E, roughness:0.5, transparent:true});
 const qD11TrangMat = new THREE.MeshStandardMaterial({color:0xFFFBEB, roughness:0.6, transparent:true});
@@ -7826,7 +7832,7 @@ function hienGioiThieuVT(){
 /* ---------- ĐẤU QUÁI Cửa 1 (thay vòng nhặt pha lê + xếp thẻ) ---------- */
 function resetTranDauQuai(){
   state.tim = 3; state.quaiIdx = 0; state.score = 0; state.soSai = 0; state.dauQuai = true;
-  quaiCua1.visible = false; quaiCua1.scale.set(1, 1, 1); datBieuCamQuaiCua1('binh-thuong');
+  quaiCua1.visible = false; quaiCua1.scale.setScalar(TI_LE_QUAI.quaiCua1); datBieuCamQuaiCua1('binh-thuong');
   datBadgeDiem();
   capNhatDemPhaLe();
 }
@@ -7839,7 +7845,7 @@ function batDauDauQuai(){
 }
 function spawnQuai(){ // quai RIENG cua 1: Quai The Viec — giu nguyen mau + ca tinh rieng, khong doi mau theo quai nhu quai chung
   if(!state.dauQuai || state.quaiIdx >= THE_BAI1.length) return;
-  quaiCua1.scale.set(1, 1, 1); datOpQuaiCua1(1);
+  quaiCua1.scale.setScalar(TI_LE_QUAI.quaiCua1); datOpQuaiCua1(1);
   const tamHT = HT_CUA1.dao[Math.min(2, Math.floor(state.quaiIdx/3))]; // hanh trinh: quai o dao cua chang minh
   quaiCua1.position.set(tamHT.x, 0, tamHT.z - 3);
   quaiCua1.rotation.y = 0;
@@ -8860,12 +8866,15 @@ function dungMucTieuBai2(){
   if(ma === '7.A1.2'){
     anHauQua7a12();
     const [tx, tz] = HT_7A12.tram[state.thuIdx];
-    const goc0 = state.thuIdx * 0.5;
+    // GIAN CACH (08/12): pad nguon chi dat o NUA TRUOC (phia bac tram) — 4 pad cheo cu co 2 pad
+    // nam phia nam tram, giua camera va nguoi choi: bien 3,8 m che kin nua duoi man hinh luc xuat phat
+    // (anh 7-A1-2-doan1). Goc moi: -90 do +- 24/72 do — 4 pad van cach nhau ~4,9 m, bien cach nhau ~1,1 m.
+    const GOC_NGUON_7A12 = [-1.25, -0.42, 0.42, 1.25];
     NGUON_7A12_DS.forEach((ng, i)=>{
-      const a = goc0 + Math.PI/4 + i * (Math.PI / 2); // SUA NHIN (05/12): dat nguon theo duong cheo (45 do) de khong o nao nam tren tim duong (xe/camera nhin bac bi bien che)
+      const a = -Math.PI / 2 + GOC_NGUON_7A12[i];
       datPad({x:tx + Math.cos(a) * 6, z:tz + Math.sin(a) * 6, chu:ng.ten.toUpperCase(), phu:'Bấm E để kiểm chứng ở đây', mau:ng.mau, kind:'nguon', idx:ng.ten});
     });
-    datPad({x:tx + 5.0, z:tz + 3.5, chu:'DÙNG NGAY', phu:'Bấm E — dùng kết quả AI luôn', mau:0xDC2626, kind:'dung-ngay', idx:-1, nho:true}); // SUA NHIN (05/12): DUNG NGAY doi sang le duong dong (x+5,0) + bien nho, de khoi che xe/duong khi camera nhin bac
+    datPad({x:tx + 8.5, z:tz - 5.0, chu:'DÙNG NGAY', phu:'Bấm E — dùng kết quả AI luôn', mau:0xDC2626, kind:'dung-ngay', idx:-1, nho:true}); // GIAN CACH (08/12): DUNG NGAY (5,0;+3,5) -> (8,5;-5,0) — pad cu o phia nam tram, nam giua camera va nguoi choi; vi tri moi cach pad nguon dong-bac ~1,1 m, cach bien 'Tram' ~3 m
     return;
   }
   if(ma === '8.A1.2'){ // LOT 3: THAP TU DUY — khong dung pad/E: dap be la tra loi (vat ly o capNhatThapTuDuy)
@@ -11598,7 +11607,7 @@ function hoanThanhLo3(ma){ // LOT 3: du cau dung — an mung 1,6 s roi mo bang C
   state.gameOpen = true; state.dangTimThe = false;
   if(ma === '6.A1.1'){ // robot AI lap xong dung day o giua xuong, mat ve phia nguoi choi
     quai6a11.position.set(0, 0, 0); quai6a11.rotation.y = Math.atan2(state.x, state.z);
-    quai6a11.scale.set(1, 1, 1); datOpQuai6a11(1); datBieuCamQuai6a11('dung'); quai6a11.visible = true;
+    quai6a11.scale.setScalar(TI_LE_QUAI.quai6a11); datOpQuai6a11(1); datBieuCamQuai6a11('dung'); quai6a11.visible = true;
     burstDung(0, 2.0, 0); phatSFX('ding');
   } else if(ma === '7.A1.1'){
     lo3DenBe(0, true); // be NGUOI QUYET sang xanh — ca 6 the deu dat dung o day
@@ -15247,8 +15256,8 @@ function leoDungTang(i){
   const y = tam.y;
   const n = thu.lua_chon.length;
   // May dap an xep thanh vong cung huong ve phia truoc (-z, huong di cua hanh trinh), khong tron quanh truc nua — nhay xa nhat ~5,4 m, van trong tam nhay (v0=15)
-  const gocs = n === 2 ? [-0.45, 0.45] : [-0.6, 0, 0.6];
-  const R = 2.5 + i * 0.08, r = 2.25 - i * 0.08; // cang len cao may cang nho, xa tam hon mot chut — van nhay duoc (SUA NHIN 05/12: r nho hon truoc 2,6)
+  const gocs = n === 2 ? [-0.7, 0.7] : [-0.85, 0, 0.85]; // GIAN CACH (08/12): bien dap an rong 1,8 m ma tam bien cu cach nhau chi ~1,5 m nen chong len nhau — gio cach ~2,6 m (3 lua chon) / ~4,1 m (2 lua chon)
+  const R = 3.2 + i * 0.08, r = 2.25 - i * 0.08; // GIAN CACH (08/12): R 2,5 -> 3,2 — may xa tam hon, bien khong chen nhau; nhay xa nhat 3,2 m van trong tam nhay (v0=15, toi ~5,4 m)
   const tang = {i, y, tam, may:[]};
   thu.lua_chon.forEach((c, j)=>{
     const a = -Math.PI/2 + gocs[j] + (i % 2 === 0 ? -0.15 : 0.15); // le tang lech goc nhe cho duong uon luon
@@ -15259,7 +15268,7 @@ function leoDungTang(i){
     tang.may.push(may); leo.mayTatCa.push(may);
   });
   // Cot moc do cao / quang duong ben duong hanh trinh
-  tang.moc = leoLamCotMoc(mapHienTai, tam.x + 4.6, y + 0.6, tam.z, 'Tầng ' + (i + 1) + '/5', 'Cao ' + y.toFixed(1) + 'm • Đã đi ' + leoQuangDuong(i) + 'm');
+  tang.moc = leoLamCotMoc(mapHienTai, tam.x + 6.4, y + 0.6, tam.z, 'Tầng ' + (i + 1) + '/5', 'Cao ' + y.toFixed(1) + 'm • Đã đi ' + leoQuangDuong(i) + 'm'); // GIAN CACH (08/12): +4,6 -> +6,4 — bien nau cu chum len cay o +4,5, gio cach su vat (+3,8) 0,6 m
   leo.tang[i] = tang;
   phieuLuuVaoDoan(i); // PHIEU LUU: vao doan moi — dat su vat gan nguoi, phat cau hoi
 }
@@ -15296,7 +15305,7 @@ function leoDungBonus(){
 function leoDungMayTrangTri(){ // LOT 2: 3 dam may trang tri troi quanh thap may (9 mesh, dung chung 1 vat lieu may)
   const leo = state.leoMay; if(!leo) return;
   const mm = new THREE.MeshStandardMaterial({color:0xFFFFFF, roughness:0.9, transparent:true, opacity:0.85});
-  [[-6.5, 8.5, 13.5, 2.2], [7.0, 13.5, 8.0, 2.6], [-5.5, 17.5, 5.5, 2.0]].forEach(([x, y, z, r], i)=>{
+  [[-10, 8.5, 13.5, 2.2], [10.5, 13.5, 8.0, 2.6], [-9.5, 17.5, 5.5, 2.0]].forEach(([x, y, z, r], i)=>{ // GIAN CACH (08/12): may trang tri doi ra xa them ~3,5 m — may cu sat bien 'Doan/Tang' moi doi ra ±6,4/±6,8
     const g = new THREE.Group(); g.position.set(x, y, z);
     sph(r, mm, 0, 0, 0, g); sph(r*0.7, mm, r*0.8, -0.2, 0, g); sph(r*0.6, mm, -r*0.8, -0.25, 0.1, g);
     mapHienTai.add(g);
@@ -15325,8 +15334,8 @@ function batDauLeoMay(bai){
   leo.nen = leoThemMay(LEO_MAY.tamX, 0, LEO_MAY.tamZ, 3.4, 'trang', -1, '☁️ XUẤT PHÁT', 'Nhảy lên bằng Space');
   const dinhTam = leoTamTang(5); // HANH TRINH: dinh vang o cuoi duong (z=3), cao 20,4 m
   leo.dinh = leoThemMay(dinhTam.x, LEO_MAY.topY, dinhTam.z, 3.0, 'vang', -1, '🏁 ĐỈNH MÂY', 'Cờ vàng đang chờ!');
-  leo.mocDau = leoLamCotMoc(mapHienTai, LEO_MAY.tamX + 4.6, 0.8, LEO_MAY.tamZ, '🚩 XUẤT PHÁT', '0m — Bắt đầu hành trình');
-  leo.mocCuoi = leoLamCotMoc(mapHienTai, dinhTam.x + 4.6, LEO_MAY.topY + 0.6, dinhTam.z, '🏁 ĐÍCH', LEO_MAY.topY.toFixed(1) + 'm — Đỉnh mây!');
+  leo.mocDau = leoLamCotMoc(mapHienTai, LEO_MAY.tamX + 6.4, 0.8, LEO_MAY.tamZ, '🚩 XUẤT PHÁT', '0m — Bắt đầu hành trình'); // GIAN CACH (08/12): +4,6 -> +6,4 — tranh su vat moi o +3,8
+  leo.mocCuoi = leoLamCotMoc(mapHienTai, dinhTam.x + 6.4, LEO_MAY.topY + 0.6, dinhTam.z, '🏁 ĐÍCH', LEO_MAY.topY.toFixed(1) + 'm — Đỉnh mây!'); // GIAN CACH (08/12): +4,6 -> +6,4
   leo.mayTatCa.push(leo.nen, leo.dinh);
   leoDungBonus();
   leoDungMayTrangTri(); // LOT 2: may trang tri quanh thap
@@ -15617,6 +15626,7 @@ function phieuLuuHieuUngCong(x, y, z, viTri){
       new THREE.MeshStandardMaterial({color:0xFDE68A, emissive:0xF59E0B, emissiveIntensity:1.4}));
     vong.position.set(x, y + 1.6, z); vong.rotation.y = Math.PI / 2;
     if(state.phieuLuu && state.phieuLuu.nhom) state.phieuLuu.nhom.add(vong);
+    if(state.phieuLuu) (state.phieuLuu.cong = state.phieuLuu.cong || []).push(vong); // GIAN CACH (08/12): giu vong de an/hien theo doan
     for(var i = 0; i < 10; i++) spawnHat(x + (Math.random() - 0.5) * 2, y + Math.random() * 2, z + (Math.random() - 0.5) * 2, 0xFDE68A, 1.0, 0.8, 0, 0.8, 0);
   }catch(e){}
   dangKyHieuUng00('Gate of Astral Tracery', viTri, 'cong');
@@ -15676,6 +15686,10 @@ function phieuLuuLamBienTen(parent, x, y, z, dong1, dong2, mauNen){
     new THREE.MeshBasicMaterial({map:textTexture([{t:dong1, big:true}, {t:dong2 || '', big:false}], 512, 220, mauNen || '#1E3A8A', '#FFFFFF'), transparent:true, side:THREE.DoubleSide}));
   g.add(bien); parent.add(g); return g;
 }
+/* SU VAT PHIEU LUU THU NHO (07/12/2026 — cung dot quai to chiem het map): su vat o tung doan
+   cung cao bang nhan vat (1,65 m), ti le 1:1. Bien ten (cao 2,9–3,2 m + nua bien 0,525 m) la
+   diem cao nhat cua su vat; ti le = 1,65 / (y bien ten + 0,525). */
+const TI_LE_SU_VAT = {'6.A1.2':[0.45, 0.47, 0.44, 0.47, 0.48], '7.A1.2':[0.48, 0.48, 0.47, 0.47, 0.48], '9.A1.1':[0.47, 0.47, 0.47, 0.47, 0.47]};
 function phieuLuuDungSuVat(parent, ma, i){
   var g = new THREE.Group();
   var M = function(c, r){ return new THREE.MeshStandardMaterial({color:c, roughness:r == null ? 0.7 : r}); };
@@ -15788,6 +15802,8 @@ function phieuLuuDungSuVat(parent, ma, i){
       phieuLuuLamBienTen(g, 0, 3.0, 0, '💬 CHATBOT TƯ VẤN', 'Sức khỏe • Pháp luật — cần kiểm chứng!', '#155E75');
     }
   }
+  // QUAI THU NHO (07/12/2026): su vat cao bang nhan vat (1,65 m) — khong che duong/bien
+  g.scale.setScalar((TI_LE_SU_VAT[ma] && TI_LE_SU_VAT[ma][i]) || 0.47);
   parent.add(g); return g;
 }
 /* --- Xây đường phiêu lưu cho 1 cửa --- */
@@ -15796,7 +15812,7 @@ function xayPhieuLuu(ma){
   if(state.phieuLuu && state.phieuLuu.nhom) huyNhomBai2(state.phieuLuu.nhom);
   var nhom = new THREE.Group(); nhom.name = 'phieu-luu-' + ma; mapHienTai.add(nhom);
   var pl = {ma:ma, nhom:nhom, doanHienTai:0, kyNang:[false, false, false, false, false],
-    suVat:[], moc:[], amDaPhat:[], cauToken:0, chaoDaPhat:[false, false, false, false, false],
+    suVat:[], moc:[], cong:[], amDaPhat:[], cauToken:0, chaoDaPhat:[false, false, false, false, false], // GIAN CACH (08/12): them cong[] — vong cong tung doan
     dangHoatAnh:false, hoatAnh:null, dangDu:false, duTien:0, dangBay:false, bayT:0,
     dangDiXe:false, xeBuyt:null, choThuyen:false, dangDiThuyen:false, thuyen:null,
     mayBay:null, dangDiMayBay:false, dangDiXeBuyt:false, dayDu:null, choXeBuyt:false,
@@ -15813,11 +15829,11 @@ function xayPhieuLuu(ma){
     for(var zi = 18; zi >= 2; zi -= 2){
       var wx = Math.sin(zi * 0.35) * 1.2;
       box(3.2, 0.1, 2.2, mat(0xB45309, 0.9), wx, 0.06, zi, nhom); // lát đường mòn
-      if(zi % 4 === 0){ box(2.2, 2.6, 1.4, mat(0x78716C, 0.9), -8.5, 1.3, zi, nhom); box(2.2, 2.2, 1.4, mat(0x78716C, 0.9), 8.5, 1.1, zi + 1, nhom); } // vách đá 2 bên
-      if(zi % 6 === 0){ lamCay(wx - 4.5, zi, 1.1, 0x3E9B4F, nhom); lamCay(wx + 4.5, zi + 1, 0.9, 0x57B368, nhom); }
-      if(zi % 4 === 2){ var day = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 6), mat(0x16A34A, 0.8)); day.position.set(wx + 3.6, 1.1, zi); nhom.add(day); } // dây leo dọc đường
+      if(zi % 4 === 0){ box(2.2, 2.6, 1.4, mat(0x78716C, 0.9), -11, 1.3, zi, nhom); box(2.2, 2.2, 1.4, mat(0x78716C, 0.9), 11, 1.1, zi + 1, nhom); } // GIAN CACH (08/12): vach da ±8,5 -> ±11 — nhuong cho cho cay moi o ±7,2
+      if(zi % 6 === 0){ lamCay(wx - 7.2, zi, 1.1, 0x3E9B4F, nhom); lamCay(wx + 7.2, zi + 1, 0.9, 0x57B368, nhom); } // GIAN CACH (08/12): cay ±4,5 -> ±7,2 — tan cay cu chum kin bien 'Tang i/5' o +4,6 va sat su vat
+      if(zi % 4 === 2){ var day = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 6), mat(0x16A34A, 0.8)); day.position.set(wx - 3.6, 1.1, zi); nhom.add(day); } // GIAN CACH (08/12): day leo +3,6 -> -3,6 (sang ben trai) — day cu dung sat su vat o +3,4, cach nhau chi 0,2 m
     }
-    [[-7, 9, 12], [8, 14, 6], [-6, 18, 4]].forEach(function(c){ var mg = new THREE.Group(); mg.position.set(c[0], c[1], c[2]); sph(1.6, mat(0xFFFFFF, 0.9), 0, 0, 0, mg, 1.6, 0.7, 1); sph(1.2, mat(0xFFFFFF, 0.9), 1.8, 0.2, 0.3, mg, 1.4, 0.65, 1); nhom.add(mg); });
+    [[-7, 9, 12], [10.5, 14, 6], [-6, 18, 4]].forEach(function(c){ var mg = new THREE.Group(); mg.position.set(c[0], c[1], c[2]); sph(1.6, mat(0xFFFFFF, 0.9), 0, 0, 0, mg, 1.6, 0.7, 1); sph(1.2, mat(0xFFFFFF, 0.9), 1.8, 0.2, 0.3, mg, 1.4, 0.65, 1); nhom.add(mg); }); // GIAN CACH (08/12): dam may (8,14,6) -> (10,5,14,6) — may cu sat bien 'Tang 4/5' moi doi ra +6,4
     // Bệ đá đoạn 1: hàng đá phải nhảy qua ở chân tháp
     [[-1.2, 0.45, 16.5], [0.4, 0.6, 15.2], [1.8, 0.45, 13.8]].forEach(function(p){
       box(0.9, p[1] * 2, 0.9, mat(0x78716C, 0.9), p[0], p[1], p[2], nhom);
@@ -15858,9 +15874,9 @@ function xayPhieuLuu(ma){
     for(var i = 0; i < 5; i++){
       var tam = leoTamTang(i);
       var sv = phieuLuuDungSuVat(nhom, ma, i);
-      sv.position.set(tam.x + 3.4, tam.y, tam.z);
-      pl.suVat.push({group:sv, x:tam.x + 3.4, y:tam.y, z:tam.z});
-      var moc = leoLamCotMoc(nhom, tam.x - 5.6, tam.y + 0.6, tam.z, 'Đoạn ' + (i + 1) + '/5', DOAN_PHIEU_LUU_DATA[ma][i].kyNang); // LOT 16 (e): doi sang ben trai duong — truoc o +5,6 chong len cot moc 'Tang i/5' o +4,6
+      sv.position.set(tam.x + 5.2, tam.y, tam.z); // GIAN CACH (08/12): +3,4 -> +5,2
+      pl.suVat.push({group:sv, x:tam.x + 5.2, y:tam.y, z:tam.z});
+      var moc = leoLamCotMoc(nhom, tam.x - 6.8, tam.y + 0.6, tam.z, 'Đoạn ' + (i + 1) + '/5', DOAN_PHIEU_LUU_DATA[ma][i].kyNang); // GIAN CACH (08/12): -5,6 -> -6,8 — bien nau cach bien 'Tang' ben kia duong them 1,2 m
       pl.moc.push(moc);
       phieuLuuHieuUngCong(tam.x, tam.y, tam.z, 'cổng đoạn ' + (i + 1) + ' — 6.A1.2');
     }
@@ -15913,9 +15929,9 @@ function xayPhieuLuu(ma){
     // Sự vật + cột mốc từng đoạn bên đường
     HT_7A12.tram.forEach(function(tr, i){
       var sv7 = phieuLuuDungSuVat(nhom, ma, i);
-      sv7.position.set(tr[0] + 3.6, 0, tr[1]);
-      pl.suVat.push({group:sv7, x:tr[0] + 3.6, y:0, z:tr[1]});
-      var moc7 = dungBien({x:tr[0] - 4.6, z:tr[1], lines:[{t:'Đoạn ' + (i + 1) + '/5'}, {t:DOAN_PHIEU_LUU_DATA[ma][i].kyNang}], bg:'#92400E', fg:'#FEF3C7', w:3.6, h:1.5, scale:0.8, parent:nhom}); // LOT 16 (e)
+      sv7.position.set(tr[0] + 5.2, 0, tr[1]); // GIAN CACH (08/12): +3,6 -> +5,2
+      pl.suVat.push({group:sv7, x:tr[0] + 5.2, y:0, z:tr[1]});
+      var moc7 = dungBien({x:tr[0] - 6.0, z:tr[1], lines:[{t:'Đoạn ' + (i + 1) + '/5'}, {t:DOAN_PHIEU_LUU_DATA[ma][i].kyNang}], bg:'#92400E', fg:'#FEF3C7', w:3.6, h:1.5, scale:0.8, parent:nhom}); // GIAN CACH (08/12): -4,6 -> -6,0 — bien nau cach duong xe chay + su vat ben phai
       pl.moc.push(moc7);
       phieuLuuHieuUngCong(tr[0], 0, tr[1], 'cổng đoạn ' + (i + 1) + ' — 7.A1.2');
     });
@@ -15925,10 +15941,10 @@ function xayPhieuLuu(ma){
       var tamA = canBayTamTang(ti), tamB = canBayTamTang(ti + 1);
       var zx = (tamA.z + tamB.z) / 2, xx = (tamA.x + tamB.x) / 2, yy = ti * CAN_BAY.caoTang;
       box(3.0, 0.12, 3.6, mat(0xFDE68A, 0.9), xx, yy + 0.02, zx, nhom); // lát đường vàng nhạt
-      box(2.2, 2.4, 1.4, mat(0x78716C, 0.9), -8.5, yy + 1.2, zx, nhom); // vách đá tây
-      box(2.2, 2.0, 1.4, mat(0x78716C, 0.9), 8.5, yy + 1.0, zx + 1, nhom); // vách đá đông
-      if(ti % 2 === 0){ lamCay(xx - 4.6, zx, 0.9, 0x3E9B4F, nhom); lamCay(xx + 4.6, zx + 1, 0.8, 0xF59E0B, nhom); }
-      var dayL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.0, 6), mat(0x16A34A, 0.8)); dayL.position.set(xx + 3.8, yy + 1.0, zx); nhom.add(dayL); // dây leo
+      box(2.2, 2.4, 1.4, mat(0x78716C, 0.9), -11, yy + 1.2, zx, nhom); // GIAN CACH (08/12): vach da ±8,5 -> ±11
+      box(2.2, 2.0, 1.4, mat(0x78716C, 0.9), 11, yy + 1.0, zx + 1, nhom); // GIAN CACH (08/12): vach da ±8,5 -> ±11
+      if(ti % 2 === 0){ lamCay(xx - 7.2, zx, 0.9, 0x3E9B4F, nhom); lamCay(xx + 7.2, zx + 1, 0.8, 0xF59E0B, nhom); } // GIAN CACH (08/12): cay ±4,6 -> ±7,2 — tan cay cu chum kin bien 'Can i/5' o +4,6
+      var dayL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.0, 6), mat(0x16A34A, 0.8)); dayL.position.set(xx - 3.8, yy + 1.0, zx); nhom.add(dayL); // GIAN CACH (08/12): day leo +3,8 -> -3,8 (sang ben trai) — day cu sat su vat o +3,4
     }
     // Mây trời lớn quanh đường bay
     [[-12, 8, -14], [12, 12, -18], [-10, 18, -22], [10, 5, -10]].forEach(function(c){ var mg = new THREE.Group(); mg.position.set(c[0], c[1], c[2]); sph(1.6, mat(0xFFFFFF, 0.9), 0, 0, 0, mg, 1.6, 0.7, 1); sph(1.2, mat(0xFFFFFF, 0.9), 1.8, 0.2, 0.3, mg, 1.4, 0.65, 1); nhom.add(mg); });
@@ -15982,9 +15998,9 @@ function xayPhieuLuu(ma){
     for(var i9 = 0; i9 < 5; i9++){
       var tam9 = canBayTamTang(i9);
       var sv9 = phieuLuuDungSuVat(nhom, ma, i9);
-      sv9.position.set(tam9.x + 3.4, tam9.y, tam9.z);
-      pl.suVat.push({group:sv9, x:tam9.x + 3.4, y:tam9.y, z:tam9.z});
-      var moc9 = leoLamCotMoc(nhom, tam9.x - 5.6, tam9.y + 0.6, tam9.z, 'Đoạn ' + (i9 + 1) + '/5', DOAN_PHIEU_LUU_DATA[ma][i9].kyNang); // LOT 16 (e): doi sang ben trai duong — truoc o +5,6 chong len cot moc 'Can i/5' o +4,6
+      sv9.position.set(tam9.x + 5.2, tam9.y, tam9.z); // GIAN CACH (08/12): +3,4 -> +5,2
+      pl.suVat.push({group:sv9, x:tam9.x + 5.2, y:tam9.y, z:tam9.z});
+      var moc9 = leoLamCotMoc(nhom, tam9.x - 6.8, tam9.y + 0.6, tam9.z, 'Đoạn ' + (i9 + 1) + '/5', DOAN_PHIEU_LUU_DATA[ma][i9].kyNang); // GIAN CACH (08/12): -5,6 -> -6,8
       pl.moc.push(moc9);
       phieuLuuHieuUngCong(tam9.x, tam9.y, tam9.z, 'cổng đoạn ' + (i9 + 1) + ' — 9.A1.1');
     }
@@ -15997,6 +16013,7 @@ function phieuLuuCapNhatBienDoan(){ // LOT 16 (e): NHIN KHONG ROI MAT — chi hi
   const cur = pl.doanHienTai;
   pl.moc.forEach((m, j)=>{ if(m) m.visible = (j === cur); });
   pl.suVat.forEach((sv, j)=>{ if(sv && sv.group) sv.group.visible = (j === cur); });
+  (pl.cong || []).forEach((c, j)=>{ if(c) c.visible = (j === cur); }); // GIAN CACH (08/12): chi hien vong cong doan dang choi — 5 vong cu cach nhau chi 2,5 m, doc duong nhin nhu 1 dai lien nhau
 }
 /* --- Vào đoạn i: đặt sự vật gần người chơi, phát câu hỏi, cập nhật phương tiện --- */
 function phieuLuuVaoDoan(i){
@@ -16007,9 +16024,9 @@ function phieuLuuVaoDoan(i){
   if(ma === '6.A1.2'){
     // Bệ mây nhỏ chỉ hiện ở đoạn 4 (tránh chặn đường nhảy các đoạn khác)
     pl.beNho.forEach(function(be){ var on = (i === 3); be.group.visible = on; be.vo = !on; });
-    // Đặt sự vật đoạn này ngay cạnh chỗ người chơi đang đứng (trong tầm chào <3 m)
+    // GIAN CACH (08/12): su vat cach nguoi choi ~4,0 m (x+3,8, z-1,2) thay vi ~2,1 m — van trong tam chao <5 m
     var sv = pl.suVat[i];
-    if(sv){ sv.group.position.set(state.x + 2.0, (state.y || 0) + 0.8, state.z - 0.6); sv.x = state.x + 2.0; sv.y = (state.y || 0) + 0.8; sv.z = state.z - 0.6; }
+    if(sv){ sv.group.position.set(state.x + 3.8, (state.y || 0) + 0.8, state.z - 1.2); sv.x = state.x + 3.8; sv.y = (state.y || 0) + 0.8; sv.z = state.z - 1.2; }
     if(i === 1 && pl.dayDu){ // dây đu bắc từ chỗ đứng sang tầng 2
       var tam2 = leoTamTang(1);
       pl.dayDu.position.set((state.x + tam2.x) / 2, (state.y || 0) + 1.6, (state.z + tam2.z) / 2);
@@ -16026,15 +16043,15 @@ function phieuLuuVaoDoan(i){
     if(i === 2 && pl.robotBay) pl.robotBay.visible = true;
     PHUONG_TIEN_HIEN_TAI.loai = i === 0 ? 'xe-buyt' : (i === 2 ? 'bay' : 'đi bộ');
   } else if(ma === '7.A1.2'){
-    // Đặt sự vật đoạn này ngay cạnh đường xe chạy (trong tầm chào <3 m) — trước đây để x=+3,6 nên chao-7A12 không bao giờ phát
+    // GIAN CACH (08/12): su vat cach nguoi choi ~4,0 m (x+3,8, z-1,2) thay vi ~2,1 m — van trong tam chao <5 m (truoc day de x=+3,6 nen chao-7A12 khong bao gio phat)
     var sv7 = pl.suVat[i];
-    if(sv7){ sv7.group.position.set(state.x + 2.0, 0, state.z - 0.6); sv7.x = state.x + 2.0; sv7.y = 0; sv7.z = state.z - 0.6; }
+    if(sv7){ sv7.group.position.set(state.x + 3.8, 0, state.z - 1.2); sv7.x = state.x + 3.8; sv7.y = 0; sv7.z = state.z - 1.2; }
     PHUONG_TIEN_HIEN_TAI.loai = i === 2 ? 'xe-bay' : (i === 3 ? 'thuyền' : 'xe-tu-lai');
     if(i === 3) pl.choThuyen = true; // tới đoạn 4: xuống xe lên thuyền qua sông
   } else { // 9.A1.1
     pl.beNho.forEach(function(be){ be.group.visible = (i === 3); }); // bệ cân nhỏ chỉ hiện ở đoạn 4
     var sv9 = pl.suVat[i];
-    if(sv9){ sv9.group.position.set(state.x + 2.0, (state.y || 0) + 0.8, state.z - 0.6); sv9.x = state.x + 2.0; sv9.y = (state.y || 0) + 0.8; sv9.z = state.z - 0.6; }
+    if(sv9){ sv9.group.position.set(state.x + 3.8, (state.y || 0) + 0.8, state.z - 1.2); sv9.x = state.x + 3.8; sv9.y = (state.y || 0) + 0.8; sv9.z = state.z - 1.2; }
     PHUONG_TIEN_HIEN_TAI.loai = i === 0 ? 'may-bay' : (i === 2 ? 'bay' : (i === 4 ? 'xe-buyt' : 'đi bộ'));
     if(i === 1 && pl.dayDu){ // dây đu bắc từ chỗ đứng sang tầng 2
       var tamN = canBayTamTang(1);
@@ -16069,7 +16086,7 @@ function phieuLuuCapNhat(dt, t){
   var sv = pl.suVat[pl.doanHienTai];
   if(sv && !pl.chaoDaPhat[pl.doanHienTai]){
     var kc = Math.hypot(state.x - sv.x, (state.y || 0) - sv.y, state.z - sv.z);
-    if(kc < 3 && performance.now() > (pl.huongDanHetLuc || 0)){ // HUONG DAN: chao doi den khi huong dan het, tranh chong tieng
+    if(kc < 5 && performance.now() > (pl.huongDanHetLuc || 0)){ // GIAN CACH (08/12): tam chao <5 m (cu <3 m) — su vat da lui ra ~4 m; HUONG DAN: chao doi den khi huong dan het, tranh chong tieng
       pl.chaoDaPhat[pl.doanHienTai] = true;
       var ng = phieuLuuMaNgan();
       phatAmPhieuLuu('audio/chao-' + ng + '-s' + (pl.doanHienTai + 1) + '.mp3', 'chao');
@@ -16439,8 +16456,8 @@ function batDauLaiXe7a12(bai){
   const tt = new THREE.Group(); mapHienTai.add(tt); state.laiXe7a12.trangTri = tt;
   state.laiXe7a12.mocTram = []; // LOT 16 (e): giu bien tram de an/hien theo tram hien tai
   HT_7A12.tram.forEach(([tx, tz], i)=>{
-    state.laiXe7a12.mocTram.push(leoLamCotMoc(tt, tx + 4.8, 1.2, tz, 'Trạm ' + (i + 1) + '/5', tenChuongCua(bai, i) + ' • Đã đi ' + (i * 9) + 'm'));
-    cyl(0.06, 0.08, 1.2, mat(0x8B5A2B, 0.8), tx + 4.8, 0.6, tz, tt); // cot go duoi bien tram
+    state.laiXe7a12.mocTram.push(leoLamCotMoc(tt, tx + 6.6, 1.2, tz, 'Trạm ' + (i + 1) + '/5', tenChuongCua(bai, i) + ' • Đã đi ' + (i * 9) + 'm')); // GIAN CACH (08/12): +4,8 -> +6,6 — bien cu chum len su vat moi o +3,8
+    cyl(0.06, 0.08, 1.2, mat(0x8B5A2B, 0.8), tx + 6.6, 0.6, tz, tt); // GIAN CACH (08/12): cot go doi theo bien tram +6,6
   });
   if(HT_7A12.xeLai) HT_7A12.xeLai.visible = true;
   if(HT_7A12.robotCanhBao) HT_7A12.robotCanhBao.visible = true;
@@ -16511,8 +16528,8 @@ function canBayDungTang(i){
   const y = tam.y;
   const n = thu.lua_chon.length;
   // Dia dap an xep thanh vong cung huong ve phia truoc (-z, huong bay cua hanh trinh), khong tron quanh truc nua — nhay xa nhat ~5,4 m, van trong tam nhay (v0=15)
-  const gocs = n === 2 ? [-0.45, 0.45] : [-0.6, 0, 0.6];
-  const R = 2.5 + i * 0.08, r = 2.1 - i * 0.08; // cang len cao dia cang nho, xa tam hon mot chut — van nhay duoc (SUA NHIN 05/12: r nho hon truoc 2,4)
+  const gocs = n === 2 ? [-0.7, 0.7] : [-0.85, 0, 0.85]; // GIAN CACH (08/12): bien dap an rong 1,8 m ma tam bien cu cach nhau chi ~1,5 m nen chong len nhau — gio cach ~2,6 m (3 lua chon) / ~4,1 m (2 lua chon)
+  const R = 3.2 + i * 0.08, r = 2.1 - i * 0.08; // GIAN CACH (08/12): R 2,5 -> 3,2 — dia dap an giang ra, bien khong chen nhau
   const tang = {i, y, tam, dao:[]};
   thu.lua_chon.forEach((c, j)=>{
     const a = -Math.PI/2 + gocs[j] + (i % 2 === 0 ? -0.15 : 0.15); // le tang lech goc nhe cho duong bay uon luon
@@ -16523,7 +16540,7 @@ function canBayDungTang(i){
     tang.dao.push(dao); can.tatCa.push(dao);
   });
   // Cot moc do cao / quang duong ben duong bay
-  tang.moc = leoLamCotMoc(mapHienTai, tam.x + 4.6, y + 0.6, tam.z, 'Cân ' + (i + 1) + '/5', 'Cao ' + y.toFixed(1) + 'm • Đã đi ' + canBayQuangDuong(i) + 'm');
+  tang.moc = leoLamCotMoc(mapHienTai, tam.x + 6.4, y + 0.6, tam.z, 'Cân ' + (i + 1) + '/5', 'Cao ' + y.toFixed(1) + 'm • Đã đi ' + canBayQuangDuong(i) + 'm'); // GIAN CACH (08/12): +4,6 -> +6,4
   can.tang[i] = tang;
   canBayDungChuNgai(i);
 }
@@ -16598,8 +16615,8 @@ function batDauCanBay9a11(bai){
   const dinhTamCB = canBayTamTang(5);
   can.dinh = leoThemMay(dinhTamCB.x, CAN_BAY.topY, dinhTamCB.z, 3.0, 'vang', -1, '🏁 ĐỈNH CÂN', 'Bàn cân vàng đang chờ!');
   can.tatCa.push(can.dinh);
-  can.mocDau = leoLamCotMoc(mapHienTai, CAN_BAY.tamX + 4.6, 0.8, CAN_BAY.tamZ, '🚩 XUẤT PHÁT', '0m — Bắt đầu bay');
-  can.mocCuoi = leoLamCotMoc(mapHienTai, dinhTamCB.x + 4.6, CAN_BAY.topY + 0.6, dinhTamCB.z, '🏁 ĐÍCH', CAN_BAY.topY.toFixed(1) + 'm — Đỉnh cân!');
+  can.mocDau = leoLamCotMoc(mapHienTai, CAN_BAY.tamX + 6.4, 0.8, CAN_BAY.tamZ, '🚩 XUẤT PHÁT', '0m — Bắt đầu bay'); // GIAN CACH (08/12): +4,6 -> +6,4
+  can.mocCuoi = leoLamCotMoc(mapHienTai, dinhTamCB.x + 6.4, CAN_BAY.topY + 0.6, dinhTamCB.z, '🏁 ĐÍCH', CAN_BAY.topY.toFixed(1) + 'm — Đỉnh cân!'); // GIAN CACH (08/12): +4,6 -> +6,4
   // Robot bay di kem (doi den xanh/do theo dung/sai)
   const rb = new THREE.Group(); rb.position.set(2.5, 2.2, CAN_BAY.tamZ + 1.5);
   box(0.6, 0.7, 0.4, mat(0xF8FAFC, 0.6), 0, 0.9, 0, rb);
@@ -17142,23 +17159,23 @@ function batDauDauQuaiChung(bai){ // B8: dau quai chung — quai = so thu_thach 
   state.score = 0; state.soSai = 0; state.startedAt = Date.now(); // B10-fix: choi lai tu bang het-tim goi thang ham nay (khong qua batDauTranChung) nen phai reset o day
   datBadgeDiem();
   state.dangTimThe = true;
-  quai.visible = false; quai.scale.set(1, 1, 1); datOpQuai(1);
-  quai9a11.visible = false; quai9a11.scale.set(1, 1, 1); datOpQuai9a11(1); HT_9A11.dangChoTiep = false; datBieuCamQuai9a11('binh-thuong'); // HT-9A11: reset Quai Ban Can
-  quai6a12.visible = false; quai6a12.scale.set(1, 1, 1); datOpQuai6a12(1); HT_6A12.dangChoTiep = false; datBieuCamQuai6a12('binh-thuong'); datLaiPhanHoi6a12(); // HT-6A12: reset Quai Goi Y + man hinh/den tin hieu
-  quai7a12.visible = false; quai7a12.scale.set(1, 1, 1); datOpQuai7a12(1); HT_7A12.dangChoTiep = false; datBieuCamQuai7a12('binh-thuong'); // HT-7A12: reset Quai Tu Tin
-  quai6a11.visible = false; quai6a11.scale.set(1, 1, 1); datOpQuai6a11(1); HT_6A11.dangChoTiep = false; datBieuCamQuai6a11('binh-thuong'); // HT-6A11: reset Quai Lap Rap
-  quai7a11.visible = false; quai7a11.scale.set(1, 1, 1); datOpQuai7a11(1); HT_7A11.dangChoTiep = false; datBieuCamQuai7a11('binh-thuong'); // HT-7A11: reset Quai Con Dau
-  quai8a12.visible = false; quai8a12.scale.set(1, 1, 1); datOpQuai8a12(1); htCua2.dangChoTiep = false; datBieuCamQuai8a12('binh-thuong'); // HT-8A12: reset Quai Sao Chep
-  quai9a21.visible = false; quai9a21.scale.set(1, 1, 1); datOpQuai9a21(1); HT_9A21.dangChoTiep = false; datBieuCamQuai9a21('binh-thuong'); // HT-9A21: reset Quai Thanh Pho
-  quai8a21a22.visible = false; quai8a21a22.scale.set(1, 1, 1); datOpQuai8a21a22(1); HT_8A21A22.dangChoTiep = false; datBieuCamQuai8a21a22('binh-thuong'); datLaiSanVat8a21a22(); // HT-8A21A22: reset Quai Quang Cao Bam Duoi + hien lai mau du lieu
-  quai8a31.visible = false; quai8a31.scale.set(1, 1, 1); datOpQuai8a31(1); HT_8A31.dangChoTiep = false; datBieuCamQuai8a31('binh-thuong'); // HT-8A31: reset Quai Thang May
-  quai8a32.visible = false; quai8a32.scale.set(1, 1, 1); datOpQuai8a32(1); HT_8A32.dangChoTiep = false; datBieuCamQuai8a32('binh-thuong'); anTrangThaiGhe8a32(); // HT-8A32: reset Quai Bua Toa + cac ghe ve chua sang
-  quai8a33.visible = false; quai8a33.scale.set(1, 1, 1); datOpQuai8a33(1); HT_8A33.dangChoTiep = false; datBieuCamQuai8a33('binh-thuong'); anTrangThai8a33(); // HT-8A33: reset Quai Bang Khai Bao + cac gia bai ve chua dong dau
-  quai8b21.visible = false; quai8b21.scale.set(1, 1, 1); datOpQuai8b21(1); HT_8B21.dangChoTiep = false; datBieuCamQuai8b21('binh-thuong'); anTrangThai8b21(); datLaiSan8b21(); // HT-8B21: reset Quai Thung Rac Canh Bao + cac hop phan loai + mon du lieu hien lai
-  quai8b31.visible = false; quai8b31.scale.set(1, 1, 1); datOpQuai8b31(1); HT_8B31.dangChoTiep = false; datBieuCamQuai8b31('binh-thuong'); anTrangThaiChatbot8b31(); // HT-8B31: reset Quai Chatbot Noi Quy + man hinh chatbot ve lich dung dang cho kiem tra
-  quai8c11.visible = false; quai8c11.scale.set(1, 1, 1); datOpQuai8c11(1); HT_8C11.dangChoTiep = false; datBieuCamQuai8c11('binh-thuong'); anTrangThai8c11(); // HT-8C11: reset Quai Ba Giac Quan + cac luong sang ve binh thuong
-  quai8d21.visible = false; quai8d21.scale.set(1, 1, 1); datOpQuai8d21(1); HT_8D21.dangChoTiep = false; datBieuCamQuai8d21('binh-thuong'); anTrangThai8d21(); // HT-8D21: reset Quai Cau Hoi Bay + bien do/xanh tat
-  quai8d11.visible = false; quai8d11.scale.set(1, 1, 1); datOpQuai8d11(1); HT_8D11.dangChoTiep = false; datBieuCamQuai8d11('binh-thuong'); anTrangThai8d11(); // HT-8D11: reset Quai Ke Hoach Roi + bien do/xanh tat + cac o bang ve chua sang
+  quai.visible = false; quai.scale.setScalar(TI_LE_QUAI.quai); datOpQuai(1);
+  quai9a11.visible = false; quai9a11.scale.setScalar(TI_LE_QUAI.quai9a11); datOpQuai9a11(1); HT_9A11.dangChoTiep = false; datBieuCamQuai9a11('binh-thuong'); // HT-9A11: reset Quai Ban Can
+  quai6a12.visible = false; quai6a12.scale.setScalar(TI_LE_QUAI.quai6a12); datOpQuai6a12(1); HT_6A12.dangChoTiep = false; datBieuCamQuai6a12('binh-thuong'); datLaiPhanHoi6a12(); // HT-6A12: reset Quai Goi Y + man hinh/den tin hieu
+  quai7a12.visible = false; quai7a12.scale.setScalar(TI_LE_QUAI.quai7a12); datOpQuai7a12(1); HT_7A12.dangChoTiep = false; datBieuCamQuai7a12('binh-thuong'); // HT-7A12: reset Quai Tu Tin
+  quai6a11.visible = false; quai6a11.scale.setScalar(TI_LE_QUAI.quai6a11); datOpQuai6a11(1); HT_6A11.dangChoTiep = false; datBieuCamQuai6a11('binh-thuong'); // HT-6A11: reset Quai Lap Rap
+  quai7a11.visible = false; quai7a11.scale.setScalar(TI_LE_QUAI.quai7a11); datOpQuai7a11(1); HT_7A11.dangChoTiep = false; datBieuCamQuai7a11('binh-thuong'); // HT-7A11: reset Quai Con Dau
+  quai8a12.visible = false; quai8a12.scale.setScalar(TI_LE_QUAI.quai8a12); datOpQuai8a12(1); htCua2.dangChoTiep = false; datBieuCamQuai8a12('binh-thuong'); // HT-8A12: reset Quai Sao Chep
+  quai9a21.visible = false; quai9a21.scale.setScalar(TI_LE_QUAI.quai9a21); datOpQuai9a21(1); HT_9A21.dangChoTiep = false; datBieuCamQuai9a21('binh-thuong'); // HT-9A21: reset Quai Thanh Pho
+  quai8a21a22.visible = false; quai8a21a22.scale.setScalar(TI_LE_QUAI.quai8a21a22); datOpQuai8a21a22(1); HT_8A21A22.dangChoTiep = false; datBieuCamQuai8a21a22('binh-thuong'); datLaiSanVat8a21a22(); // HT-8A21A22: reset Quai Quang Cao Bam Duoi + hien lai mau du lieu
+  quai8a31.visible = false; quai8a31.scale.setScalar(TI_LE_QUAI.quai8a31); datOpQuai8a31(1); HT_8A31.dangChoTiep = false; datBieuCamQuai8a31('binh-thuong'); // HT-8A31: reset Quai Thang May
+  quai8a32.visible = false; quai8a32.scale.setScalar(TI_LE_QUAI.quai8a32); datOpQuai8a32(1); HT_8A32.dangChoTiep = false; datBieuCamQuai8a32('binh-thuong'); anTrangThaiGhe8a32(); // HT-8A32: reset Quai Bua Toa + cac ghe ve chua sang
+  quai8a33.visible = false; quai8a33.scale.setScalar(TI_LE_QUAI.quai8a33); datOpQuai8a33(1); HT_8A33.dangChoTiep = false; datBieuCamQuai8a33('binh-thuong'); anTrangThai8a33(); // HT-8A33: reset Quai Bang Khai Bao + cac gia bai ve chua dong dau
+  quai8b21.visible = false; quai8b21.scale.setScalar(TI_LE_QUAI.quai8b21); datOpQuai8b21(1); HT_8B21.dangChoTiep = false; datBieuCamQuai8b21('binh-thuong'); anTrangThai8b21(); datLaiSan8b21(); // HT-8B21: reset Quai Thung Rac Canh Bao + cac hop phan loai + mon du lieu hien lai
+  quai8b31.visible = false; quai8b31.scale.setScalar(TI_LE_QUAI.quai8b31); datOpQuai8b31(1); HT_8B31.dangChoTiep = false; datBieuCamQuai8b31('binh-thuong'); anTrangThaiChatbot8b31(); // HT-8B31: reset Quai Chatbot Noi Quy + man hinh chatbot ve lich dung dang cho kiem tra
+  quai8c11.visible = false; quai8c11.scale.setScalar(TI_LE_QUAI.quai8c11); datOpQuai8c11(1); HT_8C11.dangChoTiep = false; datBieuCamQuai8c11('binh-thuong'); anTrangThai8c11(); // HT-8C11: reset Quai Ba Giac Quan + cac luong sang ve binh thuong
+  quai8d21.visible = false; quai8d21.scale.setScalar(TI_LE_QUAI.quai8d21); datOpQuai8d21(1); HT_8D21.dangChoTiep = false; datBieuCamQuai8d21('binh-thuong'); anTrangThai8d21(); // HT-8D21: reset Quai Cau Hoi Bay + bien do/xanh tat
+  quai8d11.visible = false; quai8d11.scale.setScalar(TI_LE_QUAI.quai8d11); datOpQuai8d11(1); HT_8D11.dangChoTiep = false; datBieuCamQuai8d11('binh-thuong'); anTrangThai8d11(); // HT-8D11: reset Quai Ke Hoach Roi + bien do/xanh tat + cac o bang ve chua sang
   capNhatHUDChung();
   spawnQuaiChung();
 }
@@ -17177,7 +17194,7 @@ function spawnQuaiChung(){
     const [tx, tz] = HT_9A11.tram[state.thuIdx];
     quai.visible = false; quai6a12.visible = false; quai7a12.visible = false;
     HT_9A11.dia.forEach((dd, i)=>{ if(dd && i !== state.thuIdx) dd.scale.setScalar(1); }); // tra dia tram cu ve co 1
-    quai9a11.scale.set(1, 1, 1); datOpQuai9a11(1);
+    quai9a11.scale.setScalar(TI_LE_QUAI.quai9a11); datOpQuai9a11(1);
     quai9a11.position.set(tx, 0, tz);
     quai9a11.rotation.y = Math.atan2(state.x - tx, state.z - tz);
     quai9a11.visible = true;
@@ -17191,7 +17208,7 @@ function spawnQuaiChung(){
     const [tx, tz] = HT_6A12.tram[state.thuIdx];
     quai.visible = false; quai9a11.visible = false;
     HT_6A12.dia.forEach((dd, i)=>{ if(dd && i !== state.thuIdx) dd.scale.setScalar(1); }); // tra dia tram cu ve co 1
-    quai6a12.scale.set(1, 1, 1); datOpQuai6a12(1);
+    quai6a12.scale.setScalar(TI_LE_QUAI.quai6a12); datOpQuai6a12(1);
     quai6a12.position.set(tx, 0, tz);
     quai6a12.rotation.y = Math.atan2(state.x - tx, state.z - tz);
     quai6a12.visible = true;
@@ -17207,7 +17224,7 @@ function spawnQuaiChung(){
     quai.visible = false; quai9a11.visible = false; quai6a12.visible = false;
     HT_7A12.dia.forEach((dd, i)=>{ if(dd && i !== state.thuIdx) dd.scale.setScalar(1); }); // tra dia tram cu ve co 1
     anHauQua7a12(); // tram moi: hau qua cu (neu con) tat
-    quai7a12.scale.set(1, 1, 1); datOpQuai7a12(1);
+    quai7a12.scale.setScalar(TI_LE_QUAI.quai7a12); datOpQuai7a12(1);
     quai7a12.position.set(tx, 0, tz);
     quai7a12.rotation.y = Math.atan2(state.x - tx, state.z - tz);
     quai7a12.visible = true;
@@ -17225,7 +17242,7 @@ function spawnQuaiChung(){
   const mau = mauChuDaoCuaBai(bai);
   quaiThan.material.color.setHex(mau); quaiThan.material.emissive.setHex(mau);
   quaiPhatSang.material.color.setHex(mau);
-  quai.scale.set(1, 1, 1); datOpQuai(1);
+  quai.scale.setScalar(TI_LE_QUAI.quai); datOpQuai(1);
   quai.position.set(state.x, 0, state.z - 7);
   quai.visible = true;
   phatSFX('whoosh');
@@ -17411,7 +17428,7 @@ function spawnQuai6a11(){ // HT-6A11: Quai Lap Rap dung cho o tram doc bang chuy
   const [tx, tz] = HT_6A11.tram[state.thuIdx];
   quai.visible = false; quai9a11.visible = false; quai6a12.visible = false; quai7a12.visible = false;
   HT_6A11.dia.forEach((dd, i)=>{ if(dd && i !== state.thuIdx) dd.scale.setScalar(1); }); // tra dia tram cu ve co 1
-  quai6a11.scale.set(1, 1, 1); datOpQuai6a11(1);
+  quai6a11.scale.setScalar(TI_LE_QUAI.quai6a11); datOpQuai6a11(1);
   quai6a11.position.set(tx, 0, tz);
   quai6a11.rotation.y = Math.atan2(state.x - tx, state.z - tz);
   quai6a11.visible = true;
@@ -17479,7 +17496,7 @@ function spawnQuai9a21(){ // HT-9A21: Quai Thanh Pho dung cho o tram trong tung 
   quai.visible = false; quai9a11.visible = false; quai6a12.visible = false; quai7a12.visible = false;
   quai6a11.visible = false; quai7a11.visible = false; quai8a12.visible = false;
   HT_9A21.dia.forEach((dd, i)=>{ if(dd && i !== state.thuIdx) dd.scale.setScalar(1); }); // tra dia tram cu ve co 1
-  quai9a21.scale.set(1, 1, 1); datOpQuai9a21(1);
+  quai9a21.scale.setScalar(TI_LE_QUAI.quai9a21); datOpQuai9a21(1);
   quai9a21.position.set(tx, 0, tz);
   quai9a21.rotation.y = Math.atan2(state.x - tx, state.z - tz);
   quai9a21.visible = true;
@@ -17556,7 +17573,7 @@ function spawnQuai8a21a22(){ // HT-8A21A22: Quai Quang Cao Bam Duoi dung cho o t
   quai.visible = false; quai9a11.visible = false; quai6a12.visible = false; quai7a12.visible = false;
   quai6a11.visible = false; quai7a11.visible = false; quai8a12.visible = false; quai9a21.visible = false;
   HT_8A21A22.dia.forEach((dd, i)=>{ if(dd && i !== state.thuIdx) dd.scale.setScalar(1); }); // tra dia tram cu ve co 1
-  quai8a21a22.scale.set(1, 1, 1); datOpQuai8a21a22(1);
+  quai8a21a22.scale.setScalar(TI_LE_QUAI.quai8a21a22); datOpQuai8a21a22(1);
   quai8a21a22.position.set(tx, 0, tz);
   quai8a21a22.rotation.y = Math.atan2(state.x - tx, state.z - tz);
   quai8a21a22.visible = true;
@@ -17672,7 +17689,7 @@ function spawnQuai7a11(){ // HT-7A11: Quai Con Dau dung cho o ban ho so, KHONG b
   const [tx, tz] = HT_7A11.tram[state.thuIdx];
   quai.visible = false; quai9a11.visible = false; quai6a12.visible = false; quai7a12.visible = false; quai6a11.visible = false;
   HT_7A11.dia.forEach((dd, i)=>{ if(dd && i !== state.thuIdx) dd.scale.setScalar(1); }); // tra dia tram cu ve co 1
-  quai7a11.scale.set(1, 1, 1); datOpQuai7a11(1);
+  quai7a11.scale.setScalar(TI_LE_QUAI.quai7a11); datOpQuai7a11(1);
   quai7a11.position.set(tx, 0, tz);
   quai7a11.rotation.y = Math.atan2(state.x - tx, state.z - tz);
   quai7a11.visible = true;
@@ -17723,7 +17740,7 @@ function spawnQuai8a31(){ // HT-8A31: Quai Thang May dung cho o tram hien tai, K
   const [tx, tz] = HT_8A31.tram[state.thuIdx];
   quai.visible = false; quai9a11.visible = false; quai6a12.visible = false; quai7a12.visible = false; quai6a11.visible = false; quai7a11.visible = false; quai8a12.visible = false; quai9a21.visible = false; quai8a21a22.visible = false;
   HT_8A31.dia.forEach((dd, i)=>{ if(dd && i !== state.thuIdx) dd.scale.setScalar(1); }); // tra dia tram cu ve co 1
-  quai8a31.scale.set(1, 1, 1); datOpQuai8a31(1);
+  quai8a31.scale.setScalar(TI_LE_QUAI.quai8a31); datOpQuai8a31(1);
   quai8a31.position.set(tx, 0, tz);
   quai8a31.rotation.y = Math.atan2(state.x - tx, state.z - tz);
   quai8a31.visible = true;
@@ -17810,7 +17827,7 @@ function spawnQuai8a32(){ // HT-8A32: Quai Bua Toa dung cho o tram vu viec hien 
   const [tx, tz] = HT_8A32.tram[state.thuIdx];
   quai.visible = false; quai9a11.visible = false; quai6a12.visible = false; quai7a12.visible = false; quai6a11.visible = false; quai7a11.visible = false; quai8a12.visible = false; quai9a21.visible = false; quai8a21a22.visible = false; quai8a31.visible = false;
   HT_8A32.dia.forEach((dd, i)=>{ if(dd && i !== state.thuIdx) dd.scale.setScalar(1); }); // tra dia tram cu ve co 1
-  quai8a32.scale.set(1, 1, 1); datOpQuai8a32(1);
+  quai8a32.scale.setScalar(TI_LE_QUAI.quai8a32); datOpQuai8a32(1);
   quai8a32.position.set(tx, 0, tz);
   quai8a32.rotation.y = Math.atan2(state.x - tx, state.z - tz);
   quai8a32.visible = true;
@@ -17887,7 +17904,7 @@ function spawnQuai8a33(){ // HT-8A33: Quai Bang Khai Bao dung cho o bai nop hien
   const [tx, tz] = HT_8A33.tram[state.thuIdx];
   quai.visible = false; quai9a11.visible = false; quai6a12.visible = false; quai7a12.visible = false; quai6a11.visible = false; quai7a11.visible = false; quai8a12.visible = false; quai9a21.visible = false; quai8a21a22.visible = false; quai8a31.visible = false; quai8a32.visible = false;
   HT_8A33.dia.forEach((dd, i)=>{ if(dd && i !== state.thuIdx) dd.scale.setScalar(1); }); // tra dia tram cu ve co 1
-  quai8a33.scale.set(1, 1, 1); datOpQuai8a33(1);
+  quai8a33.scale.setScalar(TI_LE_QUAI.quai8a33); datOpQuai8a33(1);
   quai8a33.position.set(tx, 0, tz);
   quai8a33.rotation.y = Math.atan2(state.x - tx, state.z - tz);
   quai8a33.visible = true;
@@ -17976,7 +17993,7 @@ function spawnQuai8b21(){ // HT-8B21: Quai Thung Rac Canh Bao dung cho o tram hi
   const [tx, tz] = HT_8B21.tram[state.thuIdx];
   quai.visible = false; quai9a11.visible = false; quai6a12.visible = false; quai7a12.visible = false; quai6a11.visible = false; quai7a11.visible = false; quai8a12.visible = false; quai9a21.visible = false; quai8a21a22.visible = false; quai8a31.visible = false; quai8a32.visible = false; quai8a33.visible = false;
   HT_8B21.dia.forEach((dd, i)=>{ if(dd && i !== state.thuIdx) dd.scale.setScalar(1); }); // tra dia tram cu ve co 1
-  quai8b21.scale.set(1, 1, 1); datOpQuai8b21(1);
+  quai8b21.scale.setScalar(TI_LE_QUAI.quai8b21); datOpQuai8b21(1);
   quai8b21.position.set(tx, 0, tz);
   quai8b21.rotation.y = Math.atan2(state.x - tx, state.z - tz);
   quai8b21.visible = true;
@@ -18149,7 +18166,7 @@ function spawnQuai8b31(){ // HT-8B31: Quai Chatbot Noi Quy dung cho o tram hien 
   const [tx, tz] = HT_8B31.tram[state.thuIdx];
   quai.visible = false; quai9a11.visible = false; quai6a12.visible = false; quai7a12.visible = false; quai6a11.visible = false; quai7a11.visible = false; quai8a12.visible = false; quai9a21.visible = false; quai8a21a22.visible = false; quai8a31.visible = false; quai8a32.visible = false; quai8a33.visible = false; quai8b21.visible = false;
   HT_8B31.dia.forEach((dd, i)=>{ if(dd && i !== state.thuIdx) dd.scale.setScalar(1); }); // tra dia tram cu ve co 1
-  quai8b31.scale.set(1, 1, 1); datOpQuai8b31(1);
+  quai8b31.scale.setScalar(TI_LE_QUAI.quai8b31); datOpQuai8b31(1);
   quai8b31.position.set(tx, 0, tz);
   quai8b31.rotation.y = Math.atan2(state.x - tx, state.z - tz);
   quai8b31.visible = true;
@@ -18218,7 +18235,7 @@ function spawnQuai8c11(){ // HT-8C11: Quai Ba Giac Quan dung cho o tram hien tai
   const [tx, tz] = HT_8C11.tram[state.thuIdx];
   quai.visible = false; quai9a11.visible = false; quai6a12.visible = false; quai7a12.visible = false; quai6a11.visible = false; quai7a11.visible = false; quai8a12.visible = false; quai9a21.visible = false; quai8a21a22.visible = false; quai8a31.visible = false; quai8a32.visible = false; quai8a33.visible = false; quai8b21.visible = false; quai8b31.visible = false;
   HT_8C11.dia.forEach((dd, i)=>{ if(dd && i !== state.thuIdx) dd.scale.setScalar(1); }); // tra dia tram cu ve co 1
-  quai8c11.scale.set(1, 1, 1); datOpQuai8c11(1);
+  quai8c11.scale.setScalar(TI_LE_QUAI.quai8c11); datOpQuai8c11(1);
   quai8c11.position.set(tx, 0, tz);
   quai8c11.rotation.y = Math.atan2(state.x - tx, state.z - tz);
   quai8c11.visible = true;
@@ -18316,7 +18333,7 @@ function spawnQuai8d21(){ // HT-8D21: Quai Cau Hoi Bay dung cho o tram hien tai,
   const [tx, tz] = HT_8D21.tram[state.thuIdx];
   quai.visible = false; quai9a11.visible = false; quai6a12.visible = false; quai7a12.visible = false; quai6a11.visible = false; quai7a11.visible = false; quai8a12.visible = false; quai9a21.visible = false; quai8a21a22.visible = false; quai8a31.visible = false; quai8a32.visible = false; quai8a33.visible = false; quai8b21.visible = false; quai8b31.visible = false; quai8c11.visible = false; quai8d11.visible = false;
   HT_8D21.dia.forEach((dd, i)=>{ if(dd && i !== state.thuIdx) dd.scale.setScalar(1); }); // tra dia tram cu ve co 1
-  quai8d21.scale.set(1, 1, 1); datOpQuai8d21(1);
+  quai8d21.scale.setScalar(TI_LE_QUAI.quai8d21); datOpQuai8d21(1);
   quai8d21.position.set(tx, 0, tz);
   quai8d21.rotation.y = Math.atan2(state.x - tx, state.z - tz);
   quai8d21.visible = true;
@@ -18387,7 +18404,7 @@ function spawnQuai8d11(){ // HT-8D11: Quai Ke Hoach Roi dung cho o tram hien tai
   const [tx, tz] = HT_8D11.tram[state.thuIdx];
   quai.visible = false; quai9a11.visible = false; quai6a12.visible = false; quai7a12.visible = false; quai6a11.visible = false; quai7a11.visible = false; quai8a12.visible = false; quai9a21.visible = false; quai8a21a22.visible = false; quai8a31.visible = false; quai8a32.visible = false; quai8a33.visible = false; quai8b21.visible = false; quai8b31.visible = false; quai8c11.visible = false; quai8d21.visible = false;
   HT_8D11.dia.forEach((dd, i)=>{ if(dd && i !== state.thuIdx) dd.scale.setScalar(1); }); // tra dia tram cu ve co 1
-  quai8d11.scale.set(1, 1, 1); datOpQuai8d11(1);
+  quai8d11.scale.setScalar(TI_LE_QUAI.quai8d11); datOpQuai8d11(1);
   quai8d11.position.set(tx, 0, tz);
   quai8d11.rotation.y = Math.atan2(state.x - tx, state.z - tz);
   quai8d11.visible = true;
@@ -18473,7 +18490,7 @@ function spawnQuai8a12(){ // HT-8A12: Quai Sao Chep dung cho o tram hien tai, KH
   const tr = HT_CUA2.tram[s];
   quai.visible = false; quai9a11.visible = false; quai6a12.visible = false; quai7a12.visible = false; quai6a11.visible = false; quai7a11.visible = false;
   htCua2.tram.forEach((dd, i)=>{ if(dd && i !== s) dd.scale.setScalar(1); }); // tra dia tram cu ve co 1
-  quai8a12.scale.set(1, 1, 1); datOpQuai8a12(1);
+  quai8a12.scale.setScalar(TI_LE_QUAI.quai8a12); datOpQuai8a12(1);
   quai8a12.position.set(tr.x, 0, tr.z);
   quai8a12.rotation.y = Math.atan2(state.x - tr.x, state.z - tr.z);
   quai8a12.visible = true;
@@ -19229,12 +19246,12 @@ function animate(){
     const yaw = state.camYawAbs; // góc tuyệt đối của camera
     const xaCao17 = state.leoMay || state.canBay || state.thapTuDuy; // LOT 17: thap tu duy 8.A1.2 len nhom cao nhu leo may (leo doc) — camera 15m, cao +10
     const xaVua17 = state.laiXe7a12 || state.dauQuai || (state.hanhDongBai2 && ['6.A1.1', '7.A1.1', '9.A2.1'].includes(state.hanhDongBai2.ma)); // LOT 17: 4 cua con lai (8.A1.1 dau quai — dauQuai chi dung cua 1; + 3 cua LOT 3) — camera 13m, cao +8,5
-    const kcCam = xaCao17 ? 15 : xaVua17 ? 13 : 11.5; // CAP DO (06/12): camera lui xa hon 1 m so voi truoc
+    const kcCam = xaCao17 ? 16 : xaVua17 ? 14 : 12.5; // GIAN CACH (08/12): lui xa them 1 m — vat tach bach hon tren man hinh
     if(state.tuXoayCam && !dangKeoCam && !state.gameOpen && (state.y || 0) <= 0.2 && !state.moving){ state.camYawAbs += dt * 0.5; } // XOAY 360 (06/12): bat nut Xoay 360 thi camera tu xoay quanh nhan vat (~12,6 giay/vong), dung khi dang nhay/dap (y>0,2), dang di chuyen hoac bang dang mo
     // SUA NHIN (05/12): leo may / ban can bay thi camera lui xa hon de thay ca nhan vat + 2-3 may/dia dap an (truoc 10,5 m thi may gan che het man hinh; 14 m thi nhan vat nho qua nen ha xuong 12 m + nang camera)
     const cx = state.x - Math.sin(yaw)*kcCam;
     const cz = state.z - Math.cos(yaw)*kcCam;
-    const camY = xaCao17 ? (state.y || 0) + 10 + state.camPitch : xaVua17 ? (state.y || 0) + 8.5 + state.camPitch : 6.0 + SP.bayY*0.7 + state.camPitch; // LOT 17: nhom cao +10 (leo may / ban can bay / thap tu duy); nhom vua +8,5 (lai xe / dau quai / 6.A1.1 / 7.A1.1 / 9.A2.1)
+    const camY = xaCao17 ? (state.y || 0) + 10.8 + state.camPitch : xaVua17 ? (state.y || 0) + 9.3 + state.camPitch : 6.8 + SP.bayY*0.7 + state.camPitch; // GIAN CACH (08/12): nang them 0,8 m — nhom cao +10,8; nhom vua +9,3
     const lookY = (state.leoMay || state.canBay || state.thapTuDuy) ? (state.y || 0) + 1.2 : 1.4 + SP.bayY*0.7; // SIEU PHAM: camera nhin theo khi bay
     camera.position.lerp(new THREE.Vector3(cx, camY, cz), Math.min(1, dt*6));
     camera.lookAt(state.x, lookY, state.z);
