@@ -7,6 +7,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
     :root {
       --bg-auth: #f0f4f9;
@@ -1690,6 +1692,7 @@
             <div class="admin-stat"><b id="admin-students">0</b><span>Học sinh đã đăng ký (trừ 2 tài khoản mẫu)</span></div>
             <div class="admin-stat"><b id="admin-ok">0</b><span>Mật khẩu đúng quy tắc</span></div>
             <div class="admin-stat"><b id="admin-bad">0</b><span>Mật khẩu chưa đúng quy tắc</span></div>
+            <div class="admin-stat"><b id="admin-online">0</b><span>Đang online lúc này</span></div>
           </div>
           <div class="admin-table-wrap">
             <table class="admin-table">
@@ -1726,7 +1729,7 @@
 
       </div>
     </div>
-      <div>Tiếng Việt ▾</div>
+      <div>Tiếng Việt ▾ &nbsp;•&nbsp; <span id="sync-status">Đang kiểm tra kết nối…</span></div>
       <div class="g-footer-links">
         <span>Trợ giúp</span>
         <span>Quyền riêng tư</span>
@@ -2040,6 +2043,7 @@
 
     function saveUsers(users) {
       localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+      scheduleFbPush();
     }
 
     function getMails() {
@@ -2049,10 +2053,142 @@
     function saveMails(mails) {
       try {
         localStorage.setItem(STORAGE_MAILS, JSON.stringify(mails));
+        scheduleFbPush();
         return true;
       } catch (err) {
         showToast('Bộ nhớ trình duyệt đã đầy (tệp đính kèm quá lớn). Vui lòng chọn tệp nhỏ hơn!');
         return false;
+      }
+    }
+
+    /* ================= FIREBASE: LƯU CHUNG NHƯ HỆ THỐNG THẬT =================
+       Dùng chung project Firebase hd3-bai4 của thầy (đã dùng cho app Kéo thả,
+       Bấm chuông). Rules chỉ mở nhánh "hd3-bai4" nên dữ liệu Gmail nằm dưới
+       nhánh hd3-bai4/gmail-v5. Tài khoản + thư lưu chung trên mạng: sang máy
+       khác vẫn thấy. Mất mạng vẫn dùng được trên máy này, có mạng lại tự đồng bộ.
+       Tệp đính kèm quá lớn (>200KB) chỉ đồng bộ tên/kích thước, không đồng bộ
+       nội dung tệp — mở trên máy khác vẫn thấy tên tệp nhưng không tải được. */
+    var FIREBASE_CONFIG = {
+      apiKey: "AIzaSyA0GfN_myC2bvAq5TQWPd5mBIZnESR8_EI",
+      authDomain: "hd3-bai4.firebaseapp.com",
+      databaseURL: "https://hd3-bai4-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "hd3-bai4",
+      storageBucket: "hd3-bai4.firebasestorage.app",
+      messagingSenderId: "1082513446758",
+      appId: "1:1082513446758:web:c3bd58e33e78d8d7341aa7"
+    };
+    var FB_ROOT = "hd3-bai4/gmail-v5";
+    var fbDb = null;
+    var fbConnected = false;
+    var fbPushTimer = null;
+    var fbOnline = {};
+
+    function fbKey(email) { return String(email || '').toLowerCase().replace(/[^a-z0-9]/g, '_'); }
+    function fbSetStatus(text) {
+      var el = document.getElementById('sync-status');
+      if (el) el.textContent = text;
+    }
+    function scheduleFbPush() {
+      if (!fbDb) return;
+      clearTimeout(fbPushTimer);
+      fbPushTimer = setTimeout(fbPushAll, 800);
+    }
+    function fbMailForSync(m) {
+      if (!m.attachments || !m.attachments.length) return m;
+      var atts = m.attachments.map(function (a) {
+        if (a.dataUrl && a.dataUrl.length > 200000) return { name: a.name, size: a.size, type: a.type, dataUrl: '', tooLarge: true };
+        return a;
+      });
+      var out = {}; for (var k in m) out[k] = m[k]; out.attachments = atts; return out;
+    }
+    function fbPushAll() {
+      if (!fbDb) return;
+      try {
+        getUsers().forEach(function (u) { fbDb.ref(FB_ROOT + '/users/' + fbKey(u.email)).set(u); });
+        getMails().forEach(function (m) { fbDb.ref(FB_ROOT + '/mails/' + m.id).set(fbMailForSync(m)); });
+      } catch (e) { /* mất mạng: vẫn dùng local, lần sau đẩy lại */ }
+    }
+    function fbMergeUsers(remoteObj) {
+      if (!remoteObj) return;
+      var remote = Object.values(remoteObj);
+      if (!remote.length) return;
+      var local = getUsers();
+      var map = {};
+      local.forEach(function (u) { map[u.email] = u; });
+      var changed = false;
+      remote.forEach(function (ru) {
+        if (!ru || !ru.email) return;
+        if (!map[ru.email]) { map[ru.email] = ru; changed = true; }
+        else if ((ru.updatedAt || 0) > (map[ru.email].updatedAt || 0)) { map[ru.email] = ru; changed = true; }
+      });
+      if (changed) {
+        var merged = Object.values(map);
+        localStorage.setItem(STORAGE_USERS, JSON.stringify(merged));
+        fbRefreshViews();
+      }
+    }
+    function fbMergeMails(remoteObj) {
+      if (!remoteObj) return;
+      var remote = Object.values(remoteObj);
+      if (!remote.length) return;
+      var local = getMails();
+      var map = {};
+      local.forEach(function (m) { map[m.id] = m; });
+      var changed = false;
+      remote.forEach(function (rm) {
+        if (!rm || !rm.id) return;
+        if (!map[rm.id]) { map[rm.id] = rm; changed = true; }
+        else if ((rm.timestamp || 0) > (map[rm.id].timestamp || 0)) { map[rm.id] = rm; changed = true; }
+      });
+      if (changed) {
+        var merged = Object.values(map).sort(function (a, b) { return (b.timestamp || 0) - (a.timestamp || 0); });
+        localStorage.setItem(STORAGE_MAILS, JSON.stringify(merged));
+        fbRefreshViews();
+      }
+    }
+    function fbRefreshViews() {
+      try {
+        if (typeof renderQuickChips === 'function' && !document.getElementById('step-login-email').classList.contains('hidden')) renderQuickChips();
+        if (typeof renderAdmin === 'function' && !document.getElementById('step-admin').classList.contains('hidden')) renderAdmin();
+        if (currentUser) renderAll();
+      } catch (e) { /* trang đang ở bước khác: không cần vẽ lại */ }
+    }
+    function fbSetPresence(user) {
+      if (!fbDb || !user) return;
+      try {
+        var ref = fbDb.ref(FB_ROOT + '/online/' + fbKey(user.email));
+        ref.set({ email: user.email, name: user.name, ts: Date.now() });
+        ref.onDisconnect().remove();
+      } catch (e) { /* bỏ qua */ }
+    }
+    function fbClearPresence(user) {
+      if (!fbDb || !user) return;
+      try { fbDb.ref(FB_ROOT + '/online/' + fbKey(user.email)).remove(); } catch (e) { /* bỏ qua */ }
+    }
+    function fbInit() {
+      if (typeof firebase === 'undefined' || !firebase.database) {
+        fbSetStatus('⚠ Chưa kết nối máy chủ — chỉ lưu trên máy này.');
+        return;
+      }
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        fbDb = firebase.database();
+        fbDb.ref('.info/connected').on('value', function (snap) {
+          fbConnected = snap.val() === true;
+          fbSetStatus(fbConnected
+            ? '● Đã kết nối máy chủ — tài khoản và thư lưu chung, sang máy khác vẫn thấy.'
+            : '⚠ Đang mất kết nối máy chủ — vẫn dùng được trên máy này, có mạng lại tự đồng bộ.');
+          if (fbConnected) fbPushAll();
+        });
+        fbDb.ref(FB_ROOT + '/users').on('value', function (snap) { fbMergeUsers(snap.val()); });
+        fbDb.ref(FB_ROOT + '/mails').on('value', function (snap) { fbMergeMails(snap.val()); });
+        fbDb.ref(FB_ROOT + '/online').on('value', function (snap) {
+          fbOnline = snap.val() || {};
+          var el = document.getElementById('admin-online');
+          if (el) el.textContent = Object.keys(fbOnline).length;
+        });
+      } catch (e) {
+        fbSetStatus('⚠ Chưa kết nối được máy chủ — chỉ lưu trên máy này.');
       }
     }
 
@@ -2305,6 +2441,7 @@
       document.getElementById('admin-students').textContent = students.length;
       document.getElementById('admin-ok').textContent = okCount;
       document.getElementById('admin-bad').textContent = users.length - okCount;
+      document.getElementById('admin-online').textContent = Object.keys(fbOnline).length;
       document.getElementById('admin-table-body').innerHTML = rows || '<tr><td colspan="8">Chưa có tài khoản nào.</td></tr>';
     }
 
@@ -2479,7 +2616,8 @@
         dob: regDraft.dob,
         gender: regDraft.gender,
         password: pass,
-        color: pickColor(regDraft.email)
+        color: pickColor(regDraft.email),
+        updatedAt: Date.now()
       };
 
       const users = getUsers();
@@ -2512,6 +2650,7 @@
     function enterApp(user) {
       currentUser = user;
       localStorage.setItem(STORAGE_SESSION, user.email);
+      fbSetPresence(user);
       document.getElementById('auth-wrapper').classList.add('hidden');
       document.getElementById('app-screen').classList.remove('hidden');
       currentFolder = 'inbox';
@@ -2521,6 +2660,7 @@
     }
 
     function logout() {
+      fbClearPresence(currentUser);
       currentUser = null;
       localStorage.removeItem(STORAGE_SESSION);
       document.getElementById('account-dropdown').classList.add('hidden');
@@ -3086,6 +3226,7 @@
 
     /* ================= INIT ================= */
     seedData();
+    fbInit();
     initEmojiAndStickers();
     const saved = localStorage.getItem(STORAGE_SESSION);
     if (saved) {
