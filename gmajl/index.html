@@ -1,10 +1,9 @@
-<!-- Gmajl v5 — 100+ tai khoan, dinh kem khong gioi han so luong (IndexedDB), tao hang loat cho lop hoc -->
 <!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gmajl - Tạo tài khoản & Hộp thư giả lập (@gmajl.com)</title>
+  <title>Gmail - Tạo tài khoản & Hộp thư giả lập (@gmail.com)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
@@ -1389,14 +1388,6 @@
       transform: translateY(0);
     }
 
-    .bulk-modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 400; display: flex; align-items: center; justify-content: center; padding: 16px; }
-    .bulk-card { background: #fff; border-radius: 16px; padding: 20px; width: 100%; max-width: 460px; box-shadow: 0 8px 28px rgba(0,0,0,0.24); }
-    .bulk-card h3 { font-size: 18px; margin-bottom: 6px; }
-    .bulk-card p { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 12px; }
-    .bulk-card .m-field { margin-bottom: 12px; }
-    .bulk-card .m-field input { height: 48px; }
-    .storage-note { font-size: 11px; color: var(--text-secondary); line-height: 1.45; margin-top: 8px; }
-    .sidebar .drop-btn { flex: 1; border: 1px solid var(--border-light); }
     @media (max-width: 820px) {
       .g-grid {
         grid-template-columns: 1fr;
@@ -1435,14 +1426,14 @@
           <div class="g-grid">
             <div class="g-left">
               <h1>Đăng nhập</h1>
-              <p>Sử dụng Tài khoản Gmajl của bạn (@gmajl.com)</p>
+              <p>Sử dụng Tài khoản Google của bạn (@gmail.com)</p>
             </div>
             <div class="g-right">
               <form onsubmit="nextLoginEmail(event)">
                 <div class="m-field with-suffix">
                   <input type="text" id="login-email-input" placeholder=" " required autocomplete="off" />
                   <label for="login-email-input">Email hoặc tên người dùng</label>
-                  <span class="m-suffix">@gmajl.com</span>
+                  <span class="m-suffix">@gmail.com</span>
                 </div>
                 <div id="err-login-email" class="g-error hidden"></div>
                 <div class="quick-accounts-box">
@@ -1465,7 +1456,7 @@
               <h1>Chào mừng</h1>
               <div class="g-user-badge" onclick="showStep('step-login-email')">
                 <div class="avatar" id="login-badge-avatar" style="width:22px;height:22px;font-size:11px;">A</div>
-                <span id="login-badge-email">admin@gmajl.com</span>
+                <span id="login-badge-email">admin@gmail.com</span>
                 <span style="font-size:11px;">▾</span>
               </div>
             </div>
@@ -1493,7 +1484,7 @@
         <div id="step-reg-name" class="auth-step hidden">
           <div class="g-grid">
             <div class="g-left">
-              <h1>Tạo Tài khoản Gmajl</h1>
+              <h1>Tạo Tài khoản Google</h1>
               <p>Nhập tên của bạn</p>
             </div>
             <div class="g-right">
@@ -1588,14 +1579,14 @@
           <div class="g-grid">
             <div class="g-left">
               <h1>Cách bạn đăng nhập</h1>
-              <p>Tạo một địa chỉ Gmajl để đăng nhập vào Tài khoản Gmajl của bạn</p>
+              <p>Tạo một địa chỉ Gmail để đăng nhập vào Tài khoản Google của bạn</p>
             </div>
             <div class="g-right">
               <form onsubmit="nextRegUsername(event)">
                 <div class="m-field with-suffix">
                   <input type="text" id="reg-username" placeholder=" " required autocomplete="off" />
                   <label for="reg-username">Tên người dùng</label>
-                  <span class="m-suffix">@gmajl.com</span>
+                  <span class="m-suffix">@gmail.com</span>
                 </div>
                 <div class="field-hint">Bạn có thể sử dụng chữ cái, số và dấu chấm</div>
                 <div id="err-reg-username" class="g-error hidden"></div>
@@ -1674,14 +1665,14 @@
           <path fill="#EA4335" d="M7 11.8V2l9 6.8L25 2v9.8L16 18.6 7 11.8z"/>
           <path fill="#C5221F" d="M0 4v2.5l7 5.3V2L4.8.4C2.8-1.1 0 .3 0 2.8V4z"/>
         </svg>
-        <span>Gmajl</span>
+        <span>Gmail</span>
       </div>
 
       <div class="search-box">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="#444746">
           <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
         </svg>
-        <input type="text" id="search-input" placeholder="Tìm kiếm trong thư (@gmajl.com)..." oninput="renderMailList()" />
+        <input type="text" id="search-input" placeholder="Tìm kiếm trong thư (@gmail.com)..." oninput="renderMailList()" />
       </div>
 
       <div class="topbar-right">
@@ -1689,7 +1680,7 @@
           <div class="avatar" id="current-avatar">A</div>
           <div style="text-align:left;line-height:1.2;">
             <div id="current-name" style="font-size:13px;font-weight:500;">Người dùng</div>
-            <div id="current-email" style="font-size:11px;color:var(--text-secondary);">user@gmajl.com</div>
+            <div id="current-email" style="font-size:11px;color:var(--text-secondary);">user@gmail.com</div>
           </div>
           <span style="font-size:11px;color:var(--text-secondary);">▾</span>
         </div>
@@ -1754,17 +1745,11 @@
 
         <div class="directory-box">
           <div class="directory-title">
-            <span>Danh bạ @gmajl.com</span>
+            <span>Danh bạ @gmail.com</span>
             <span id="total-users-badge">0</span>
           </div>
           <div id="directory-list" class="directory-list"></div>
         </div>
-
-        <div style="display:flex;gap:8px;">
-          <button class="drop-btn" onclick="openBulkModal()">+ Tạo hàng loạt</button>
-          <button class="drop-btn" onclick="exportAccountsCsv()">&#11015; DS tài khoản</button>
-        </div>
-        <div id="storage-note" class="storage-note">Hỗ trợ 100+ tài khoản trên máy này. Đính kèm không giới hạn số lượng, lưu bằng IndexedDB trên trình duyệt.</div>
       </aside>
 
       <main class="mail-panel">
@@ -1808,13 +1793,13 @@
     <form class="compose-form-wrap" onsubmit="handleSendMail(event)">
       <div class="compose-body">
         <div class="compose-row">
-          <input type="text" id="compose-to" class="compose-field" list="gmajl-users-datalist" placeholder="Người nhận (ví dụ: banbe@gmajl.com)" required autocomplete="off" />
+          <input type="text" id="compose-to" class="compose-field" list="gmail-users-datalist" placeholder="Người nhận (ví dụ: banbe@gmail.com)" required autocomplete="off" />
           <span class="cc-toggle" onclick="toggleCcRow()">Cc Bcc</span>
         </div>
         <div id="compose-cc-row" class="compose-row hidden">
-          <input type="text" id="compose-cc" class="compose-field" list="gmajl-users-datalist" placeholder="Cc (tùy chọn)" autocomplete="off" />
+          <input type="text" id="compose-cc" class="compose-field" list="gmail-users-datalist" placeholder="Cc (tùy chọn)" autocomplete="off" />
         </div>
-        <datalist id="gmajl-users-datalist"></datalist>
+        <datalist id="gmail-users-datalist"></datalist>
 
         <div class="compose-row">
           <input type="text" id="compose-subject" class="compose-field" placeholder="Tiêu đề" required />
@@ -1925,137 +1910,13 @@
     </form>
   </div>
 
-  <!-- Bulk create accounts (teacher) -->
-  <div id="bulk-modal" class="bulk-modal-backdrop hidden">
-    <div class="bulk-card">
-      <h3>Tạo hàng loạt tài khoản</h3>
-      <p>Tạo nhanh tài khoản cho cả lớp, ví dụ tiền tố <b>lop6a</b>, từ 1 đến 100 sẽ tạo <b>lop6a01@gmajl.com … lop6a100@gmajl.com</b>. Tài khoản đã có sẵn sẽ được bỏ qua. Không có giới hạn 100 — có thể tạo nhiều hơn.</p>
-      <form onsubmit="submitBulk(event)">
-        <div class="m-field"><input type="text" id="bulk-prefix" placeholder=" " value="lop6a" required autocomplete="off" /><label for="bulk-prefix">Tiền tố tên người dùng (a-z, 0-9)</label></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div class="m-field"><input type="number" id="bulk-from" placeholder=" " value="1" min="1" max="9999" required /><label for="bulk-from">Từ số</label></div>
-          <div class="m-field"><input type="number" id="bulk-to" placeholder=" " value="100" min="1" max="9999" required /><label for="bulk-to">Đến số</label></div>
-        </div>
-        <div class="m-field"><input type="text" id="bulk-pass" placeholder=" " value="Hs@12345" required autocomplete="off" /><label for="bulk-pass">Mật khẩu chung cho cả lớp</label></div>
-        <div id="bulk-result" style="font-size:13px;color:var(--success);margin-bottom:10px;"></div>
-        <div class="g-actions space-between">
-          <button type="button" class="g-btn-text" onclick="closeBulkModal()">Đóng</button>
-          <button type="submit" class="g-btn-primary">Tạo tài khoản</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <div id="toast" class="toast"></div>
 
   <script>
-    const DOMAIN = '@gmajl.com';
-    const STORAGE_USERS = 'gmajl_v4_users';
-    const STORAGE_MAILS = 'gmajl_v4_mails';
-    const STORAGE_SESSION = 'gmajl_v4_session';
-    // v5: attachments live in IndexedDB as Blobs (not base64 in localStorage),
-    // so there is no 2 MB/file cap and no count cap. localStorage only keeps
-    // mail metadata + attachment metadata (id/name/size/type).
-    const DB_NAME = 'gmajl_v5_db';
-    const DB_STORE = 'attachments';
-    let dbPromise = null;
-    const blobUrlCache = new Map();
-    function openDB() {
-      if (dbPromise) return dbPromise;
-      dbPromise = new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => { req.result.createObjectStore(DB_STORE, { keyPath: 'id' }); };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-      return dbPromise;
-    }
-    // Store as ArrayBuffer (not Blob) so the record survives structured-clone
-    // in every browser / test harness; idbGetBlob rebuilds a Blob with its type.
-    async function idbPut(id, blob) {
-      const buf = await blob.arrayBuffer();
-      const type = blob.type || '';
-      const db = await openDB();
-      return new Promise((resolve, reject) => {
-        const tx = db.transaction(DB_STORE, 'readwrite');
-        tx.objectStore(DB_STORE).put({ id, buf, type });
-        tx.oncomplete = () => resolve();
-        tx.onerror = () => reject(tx.error);
-      });
-    }
-    function idbGetBlob(id) {
-      return openDB().then(db => new Promise((resolve, reject) => {
-        const tx = db.transaction(DB_STORE, 'readonly');
-        const req = tx.objectStore(DB_STORE).get(id);
-        req.onsuccess = () => {
-          const rec = req.result;
-          if (!rec) return resolve(null);
-          if (rec.blob) return resolve(rec.blob); // v5 early builds
-          resolve(new Blob([rec.buf], { type: rec.type || '' }));
-        };
-        req.onerror = () => reject(req.error);
-      }));
-    }
-    async function idbGetUrl(id) {
-      if (blobUrlCache.has(id)) return blobUrlCache.get(id);
-      const blob = await idbGetBlob(id);
-      if (!blob) return null;
-      const url = URL.createObjectURL(blob);
-      blobUrlCache.set(id, url);
-      return url;
-    }
-    function dataUrlToBlob(dataUrl) {
-      const parts = dataUrl.split(',');
-      const mime = (parts[0].match(/:(.*?);/) || [])[1] || '';
-      const bin = atob(parts[1]);
-      const arr = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      return new Blob([arr], { type: mime });
-    }
-    function fileToDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve(r.result);
-        r.onerror = () => reject(r.error);
-        r.readAsDataURL(file);
-      });
-    }
-    // Store one attachment: IndexedDB first, dataURL fallback if IDB is blocked.
-    async function storeAttachment(id, fileOrBlob) {
-      try { await idbPut(id, fileOrBlob); return {}; }
-      catch (e) {
-        console.warn('IndexedDB unavailable, falling back to dataURL for', id, e);
-        return { dataUrl: await fileToDataUrl(fileOrBlob) };
-      }
-    }
-    async function migrateV4Attachments() {
-      try {
-        const mails = getMails();
-        let changed = false;
-        for (const m of mails) {
-          if (m.attachments) {
-            for (const att of m.attachments) {
-              if (att.dataUrl) {
-                await idbPut(att.id, dataUrlToBlob(att.dataUrl));
-                delete att.dataUrl; changed = true;
-              }
-            }
-          }
-          if (m.bodyHtml && m.bodyHtml.includes('data:image/')) {
-            const div = document.createElement('div'); div.innerHTML = m.bodyHtml;
-            for (const img of div.querySelectorAll('img')) {
-              if (img.src && img.src.startsWith('data:')) {
-                const id = 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-                await idbPut(id, dataUrlToBlob(img.src));
-                img.setAttribute('src', 'gmajl-att://' + id); changed = true;
-              }
-            }
-            m.bodyHtml = div.innerHTML;
-          }
-        }
-        if (changed) saveMails(mails);
-      } catch (e) { console.warn('Migrate v4 attachments failed (old mails still readable):', e); }
-    }
+    const DOMAIN = '@gmail.com';
+    const STORAGE_USERS = 'gmail_v5_users';
+    const STORAGE_MAILS = 'gmail_v5_mails';
+    const STORAGE_SESSION = 'gmail_v5_session';
 
     const COLORS = ['#0b57d0', '#d93025', '#188038', '#e37400', '#9334e6', '#007b83', '#c5221f', '#1967d2'];
 
@@ -2129,15 +1990,15 @@
       if (getUsers().length > 0) return;
       const demoUsers = [
         {
-          email: 'admin@gmajl.com',
-          name: 'Quản trị Gmajl',
+          email: 'admin@gmail.com',
+          name: 'Quản trị Gmail',
           password: 'Admin@123',
           dob: '01/01/1995',
           gender: 'Nam',
           color: '#0b57d0'
         },
         {
-          email: 'banbe@gmajl.com',
+          email: 'banbe@gmail.com',
           name: 'Bạn Bè Demo',
           password: 'Banbe@123',
           dob: '03/01/1990',
@@ -2151,13 +2012,13 @@
       saveMails([
         {
           id: 'm_' + now + '_1',
-          from: 'admin@gmajl.com',
-          fromName: 'Quản trị Gmajl',
-          to: 'banbe@gmajl.com',
+          from: 'admin@gmail.com',
+          fromName: 'Quản trị Gmail',
+          to: 'banbe@gmail.com',
           toName: 'Bạn Bè Demo',
-          subject: 'Chào mừng đến với Gmajl (@gmajl.com)',
-          bodyHtml: 'Xin chào Bạn Bè Demo,<br><br>Hệ thống Gmajl giả lập đã được nâng cấp đầy đủ thanh công cụ soạn thảo giống Gmail: <b>định dạng chữ</b>, <b>đính kèm tệp</b>, <b>chèn ảnh</b>, và <b>chèn biểu tượng cảm xúc / nhãn dán</b>!<br><br>Chúc bạn trải nghiệm vui vẻ! 🎉',
-          bodyText: 'Xin chào Bạn Bè Demo, Hệ thống Gmajl giả lập đã được nâng cấp đầy đủ thanh công cụ soạn thảo giống Gmail!',
+          subject: 'Chào mừng đến với Gmail (@gmail.com)',
+          bodyHtml: 'Xin chào Bạn Bè Demo,<br><br>Hệ thống Gmail giả lập đã được nâng cấp đầy đủ thanh công cụ soạn thảo giống Gmail: <b>định dạng chữ</b>, <b>đính kèm tệp</b>, <b>chèn ảnh</b>, và <b>chèn biểu tượng cảm xúc / nhãn dán</b>!<br><br>Chúc bạn trải nghiệm vui vẻ! 🎉',
+          bodyText: 'Xin chào Bạn Bè Demo, Hệ thống Gmail giả lập đã được nâng cấp đầy đủ thanh công cụ soạn thảo giống Gmail!',
           attachments: [],
           timestamp: now - 180000,
           readByRecipient: false,
@@ -2166,17 +2027,17 @@
         },
         {
           id: 'm_' + now + '_2',
-          from: 'banbe@gmajl.com',
+          from: 'banbe@gmail.com',
           fromName: 'Bạn Bè Demo',
-          to: 'admin@gmajl.com',
-          toName: 'Quản trị Gmajl',
-          subject: 'Thử nghiệm gửi thư trên Gmajl',
-          bodyHtml: 'Chào Admin,<br><br>Mình vừa đăng nhập thành công và gửi thư thử nghiệm tới admin@gmajl.com.<br><br>Thân mến!',
-          bodyText: 'Chào Admin, Mình vừa đăng nhập thành công và gửi thư thử nghiệm tới admin@gmajl.com.',
+          to: 'admin@gmail.com',
+          toName: 'Quản trị Gmail',
+          subject: 'Thử nghiệm gửi thư trên Gmail',
+          bodyHtml: 'Chào Admin,<br><br>Mình vừa đăng nhập thành công và gửi thư thử nghiệm tới admin@gmail.com.<br><br>Thân mến!',
+          bodyText: 'Chào Admin, Mình vừa đăng nhập thành công và gửi thư thử nghiệm tới admin@gmail.com.',
           attachments: [],
           timestamp: now - 60000,
           readByRecipient: false,
-          starredBy: ['admin@gmajl.com'],
+          starredBy: ['admin@gmail.com'],
           trashedBy: []
         }
       ]);
@@ -2286,7 +2147,7 @@
       const email = normalizeEmail(document.getElementById('login-email-input').value);
       const user = getUsers().find(u => u.email === email);
       if (!user) {
-        showError('err-login-email', `Không tìm thấy Tài khoản Gmajl "${email}".`);
+        showError('err-login-email', `Không tìm thấy Tài khoản Gmail "${email}".`);
         return;
       }
       pendingLoginUser = user;
@@ -2405,12 +2266,12 @@
       const mails = getMails();
       mails.unshift({
         id: 'm_' + Date.now(),
-        from: 'admin@gmajl.com',
-        fromName: 'Nhóm Gmajl',
+        from: 'admin@gmail.com',
+        fromName: 'Nhóm Gmail',
         to: newUser.email,
         toName: newUser.name,
-        subject: `Chào mừng ${newUser.name} đến với Tài khoản Gmajl mới!`,
-        bodyHtml: `Xin chào <b>${escapeHtml(newUser.name)}</b>,<br><br>Chúc mừng bạn đã tạo thành công tài khoản <b>${escapeHtml(newUser.email)}</b>.<br>Ngày sinh: ${escapeHtml(newUser.dob)} | Giới tính: ${escapeHtml(newUser.gender)}<br><br>Bạn có thể nhấn <b>Soạn thư</b> để gửi tin nhắn, đính kèm tệp và chèn nhãn dán tới bất kỳ địa chỉ @gmajl.com nào khác!`,
+        subject: `Chào mừng ${newUser.name} đến với Tài khoản Google mới!`,
+        bodyHtml: `Xin chào <b>${escapeHtml(newUser.name)}</b>,<br><br>Chúc mừng bạn đã tạo thành công tài khoản <b>${escapeHtml(newUser.email)}</b>.<br>Ngày sinh: ${escapeHtml(newUser.dob)} | Giới tính: ${escapeHtml(newUser.gender)}<br><br>Bạn có thể nhấn <b>Soạn thư</b> để gửi tin nhắn, đính kèm tệp và chèn nhãn dán tới bất kỳ địa chỉ @gmail.com nào khác!`,
         bodyText: `Xin chào ${newUser.name}, Chúc mừng bạn đã tạo thành công tài khoản ${newUser.email}.`,
         attachments: [],
         timestamp: Date.now(),
@@ -2456,7 +2317,6 @@
       renderHeader();
       renderDirectory();
       renderCounts();
-      updateStorageNote();
       if (selectedMailId) renderMailDetail(selectedMailId);
       else renderMailList();
     }
@@ -2506,7 +2366,7 @@
       const users = getUsers();
       document.getElementById('total-users-badge').textContent = users.length;
       const dir = document.getElementById('directory-list');
-      const dl = document.getElementById('gmajl-users-datalist');
+      const dl = document.getElementById('gmail-users-datalist');
       dir.innerHTML = '';
       dl.innerHTML = '';
 
@@ -2628,7 +2488,7 @@
       renderMailDetail(id);
     }
 
-    async function renderMailDetail(id) {
+    function renderMailDetail(id) {
       const mail = getMails().find(m => m.id === id);
       if (!mail) return closeDetail();
       const trashed = mail.trashedBy.includes(currentUser.email);
@@ -2639,11 +2499,10 @@
         const cards = mail.attachments.map(att => {
           const isImg = att.type && att.type.startsWith('image/');
           const ext = (att.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
-          const href = att.dataUrl || '#';
           return `
-            <a class="attach-card" data-att-id="${escapeHtml(att.id)}" href="${href}" download="${escapeHtml(att.name)}" title="Nhấn để tải xuống ${escapeHtml(att.name)}">
+            <a class="attach-card" href="${att.dataUrl}" download="${escapeHtml(att.name)}" title="Nhấn để tải xuống ${escapeHtml(att.name)}">
               ${isImg
-                ? `<img class="attach-thumb" data-att-id="${escapeHtml(att.id)}" src="${att.dataUrl || ''}" alt="" />`
+                ? `<img class="attach-thumb" src="${att.dataUrl}" alt="" />`
                 : `<div class="attach-thumb">${escapeHtml(ext)}</div>`
               }
               <div style="overflow:hidden;">
@@ -2691,25 +2550,6 @@
           </button>
         </div>
       `;
-      // Resolve IndexedDB attachments + inline images (gmajl-att://id) to blob URLs.
-      const detailEl = document.getElementById('mail-detail');
-      if (mail.attachments) {
-        for (const att of mail.attachments) {
-          if (att.dataUrl) continue;
-          try {
-            const url = await idbGetUrl(att.id);
-            if (!url) continue;
-            detailEl.querySelectorAll(`[data-att-id="${att.id}"]`).forEach(el => {
-              if (el.tagName === 'A') el.href = url;
-              if (el.tagName === 'IMG') el.src = url;
-            });
-          } catch (e) { console.warn('Cannot load attachment', att.name, e); }
-        }
-      }
-      detailEl.querySelectorAll('img[src^="gmajl-att://"]').forEach(async (img) => {
-        const attId = img.getAttribute('src').replace('gmajl-att://', '');
-        try { const url = await idbGetUrl(attId); if (url) img.src = url; } catch (e) {}
-      });
     }
 
     function closeDetail() {
@@ -2827,21 +2667,25 @@
 
     /* File Attachments */
     function handleFilesSelected(fileList) {
-      // v5: NO size cap and NO count cap. Files stay as File objects until
-      // Send, then they are stored as Blobs in IndexedDB (not localStorage).
       const files = Array.from(fileList);
       files.forEach(file => {
-        pendingAttachments.push({
-          id: 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          name: file.name,
-          size: file.size,
-          type: file.type,
-          file: file
-        });
+        if (file.size > 2 * 1024 * 1024) {
+          showToast(`Tệp "${file.name}" vượt quá 2MB (giới hạn lưu trữ trình duyệt).`);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          pendingAttachments.push({
+            id: 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: file.name,
+            size: file.size,
+            type: file.type,
+            dataUrl: ev.target.result
+          });
+          renderComposeAttachments();
+        };
+        reader.readAsDataURL(file);
       });
-      renderComposeAttachments();
-      const total = pendingAttachments.reduce((s, a) => s + a.size, 0);
-      showToast(`Đã thêm ${files.length} tệp — đang đính kèm ${pendingAttachments.length} tệp (${formatBytes(total)})`);
       document.getElementById('file-attach-input').value = '';
     }
 
@@ -2858,9 +2702,7 @@
         return;
       }
       box.classList.remove('hidden');
-      const total = pendingAttachments.reduce((s, a) => s + a.size, 0);
-      const summary = `<div style="width:100%;font-size:12px;color:var(--text-secondary);">Đang đính kèm ${pendingAttachments.length} tệp • Tổng ${formatBytes(total)} • Không giới hạn số lượng</div>`;
-      box.innerHTML = summary + pendingAttachments.map(att => `
+      box.innerHTML = pendingAttachments.map(att => `
         <div class="file-chip">
           <span class="file-chip-name" title="${escapeHtml(att.name)}">${escapeHtml(att.name)}</span>
           <span class="file-chip-size">(${formatBytes(att.size)})</span>
@@ -2873,7 +2715,10 @@
     function handleInlineImageSelected(fileList) {
       const file = fileList[0];
       if (!file) return;
-      // v5: no 2MB cap here either — the image is moved to IndexedDB on Send.
+      if (file.size > 2 * 1024 * 1024) {
+        showToast('Ảnh chèn trực tiếp cần nhỏ hơn 2MB.');
+        return;
+      }
       const reader = new FileReader();
       reader.onload = (ev) => {
         const editor = document.getElementById('compose-editor');
@@ -2938,14 +2783,14 @@
       openCompose(to, subj);
     }
 
-    async function handleSendMail(e) {
+    function handleSendMail(e) {
       e.preventDefault();
       const toEmail = normalizeEmail(document.getElementById('compose-to').value);
       const ccRaw = document.getElementById('compose-cc').value.trim();
       const ccEmail = ccRaw ? normalizeEmail(ccRaw) : '';
       const subject = document.getElementById('compose-subject').value.trim();
       const editor = document.getElementById('compose-editor');
-      let bodyHtml = editor.innerHTML.trim();
+      const bodyHtml = editor.innerHTML.trim();
       const bodyText = (editor.innerText || editor.textContent || '').trim();
 
       const rec = getUsers().find(u => u.email === toEmail);
@@ -2956,33 +2801,6 @@
       if (!bodyHtml && pendingAttachments.length === 0) {
         showToast('Vui lòng nhập nội dung thư hoặc đính kèm tệp.');
         return;
-      }
-
-      // Inline images: move data: URLs to IndexedDB so localStorage stays small.
-      if (bodyHtml.includes('data:image/')) {
-        const div = document.createElement('div'); div.innerHTML = bodyHtml;
-        for (const img of div.querySelectorAll('img')) {
-          if (img.src && img.src.startsWith('data:')) {
-            const id = 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
-            try { await idbPut(id, dataUrlToBlob(img.src)); img.setAttribute('src', 'gmajl-att://' + id); }
-            catch (err) { /* keep data: URL as fallback */ }
-          }
-        }
-        bodyHtml = div.innerHTML;
-      }
-
-      // Attachments: store each File/Blob in IndexedDB, keep only metadata in the mail.
-      const savedAtts = [];
-      for (const att of pendingAttachments) {
-        const meta = { id: att.id, name: att.name, size: att.size, type: att.type };
-        if (att.file) {
-          const fb = await storeAttachment(att.id, att.file);
-          if (fb.dataUrl) meta.dataUrl = fb.dataUrl;
-        } else if (att.dataUrl) {
-          const fb = await storeAttachment(att.id, dataUrlToBlob(att.dataUrl));
-          if (fb.dataUrl) meta.dataUrl = fb.dataUrl;
-        }
-        savedAtts.push(meta);
       }
 
       const mails = getMails();
@@ -2996,7 +2814,7 @@
         subject,
         bodyHtml,
         bodyText,
-        attachments: savedAtts,
+        attachments: [...pendingAttachments],
         confidential: isConfidential,
         timestamp: Date.now(),
         readByRecipient: rec.email === currentUser.email,
@@ -3006,64 +2824,9 @@
 
       if (saveMails(mails)) {
         closeCompose();
-        showToast(`Đã gửi thư tới ${rec.email} (${savedAtts.length} tệp đính kèm)`);
+        showToast(`Đã gửi thư tới ${rec.email}`);
         renderAll();
-        updateStorageNote();
       }
-    }
-
-    /* ================= BULK ACCOUNTS (100+) + EXPORT ================= */
-    function openBulkModal() {
-      document.getElementById('bulk-modal').classList.remove('hidden');
-      document.getElementById('bulk-result').textContent = '';
-    }
-    function closeBulkModal() {
-      document.getElementById('bulk-modal').classList.add('hidden');
-    }
-    function submitBulk(e) {
-      e.preventDefault();
-      const prefix = document.getElementById('bulk-prefix').value.trim().toLowerCase();
-      const from = parseInt(document.getElementById('bulk-from').value, 10);
-      const to = parseInt(document.getElementById('bulk-to').value, 10);
-      const pass = document.getElementById('bulk-pass').value;
-      const resultEl = document.getElementById('bulk-result');
-      if (!/^[a-z0-9.]+$/.test(prefix)) { resultEl.style.color = 'var(--danger)'; resultEl.textContent = 'Tiền tố chỉ dùng chữ không dấu (a-z), số và dấu chấm.'; return; }
-      if (!from || !to || to < from || (to - from) > 999) { resultEl.style.color = 'var(--danger)'; resultEl.textContent = 'Khoảng số không hợp lệ (tối đa 1000 tài khoản mỗi lần).'; return; }
-      const r = evaluatePassword(pass);
-      if (!(r.len && r.upper && r.num && r.asciiSpecial && r.noAccent)) { resultEl.style.color = 'var(--danger)'; resultEl.textContent = 'Mật khẩu chung phải đủ mạnh: tối thiểu 8 ký tự, có chữ hoa, số, ký tự đặc biệt, không dấu.'; return; }
-      const users = getUsers();
-      const existing = new Set(users.map(u => u.email));
-      let created = 0, skipped = 0;
-      const width = 2; // lop6a01..lop6a99, lop6a100 (khong thanh lop6a001)
-      for (let i = from; i <= to; i++) {
-        const email = prefix + String(i).padStart(width, '0') + DOMAIN;
-        if (existing.has(email)) { skipped++; continue; }
-        users.push({ email, name: prefix + String(i).padStart(width, '0'), dob: '01/01/2014', gender: 'Không muốn trả lời', password: pass, color: pickColor(email) });
-        created++;
-      }
-      saveUsers(users);
-      renderAll();
-      resultEl.style.color = 'var(--success)';
-      resultEl.textContent = `Đã tạo ${created} tài khoản mới${skipped ? `, bỏ qua ${skipped} tài khoản đã có` : ''}. Tổng cộng ${users.length} tài khoản trên máy này.`;
-      showToast(`Đã tạo ${created} tài khoản @gmajl.com`);
-    }
-    function exportAccountsCsv() {
-      const users = getUsers();
-      const rows = [['email', 'mat_khau', 'ten']].concat(users.map(u => [u.email, u.password, u.name]));
-      const csv = rows.map(r => r.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')).join('\n');
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
-      a.download = 'gmajl-danh-sach-tai-khoan.csv';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-      showToast(`Đã xuất danh sách ${users.length} tài khoản (CSV)`);
-    }
-    function updateStorageNote() {
-      const el = document.getElementById('storage-note');
-      if (!el || !navigator.storage || !navigator.storage.estimate) return;
-      navigator.storage.estimate().then(est => {
-        el.textContent = `Đã có ${getUsers().length} tài khoản trên máy này • Đính kèm: đã dùng ${formatBytes(est.usage || 0)} / khoảng ${formatBytes(est.quota || 0)} • Không giới hạn số tệp mỗi thư.`;
-      }).catch(() => {});
     }
 
     function toggleAccountMenu(e) {
@@ -3100,17 +2863,14 @@
     /* ================= INIT ================= */
     seedData();
     initEmojiAndStickers();
-    migrateV4Attachments().then(() => {
-      const saved = localStorage.getItem(STORAGE_SESSION);
-      if (saved) {
-        const found = getUsers().find(u => u.email === saved);
-        if (found) enterApp(found);
-        else showStep('step-login-email');
-      } else {
-        startRegister();
-      }
-      updateStorageNote();
-    });
+    const saved = localStorage.getItem(STORAGE_SESSION);
+    if (saved) {
+      const found = getUsers().find(u => u.email === saved);
+      if (found) enterApp(found);
+      else showStep('step-login-email');
+    } else {
+      startRegister();
+    }
   </script>
 </body>
 </html>
