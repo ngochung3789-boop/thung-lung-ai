@@ -2066,8 +2066,9 @@
        Bấm chuông). Rules chỉ mở nhánh "hd3-bai4" nên dữ liệu Gmail nằm dưới
        nhánh hd3-bai4/gmail-v5. Tài khoản + thư lưu chung trên mạng: sang máy
        khác vẫn thấy. Mất mạng vẫn dùng được trên máy này, có mạng lại tự đồng bộ.
-       Tệp đính kèm quá lớn (>200KB) chỉ đồng bộ tên/kích thước, không đồng bộ
-       nội dung tệp — mở trên máy khác vẫn thấy tên tệp nhưng không tải được. */
+       Tệp đính kèm quá lớn (>2MB) đã bị chặn ngay lúc chọn tệp, nên không có
+       tệp nào vượt 2MB để đồng bộ — tệp 2MB đồng bộ cả nội dung, sang máy
+       khác vẫn tải được. */
     var FIREBASE_CONFIG = {
       apiKey: "AIzaSyA0GfN_myC2bvAq5TQWPd5mBIZnESR8_EI",
       authDomain: "hd3-bai4.firebaseapp.com",
@@ -2096,7 +2097,7 @@
     function fbMailForSync(m) {
       if (!m.attachments || !m.attachments.length) return m;
       var atts = m.attachments.map(function (a) {
-        if (a.dataUrl && a.dataUrl.length > 200000) return { name: a.name, size: a.size, type: a.type, dataUrl: '', tooLarge: true };
+        if (a.dataUrl && a.dataUrl.length > 3000000) return { name: a.name, size: a.size, type: a.type, dataUrl: '', tooLarge: true };
         return a;
       });
       var out = {}; for (var k in m) out[k] = m[k]; out.attachments = atts; return out;
