@@ -1712,7 +1712,10 @@
             <button type="button" class="g-btn-primary" onclick="sendBulkMail()">Gửi cho tất cả tài khoản</button>
           </div>
           <div class="g-actions space-between">
-            <button type="button" class="g-btn-text" onclick="showStep('step-login-email')">Quay lại đăng nhập</button>
+            <span>
+              <button type="button" class="g-btn-text" onclick="backToApp()">Quay lại hộp thư</button>
+              <button type="button" class="g-btn-text" onclick="showStep('step-login-email')">Quay lại đăng nhập</button>
+            </span>
             <span>
               <button type="button" class="g-btn-text" onclick="toggleAdminPasswords(this)">Ẩn mật khẩu</button>
               <button type="button" class="g-btn-text" onclick="renderAdmin()">Tải lại</button>
@@ -1790,6 +1793,13 @@
             <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/>
           </svg>
           <span>Soạn thư</span>
+        </button>
+
+        <button id="btn-admin-bulk" class="btn-compose hidden" style="margin-top:8px;background:#e6f4ea;" onclick="openAdminFromApp()" title="Chỉ tài khoản quản trị mới thấy nút này">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="#137333">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+          <span>Gửi thư đồng loạt</span>
         </button>
 
         <ul class="nav-list">
@@ -2362,6 +2372,21 @@
       document.getElementById('bulk-body').value = '';
     }
 
+    function openAdminFromApp() {
+      if (!currentUser || currentUser.email !== ADMIN_EMAIL) return;
+      document.getElementById('app-screen').classList.add('hidden');
+      document.getElementById('auth-wrapper').classList.remove('hidden');
+      renderAdmin();
+      showStep('step-admin');
+    }
+
+    function backToApp() {
+      if (!currentUser) { showStep('step-login-email'); return; }
+      document.getElementById('auth-wrapper').classList.add('hidden');
+      document.getElementById('app-screen').classList.remove('hidden');
+      renderAll();
+    }
+
     function submitLogin(e) {
       e.preventDefault();
       if (!pendingLoginUser) return showStep('step-login-email');
@@ -2529,6 +2554,7 @@
 
       document.getElementById('current-name').textContent = currentUser.name;
       document.getElementById('current-email').textContent = currentUser.email;
+      document.getElementById('btn-admin-bulk').classList.toggle('hidden', currentUser.email !== ADMIN_EMAIL);
       document.getElementById('drop-name').textContent = `Chào ${currentUser.name}!`;
       document.getElementById('drop-email').textContent = currentUser.email;
       document.getElementById('drop-meta').textContent =
