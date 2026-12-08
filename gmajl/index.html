@@ -416,6 +416,20 @@
       line-height: 1.45;
     }
 
+    /* ================= ADMIN (QUẢN TRỊ TÀI KHOẢN) ================= */
+    .admin-stats { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0 4px; }
+    .admin-stat { background: #f8fafd; border: 1px solid #d3e3fd; border-radius: 12px; padding: 12px 16px; min-width: 150px; flex: 1; }
+    .admin-stat b { display: block; font-size: 26px; color: var(--blue); line-height: 1.2; }
+    .admin-stat span { font-size: 12px; color: var(--text-secondary); }
+    .admin-table-wrap { overflow: auto; max-height: 420px; border: 1px solid var(--border-light); border-radius: 10px; margin-top: 12px; }
+    .admin-table { border-collapse: collapse; width: 100%; font-size: 13px; min-width: 780px; }
+    .admin-table th, .admin-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #eef0f2; white-space: nowrap; }
+    .admin-table th { background: #f8fafd; position: sticky; top: 0; }
+    .admin-table td.pw { font-family: monospace; }
+    .admin-ok { color: var(--success); font-weight: 700; }
+    .admin-bad { color: var(--danger); font-weight: 700; }
+    .admin-note { font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-top: 10px; }
+
     /* ================= WEBMAIL SCREEN ================= */
     #app-screen {
       display: flex;
@@ -1640,15 +1654,68 @@
           </div>
         </div>
 
+        <!-- ===== ADMIN: NHẬP MẬT KHẨU QUẢN TRỊ ===== -->
+        <div id="step-admin-login" class="auth-step hidden">
+          <div class="g-grid">
+            <div class="g-left">
+              <h1>Quản trị tài khoản</h1>
+              <p>Chỉ thầy/cô quản trị mới xem được danh sách này. Nhập mật khẩu của tài khoản admin@gmail.com.</p>
+            </div>
+            <div class="g-right">
+              <form onsubmit="submitAdminLogin(event)">
+                <div class="m-field">
+                  <input type="password" id="admin-pass-input" placeholder=" " required />
+                  <label for="admin-pass-input">Mật khẩu quản trị</label>
+                </div>
+                <label class="checkbox-row">
+                  <input type="checkbox" onchange="togglePassVis('admin-pass-input', this.checked)" />
+                  <span>Hiện mật khẩu</span>
+                </label>
+                <div id="err-admin-pass" class="g-error hidden"></div>
+                <div class="g-actions space-between">
+                  <button type="button" class="g-btn-text" onclick="showStep('step-login-email')">Quay lại đăng nhập</button>
+                  <button type="submit" class="g-btn-primary">Xem danh sách</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== ADMIN: DANH SÁCH TÀI KHOẢN ===== -->
+        <div id="step-admin" class="auth-step hidden">
+          <h1 style="font-size:28px;font-weight:400;margin-bottom:4px;">Danh sách tài khoản đã đăng ký</h1>
+          <p style="font-size:14px;color:var(--text-secondary);">Chỉ tính tài khoản trên máy/trình duyệt này. Học sinh đăng ký ở máy khác sẽ không hiện ở đây.</p>
+          <div class="admin-stats">
+            <div class="admin-stat"><b id="admin-total">0</b><span>Tổng tài khoản</span></div>
+            <div class="admin-stat"><b id="admin-students">0</b><span>Học sinh đã đăng ký (trừ 2 tài khoản mẫu)</span></div>
+            <div class="admin-stat"><b id="admin-ok">0</b><span>Mật khẩu đúng quy tắc</span></div>
+            <div class="admin-stat"><b id="admin-bad">0</b><span>Mật khẩu chưa đúng quy tắc</span></div>
+          </div>
+          <div class="admin-table-wrap">
+            <table class="admin-table">
+              <thead><tr><th>STT</th><th>Họ tên</th><th>Email</th><th>Ngày sinh</th><th>Giới tính</th><th>Mật khẩu</th><th>Mật khẩu đúng quy tắc?</th><th>Còn thiếu</th></tr></thead>
+              <tbody id="admin-table-body"></tbody>
+            </table>
+          </div>
+          <p class="admin-note">Quy tắc mật khẩu khi đăng ký: tối thiểu 8 ký tự, có ít nhất 1 chữ viết hoa, 1 chữ số, 1 ký tự đặc biệt, không dấu và không khoảng trắng. Tài khoản mẫu admin@gmail.com và banbe@gmail.com được tính trong tổng số nhưng không tính là học sinh.</p>
+          <div class="g-actions space-between">
+            <button type="button" class="g-btn-text" onclick="showStep('step-login-email')">Quay lại đăng nhập</button>
+            <span>
+              <button type="button" class="g-btn-text" onclick="toggleAdminPasswords(this)">Ẩn mật khẩu</button>
+              <button type="button" class="g-btn-text" onclick="renderAdmin()">Tải lại</button>
+              <button type="button" class="g-btn-primary" onclick="exportAdminCSV()">Tải danh sách (CSV)</button>
+            </span>
+          </div>
+        </div>
+
       </div>
     </div>
-
-    <div class="g-footer">
       <div>Tiếng Việt ▾</div>
       <div class="g-footer-links">
         <span>Trợ giúp</span>
         <span>Quyền riêng tư</span>
         <span>Điều khoản</span>
+        <span onclick="openAdmin()" style="color:var(--blue);font-weight:500;">Quản trị tài khoản</span>
       </div>
     </div>
   </div>
@@ -2162,6 +2229,83 @@
       document.getElementById('login-pass-input').value = '';
       showStep('step-login-pass');
       document.getElementById('login-pass-input').focus();
+    }
+
+    /* ================= ADMIN: QUẢN TRỊ TÀI KHOẢN ================= */
+    const ADMIN_EMAIL = 'admin@gmail.com';
+    const DEMO_EMAILS = ['admin@gmail.com', 'banbe@gmail.com'];
+    let adminPasswordsHidden = false;
+
+    function openAdmin() {
+      document.getElementById('app-screen').classList.add('hidden');
+      document.getElementById('auth-wrapper').classList.remove('hidden');
+      const inp = document.getElementById('admin-pass-input');
+      if (inp) inp.value = '';
+      showStep('step-admin-login');
+      if (inp) inp.focus();
+    }
+
+    function submitAdminLogin(e) {
+      e.preventDefault();
+      const admin = getUsers().find(u => u.email === ADMIN_EMAIL);
+      const pass = document.getElementById('admin-pass-input').value;
+      if (!admin || pass !== admin.password) {
+        return showError('err-admin-pass', 'Mật khẩu quản trị không chính xác.');
+      }
+      showError('err-admin-pass', '');
+      renderAdmin();
+      showStep('step-admin');
+    }
+
+    function passwordChecklist(pass) {
+      const r = evaluatePassword(pass || '');
+      const missing = [];
+      if (!r.len) missing.push('tối thiểu 8 ký tự');
+      if (!r.upper) missing.push('1 chữ viết hoa');
+      if (!r.num) missing.push('1 chữ số');
+      if (!r.asciiSpecial) missing.push('1 ký tự đặc biệt');
+      if (!r.noAccent) missing.push('không dấu/khoảng trắng');
+      return { ok: missing.length === 0, missing: missing.join(', ') || '—' };
+    }
+
+    function renderAdmin() {
+      const users = getUsers();
+      const students = users.filter(u => !DEMO_EMAILS.includes(u.email));
+      let okCount = 0;
+      const rows = users.map((u, i) => {
+        const c = passwordChecklist(u.password);
+        if (c.ok) okCount++;
+        const pw = adminPasswordsHidden ? '••••••••' : escapeHtml(u.password || '');
+        return `<tr><td>${i + 1}</td><td>${escapeHtml(u.name || '')}</td><td>${escapeHtml(u.email)}</td><td>${escapeHtml(u.dob || '')}</td><td>${escapeHtml(u.gender || '')}</td><td class="pw">${pw}</td><td class="${c.ok ? 'admin-ok' : 'admin-bad'}">${c.ok ? '✓ Đúng' : '✕ Chưa đúng'}</td><td>${escapeHtml(c.missing)}</td></tr>`;
+      }).join('');
+      document.getElementById('admin-total').textContent = users.length;
+      document.getElementById('admin-students').textContent = students.length;
+      document.getElementById('admin-ok').textContent = okCount;
+      document.getElementById('admin-bad').textContent = users.length - okCount;
+      document.getElementById('admin-table-body').innerHTML = rows || '<tr><td colspan="8">Chưa có tài khoản nào.</td></tr>';
+    }
+
+    function toggleAdminPasswords(btn) {
+      adminPasswordsHidden = !adminPasswordsHidden;
+      if (btn) btn.textContent = adminPasswordsHidden ? 'Hiện mật khẩu' : 'Ẩn mật khẩu';
+      renderAdmin();
+    }
+
+    function exportAdminCSV() {
+      const users = getUsers();
+      const head = ['STT', 'Ho ten', 'Email', 'Ngay sinh', 'Gioi tinh', 'Mat khau', 'Mat khau dung quy tac', 'Con thieu'];
+      const esc = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const lines = [head.map(esc).join(',')];
+      users.forEach((u, i) => {
+        const c = passwordChecklist(u.password);
+        lines.push([i + 1, u.name || '', u.email, u.dob || '', u.gender || '', u.password || '', c.ok ? 'Dung' : 'Chua dung', c.missing].map(esc).join(','));
+      });
+      const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'danh-sach-tai-khoan-gmail.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
 
     function submitLogin(e) {
