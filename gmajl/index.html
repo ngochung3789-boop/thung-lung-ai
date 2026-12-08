@@ -1698,6 +1698,19 @@
             </table>
           </div>
           <p class="admin-note">Quy tắc mật khẩu khi đăng ký: tối thiểu 8 ký tự, có ít nhất 1 chữ viết hoa, 1 chữ số, 1 ký tự đặc biệt, không dấu và không khoảng trắng. Tài khoản mẫu admin@gmail.com và banbe@gmail.com được tính trong tổng số nhưng không tính là học sinh.</p>
+          <div class="info-box" style="margin-top:14px;">
+            <div style="font-size:15px;font-weight:700;color:var(--text-primary);margin-bottom:8px;">Gửi tin nhắn đồng loạt</div>
+            <div style="font-size:13px;margin-bottom:8px;">Gửi 1 thư từ admin@gmail.com tới tất cả tài khoản đã đăng ký trên máy này (trừ tài khoản admin). Học sinh mở hộp thư của mình là thấy thư.</div>
+            <div class="m-field">
+              <input type="text" id="bulk-subject" placeholder=" " autocomplete="off" />
+              <label for="bulk-subject">Tiêu đề thư</label>
+            </div>
+            <div class="m-field">
+              <textarea id="bulk-body" rows="4" placeholder="Nội dung tin nhắn gửi cho cả lớp..." style="width:100%;border:1px solid var(--border-input);border-radius:8px;padding:12px;font-size:14px;font-family:inherit;resize:vertical;"></textarea>
+            </div>
+            <div id="bulk-result" style="font-size:13px;color:var(--success);margin-bottom:8px;"></div>
+            <button type="button" class="g-btn-primary" onclick="sendBulkMail()">Gửi cho tất cả tài khoản</button>
+          </div>
           <div class="g-actions space-between">
             <button type="button" class="g-btn-text" onclick="showStep('step-login-email')">Quay lại đăng nhập</button>
             <span>
@@ -2306,6 +2319,47 @@
       a.download = 'danh-sach-tai-khoan-gmail.csv';
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    function sendBulkMail() {
+      const recipients = getUsers().filter(u => u.email !== ADMIN_EMAIL);
+      const resultEl = document.getElementById('bulk-result');
+      const subject = document.getElementById('bulk-subject').value.trim();
+      const body = document.getElementById('bulk-body').value.trim();
+      if (!recipients.length) {
+        resultEl.style.color = 'var(--danger)';
+        resultEl.textContent = 'Chưa có tài khoản nào để gửi (ngoài tài khoản admin).';
+        return;
+      }
+      if (!subject || !body) {
+        resultEl.style.color = 'var(--danger)';
+        resultEl.textContent = 'Thầy nhập đủ tiêu đề và nội dung rồi bấm gửi.';
+        return;
+      }
+      const mails = getMails();
+      recipients.forEach(u => {
+        mails.unshift({
+          id: 'm_' + Date.now() + '_' + u.email,
+          from: ADMIN_EMAIL,
+          fromName: 'Quản trị Gmail',
+          to: u.email,
+          toName: u.name,
+          subject: subject,
+          bodyHtml: escapeHtml(body).replace(/\n/g, '<br>'),
+          bodyText: body,
+          attachments: [],
+          timestamp: Date.now(),
+          readByRecipient: false,
+          starredBy: [],
+          trashedBy: []
+        });
+      });
+      saveMails(mails);
+      resultEl.style.color = 'var(--success)';
+      resultEl.textContent = `Đã gửi cho ${recipients.length} tài khoản.`;
+      showToast(`Đã gửi thư cho ${recipients.length} tài khoản!`);
+      document.getElementById('bulk-subject').value = '';
+      document.getElementById('bulk-body').value = '';
     }
 
     function submitLogin(e) {
