@@ -2047,8 +2047,19 @@
       scheduleFbPush();
     }
 
+    /* Máy chủ Firebase không lưu được danh sách rỗng (ví dụ trashedBy: []) —
+       nên thư tải về từ máy chủ có thể thiếu các trường này. Chuẩn hóa ở đây
+       để danh sách thư không bao giờ vỡ vì thiếu trường. */
+    function normalizeMail(m) {
+      if (!m) return m;
+      if (!Array.isArray(m.trashedBy)) m.trashedBy = [];
+      if (!Array.isArray(m.starredBy)) m.starredBy = [];
+      if (!Array.isArray(m.attachments)) m.attachments = [];
+      return m;
+    }
+
     function getMails() {
-      return JSON.parse(localStorage.getItem(STORAGE_MAILS) || '[]');
+      return JSON.parse(localStorage.getItem(STORAGE_MAILS) || '[]').map(normalizeMail);
     }
 
     function saveMails(mails) {
@@ -2144,6 +2155,7 @@
       var changed = false;
       remote.forEach(function (rm) {
         if (!rm || !rm.id) return;
+        normalizeMail(rm);
         if (!map[rm.id]) { map[rm.id] = rm; changed = true; }
         else if ((rm.timestamp || 0) > (map[rm.id].timestamp || 0)) { map[rm.id] = rm; changed = true; }
       });
@@ -2784,12 +2796,12 @@
         const isRec = m.to === me || m.cc === me;
         const isSend = m.from === me;
         if (!isRec && !isSend) return false;
-        const trashed = m.trashedBy.includes(me);
+        const trashed = (m.trashedBy || []).includes(me);
         if (folder === 'trash') return trashed;
         if (trashed) return false;
         if (folder === 'inbox') return isRec;
         if (folder === 'sent') return isSend;
-        if (folder === 'starred') return m.starredBy.includes(me);
+        if (folder === 'starred') return (m.starredBy || []).includes(me);
         return false;
       }).sort((a, b) => b.timestamp - a.timestamp);
     }
@@ -2842,7 +2854,7 @@
       listEl.innerHTML = '';
       mails.forEach(m => {
         const unread = (m.to === currentUser.email || m.cc === currentUser.email) && !m.readByRecipient;
-        const starred = m.starredBy.includes(currentUser.email);
+        const starred = (m.starredBy || []).includes(currentUser.email);
         const party = currentFolder === 'sent' ? `Đến: ${m.toName || m.to}` : (m.fromName || m.from);
         const hasAttach = m.attachments && m.attachments.length > 0;
 
@@ -2882,8 +2894,8 @@
     function renderMailDetail(id) {
       const mail = getMails().find(m => m.id === id);
       if (!mail) return closeDetail();
-      const trashed = mail.trashedBy.includes(currentUser.email);
-      const starred = mail.starredBy.includes(currentUser.email);
+      const trashed = (mail.trashedBy || []).includes(currentUser.email);
+      const starred = (mail.starredBy || []).includes(currentUser.email);
 
       let attachHtml = '';
       if (mail.attachments && mail.attachments.length > 0) {
