@@ -2067,7 +2067,9 @@
        Bấm chuông). Rules chỉ mở nhánh "hd3-bai4" nên dữ liệu Gmail nằm dưới
        nhánh hd3-bai4/gmail-v5. Tài khoản + thư lưu chung trên mạng: sang máy
        khác vẫn thấy. Mất mạng vẫn dùng được trên máy này, có mạng lại tự đồng bộ.
-       Tệp đính kèm giới hạn 5MB (chặn ngay lúc chọn tệp). Tệp chỉ lưu 7 ngày:
+       Tệp đính kèm giới hạn 25MB (chặn ngay lúc chọn tệp). Tệp tới 5MB đồng
+       bộ cả nội dung, sang máy khác vẫn tải được; tệp trên 5MB chỉ lưu trong
+       kho của máy đã gửi, sang máy khác chỉ thấy tên tệp. Tệp chỉ lưu 7 ngày:
        thư quá 7 ngày sẽ tự xóa nội dung tệp đính kèm, chỉ còn tên tệp và
        nội dung thư — không lưu lâu ngày. */
     var FIREBASE_CONFIG = {
@@ -2101,6 +2103,7 @@
       if (!m.attachments || !m.attachments.length) return m;
       var atts = m.attachments.map(function (a) {
         if (a.dataUrl && a.dataUrl.length > 7000000) return { name: a.name, size: a.size, type: a.type, dataUrl: '', tooLarge: true };
+        if (!a.dataUrl) return { id: a.id, name: a.name, size: a.size, type: a.type, large: !!a.large, expired: !!a.expired };
         return a;
       });
       var out = {}; for (var k in m) out[k] = m[k]; out.attachments = atts; return out;
@@ -2206,7 +2209,9 @@
         if (!m.attachments || !m.attachments.length) return;
         if ((m.timestamp || 0) > limit) return;
         m.attachments.forEach(function (a) {
+          if (a.id) idbDelete(a.id);
           if (a.dataUrl) { a.dataUrl = ''; a.expired = true; changed = true; }
+          else if (!a.expired) { a.expired = true; changed = true; }
         });
       });
       if (changed) {
@@ -2886,6 +2891,17 @@
           const isImg = att.type && att.type.startsWith('image/');
           const ext = (att.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
           if (!att.dataUrl) {
+            if (att.large) {
+              return `
+                <a class="attach-card" id="attcard_${escapeHtml(att.id)}" href="javascript:void(0)" download="${escapeHtml(att.name)}" title="Tệp lớn — chỉ tải được trên máy đã gửi">
+                  <div class="attach-thumb">${escapeHtml(ext)}</div>
+                  <div style="overflow:hidden;">
+                    <div style="font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(att.name)}</div>
+                    <div class="att-note" style="font-size:11px;color:var(--text-secondary);">${formatBytes(att.size)} • Đang tải…</div>
+                  </div>
+                </a>
+              `;
+            }
             return `
               <div class="attach-card" title="Tệp đã hết hạn lưu (quá 7 ngày)">
                 <div class="attach-thumb">${escapeHtml(ext)}</div>
@@ -2947,6 +2963,7 @@
           </button>
         </div>
       `;
+      fillLargeAttachments(mail);
     }
 
     function closeDetail() {
@@ -3062,18 +3079,90 @@
       document.execCommand('insertHTML', false, `<br><br><span style="color:#5f6368;">--<br><b>${escapeHtml(currentUser.name)}</b><br>${escapeHtml(currentUser.email)}</span>`);
     }
 
+    /* Tệp lớn (trên 5MB, tới 25MB): trình duyệt không chứa nổi trong bộ nhớ
+       thường nên lưu riêng vào kho IndexedDB của máy này, không đồng bộ sang
+       máy khác. Tệp chỉ lưu 7 ngày rồi tự xóa. */
+    var idbPromise = null;
+    function idbOpen() {
+      if (idbPromise) return idbPromise;
+      idbPromise = new Promise(function (resolve, reject) {
+        var req = indexedDB.open('gmail_v5_files', 1);
+        req.onupgradeneeded = function () { req.result.createObjectStore('files'); };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error); };
+      });
+      return idbPromise;
+    }
+    function idbPut(id, dataUrl) {
+      return idbOpen().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var tx = db.transaction('files', 'readwrite');
+          tx.objectStore('files').put(dataUrl, id);
+          tx.oncomplete = resolve; tx.onerror = function () { reject(tx.error); };
+        });
+      });
+    }
+    function idbGet(id) {
+      return idbOpen().then(function (db) {
+        return new Promise(function (resolve, reject) {
+          var req = db.transaction('files', 'readonly').objectStore('files').get(id);
+          req.onsuccess = function () { resolve(req.result || null); };
+          req.onerror = function () { reject(req.error); };
+        });
+      }).catch(function () { return null; });
+    }
+    function idbDelete(id) {
+      idbOpen().then(function (db) {
+        db.transaction('files', 'readwrite').objectStore('files').delete(id);
+      }).catch(function () { /* kho chưa mở được: bỏ qua */ });
+    }
+    /* Sau khi mở thư, nạp nội dung tệp lớn từ kho của máy này vào thẻ tải. */
+    function fillLargeAttachments(mail) {
+      (mail.attachments || []).forEach(function (att) {
+        if (!att.large || att.dataUrl || !att.id) return;
+        var card = document.getElementById('attcard_' + att.id);
+        if (!card) return;
+        idbGet(att.id).then(function (dataUrl) {
+          var note = card.querySelector('.att-note');
+          if (!dataUrl) {
+            if (note) note.textContent = formatBytes(att.size) + ' • Chỉ tải được trên máy đã gửi';
+            return;
+          }
+          card.href = dataUrl;
+          var thumb = card.querySelector('.attach-thumb');
+          if (thumb && att.type && att.type.startsWith('image/')) {
+            var img = document.createElement('img');
+            img.className = 'attach-thumb'; img.src = dataUrl; img.alt = '';
+            thumb.replaceWith(img);
+          }
+          if (note) note.textContent = formatBytes(att.size) + ' • Tải xuống';
+        });
+      });
+    }
+
     /* File Attachments */
     function handleFilesSelected(fileList) {
       const files = Array.from(fileList);
       files.forEach(file => {
-        if (file.size > 5 * 1024 * 1024) {
-          showToast(`Tệp "${file.name}" vượt quá 5MB (giới hạn gửi).`);
+        if (file.size > 25 * 1024 * 1024) {
+          showToast(`Tệp "${file.name}" vượt quá 25MB (giới hạn gửi).`);
           return;
         }
+        const attId = 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
         const reader = new FileReader();
         reader.onload = (ev) => {
+          if (file.size > 5 * 1024 * 1024) {
+            /* Tệp lớn: chỉ lưu nội dung vào kho của máy này, không đồng bộ. */
+            idbPut(attId, ev.target.result).then(function () {
+              pendingAttachments.push({ id: attId, name: file.name, size: file.size, type: file.type, large: true });
+              renderComposeAttachments();
+            }).catch(function () {
+              showToast(`Không lưu được tệp "${file.name}" trên máy này.`);
+            });
+            return;
+          }
           pendingAttachments.push({
-            id: 'att_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            id: attId,
             name: file.name,
             size: file.size,
             type: file.type,
@@ -3102,7 +3191,7 @@
       box.innerHTML = pendingAttachments.map(att => `
         <div class="file-chip">
           <span class="file-chip-name" title="${escapeHtml(att.name)}">${escapeHtml(att.name)}</span>
-          <span class="file-chip-size">(${formatBytes(att.size)})</span>
+          <span class="file-chip-size">(${formatBytes(att.size)}${att.large ? ' • chỉ tải được trên máy này' : ''})</span>
           <button type="button" class="file-chip-rm" title="Xóa tệp" onclick="removeAttachment('${att.id}')">✕</button>
         </div>
       `).join('');
