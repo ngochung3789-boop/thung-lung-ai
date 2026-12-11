@@ -56,6 +56,8 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 #hud-pha-le{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:19; /* GIAN CACH (08/12): doi tu phai/bottom:210 xuong giua-duoi/bottom:40 — o vi tri cu pill bi bien xanh de 5px + hint (dai 149px) de 24px, chu tim/diem mo di khong doc duoc; cho moi: duoi hint 10px, khong cham joystick (x<=168) hay ctrl-hint (x>=558) */background:rgba(46,26,94,.9);color:#fff;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap}
 #btn-ra-san-btn{position:fixed;right:12px;top:100px;z-index:50;display:none;padding:10px 16px;font-size:16px;border-radius:14px;white-space:nowrap} /* GIAN CACH (08/12): top:100 (cu 60) — top:60 de nut xanh len hang 2 topbar, che nut 'Huong dan' (anh 6-A1-2); top:100 nam ngay duoi topbar 2 hang, khong cham #hud-ngay-dem (top:162) */
 #btn-ve-san{position:fixed;right:12px;top:100px;z-index:50;display:none;padding:10px 16px;font-size:16px;border-radius:14px;white-space:nowrap} /* THUNG LUNG (10/12): cung cho voi nut Ra san (2 nut khong bao gio hien cung luc) */
+#btn-sang-thung-lung{position:fixed;right:12px;top:212px;z-index:51;display:none;padding:12px 17px;font-size:16px;border:2px solid rgba(255,255,255,.92);border-radius:15px;white-space:nowrap;color:#fff;background:linear-gradient(135deg,#0F766E,#0284C7);box-shadow:0 6px 22px rgba(2,132,199,.42)} /* SANG THUNG LUNG AI (11/12): nut lon ro khi o thung lung, duoi HUD ngay/dem */
+#btn-sang-thung-lung:hover{filter:brightness(1.1)}
 #thong-bao-vt{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:45;background:rgba(11,18,32,.92);color:#fff;padding:14px 20px;border-radius:16px;font-weight:800;font-size:17px;display:none;text-align:center;max-width:86vw;box-shadow:0 6px 24px rgba(0,0,0,.4)}
 #mui-ten{display:inline-block;margin-right:6px;color:#FDE047}
 #mui-ten svg{vertical-align:-2px}
@@ -143,6 +145,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
   #btn-mo-cua{bottom:210px}
   #btn-ra-san-btn{top:118px;right:8px;bottom:auto;white-space:nowrap}
   #btn-ve-san{top:118px;right:8px;bottom:auto;white-space:nowrap} /* THUNG LUNG (10/12) */
+  #btn-sang-thung-lung{top:212px;right:8px;bottom:auto;white-space:nowrap;font-size:14px;padding:10px 13px}
   #la-ban{bottom:112px;font-size:13px} /* LOT 16 (a): doi tu bottom:212 xuong bottom:112 — bottom:212 dat la-ban o y114-148, bi HUD sieu-pham (x12-295, y118-208) che trai + panel ngay/dem che phai; bottom:112 dat la-ban o y214-248: duoi HUD sieu-pham (het y208), tren nut cam ung (y262+), khong cham hint (y164-202); HUD pha-le khong bao gio hien cung la-ban (pha-le chi trong vien tuong, la-ban an khi do) */
 }
 @media (max-height:430px){ #huong-dan-hien{bottom:215px} /* GIAN CACH (08/12): man hinh thap — bien xanh ve 215 de khoi de len topbar 2 hang (topbar het ~y90 o 360px) — KHONG doi nut Ra san len 56: o 360px nut len 56 lai de len nut 'Huong dan: Bat' o hang 2 topbar (thu dot 6, da hoan); nut top:100 chi de goc bien xanh, loi huong dan van doc bang giong noi */ }
@@ -179,6 +182,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 <div id="hud-ngay-dem"><span id="nd-ten">☀️ Buổi sáng</span><button id="btn-chuyen-nhanh" type="button" title="Chuyển nhanh sang buổi tiếp theo">🌇 Hoàng hôn</button><button id="btn-dung-chu-ky" type="button" title="Dừng / chạy lại chu kỳ ngày đêm">⏸ Dừng</button></div>
 <button id="btn-ra-san-btn" class="btn green"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6v-2h6V5h-6V3zM10.2 16.2 12.3 14H3v-2h9.3l-2.1-2.2L11.6 8l5.4 5-5.4 5-1.4-1.8z"/></svg> Ra sân trường</button>
 <button id="btn-ve-san" class="btn green">🏡 Về sân</button> <!-- THUNG LUNG (10/12): chi hien khi dang o thung lung -->
+<button id="btn-sang-thung-lung" class="btn" type="button">🌿 Sang Thung Lũng AI ↗</button> <!-- SANG THUNG LUNG AI (11/12): mo trang that o tab moi -->
 <div id="thong-bao-vt"></div>
 
 <div id="joystick"><div id="stick"></div></div>
@@ -356,6 +360,18 @@ const ZONES = [
 ];
 const YARD = {xMin:-48, xMax:48, zMin:-24, zMax:36};
 function dangOThungLung(){ return !state.inVienTuong && state.z > 36; } // THUNG LUNG (10/12): dang dung o khu thung lung phia nam san (qua cong nam z=36)
+const URL_THUNG_LUNG_AI_THAT = 'https://ngochung3789-boop.github.io/thung-lung-ai/cua-mo-bang-giong-thay-v5.html?v=nut-video'; // SANG THUNG LUNG AI (11/12): dung nguyen URL thay gui, giu ?v=nut-video
+const CONG_SANG_THUNG_LUNG = {x:0, z:76.2, banKinh:5.4}; // cong lon cuoi loi da; chi bam E moi sang, di ngang khong tu chuyen trang
+function ganCongSangThungLung(){ return dangOThungLung() && Math.hypot(state.x - CONG_SANG_THUNG_LUNG.x, state.z - CONG_SANG_THUNG_LUNG.z) <= CONG_SANG_THUNG_LUNG.banKinh; }
+function moThungLungAiThat(nguon){
+  if(!dangOThungLung()) return false;
+  state.lanMoThungLungAiThat = {url:URL_THUNG_LUNG_AI_THAT, nguon:nguon || 'nut', luc:Date.now()}; // moc kiem thu URL tuyet doi
+  let cuaSoMoi = null;
+  try{ cuaSoMoi = window.open(URL_THUNG_LUNG_AI_THAT, '_blank'); }catch(e){}
+  if(cuaSoMoi){ try{ cuaSoMoi.opener = null; }catch(e){} return true; }
+  window.location.assign(URL_THUNG_LUNG_AI_THAT); // du phong dang tin cay neu trinh duyet chan tab moi
+  return true;
+}
 
 /* ---------- Nội dung trò chơi Cửa 1 (theo KHBD Bài 1 lớp 8) ---------- */
 const CAU_CHOT = "Máy thay được việc, không thay được người.";
@@ -520,6 +536,7 @@ function amDurCua(file, loai){
   }
   if(loai === 'intro'){ for(var k in INTRO_DUR){ if(file && file.indexOf(INTRO_AUDIO[k].split('/').pop()) >= 0) return INTRO_DUR[k]; } return 14; }
   if(file && file.indexOf('huongdan-khu48') >= 0) return HUONGDAN_KHU48.dur;
+  if(file && file.indexOf('huongdan-sang-thunglung') >= 0) return HUONGDAN_SANG_THUNGLUNG.dur; // SANG THUNG LUNG AI (11/12)
   if(file && file.indexOf('huongdan-thunglung') >= 0) return HUONGDAN_THUNGLUNG.dur; // THUNG LUNG (10/12)
   return 8;
 }
@@ -529,7 +546,7 @@ function amThanhChoVaoHang(file, loai, doan, sanSangLuc, opt){
   if(opt.thayTheCungLoai){ amHangDoi = amHangDoi.filter(function(it){ if(it.loai === loai && it.doan === doan){ it.ketThuc = performance.now(); it.ok = false; it.biHuy = true; return false; } return true; }); }
   var item = {file:file, loai:loai, doan:(doan == null ? 0 : doan), sanSangLuc: sanSangLuc || performance.now(),
     dur: (opt.dur || amDurCua(file, loai) || 8) * 1000,
-    dieuKien: opt.dieuKien || null, id: (amThanhChoVaoHang._id = (amThanhChoVaoHang._id || 0) + 1),
+    dieuKien: opt.dieuKien || null, khiPhat: opt.khiPhat || null, id: (amThanhChoVaoHang._id = (amThanhChoVaoHang._id || 0) + 1),
     batDau:null, ketThuc:null, ok:false, biCat:false, biHuy:false};
   amLichSu.push(item);
   var pl = state.phieuLuu;
@@ -568,6 +585,7 @@ function amThanhBom(){
     if(it.loai === 'intro') amGioiThieu = a;
     if(it.loai === 'huongdan') amHuongDan = a;
     it.batDau = performance.now();
+    if(it.khiPhat) it.khiPhat(); // SANG THUNG LUNG AI (11/12): banner chi hien khi file that su toi luot trong hang doi
     a.addEventListener('ended', function(){ ketThucPhat(false); });
     a.addEventListener('error', function(){ ketThucPhat(false); });
     var p = a.play();
@@ -686,6 +704,15 @@ function phatHuongDanThungLung(){ // THUNG LUNG (10/12): phat 1 lan / 1 phien kh
   // HANG DOI (07/12): xep sau am dang phat, chi phat khi van o thung lung (neu da ve san thi bo)
   amThanhChoVaoHang(HUONGDAN_THUNGLUNG.file, 'huongdan', -2, performance.now(),
     {dur: HUONGDAN_THUNGLUNG.dur, dieuKien: function(){ return dangOThungLung(); }});
+  return true;
+}
+const HUONGDAN_SANG_THUNGLUNG = {file: 'audio/huongdan-sang-thunglung.mp3', dur: 14.56,
+  text: 'Cổng lớn màu xanh ở cuối lối đá sẽ đưa các bạn sang Thung Lũng AI thật. Hãy đi tới gần cổng, rồi bấm phím E. Các bạn cũng có thể bấm nút Sang Thung Lũng AI ở góc phải màn hình. Game bốn mươi tám cửa vẫn ở lại trong trang này nhé.'};
+function phatHuongDanSangThungLung(){ // SANG THUNG LUNG AI (11/12): giong nu Bac 1 thu truoc, 1 lan/phien khi di sau vao thung lung
+  const hienChu = function(){ hienHuongDan(HUONGDAN_SANG_THUNGLUNG.text); setTimeout(function(){ anHuongDan(); }, HUONGDAN_SANG_THUNGLUNG.dur * 1000 + 500); };
+  if(!huongDanBat || !state.sound){ hienChu(); return false; }
+  amThanhChoVaoHang(HUONGDAN_SANG_THUNGLUNG.file, 'huongdan', -2, performance.now(),
+    {dur: HUONGDAN_SANG_THUNGLUNG.dur, dieuKien: function(){ return dangOThungLung(); }, khiPhat: hienChu});
   return true;
 }
 function phatHuongDanKhu48(){
@@ -982,6 +1009,11 @@ function daLatTex(rx, ry){
     g.fillStyle = mauDa[(x + y * 3) % 4];
     g.fillRect(x * 64 + 2, y * 64 + 2, 60, 60);
   }
+  for(let y = 0; y < 4; y++) for(let x = 0; x < 4; x++){ // DO HOA 11/12: mep sang + hat da co dinh, duong co chieu sau ma khong them vat
+    g.fillStyle = 'rgba(255,255,255,.34)'; g.fillRect(x*64 + 3, y*64 + 3, 58, 3); g.fillRect(x*64 + 3, y*64 + 3, 3, 58);
+    g.fillStyle = 'rgba(120,105,78,.18)';
+    [[15,20],[39,13],[25,45],[51,38],[9,54]].forEach(([dx,dy],i)=>{ g.beginPath(); g.arc(x*64 + ((dx + x*7 + y*11) % 56) + 4, y*64 + ((dy + x*13 + y*5) % 56) + 4, 1.4 + (i % 2), 0, Math.PI*2); g.fill(); });
+  }
   g.strokeStyle = 'rgba(0,0,0,0.16)'; g.lineWidth = 2; // DO-HOA-DEP-HON: ron gach ro hon
   for(let i = 0; i <= 4; i++){ g.beginPath(); g.moveTo(i*64, 0); g.lineTo(i*64, 256); g.stroke(); g.beginPath(); g.moveTo(0, i*64); g.lineTo(256, i*64); g.stroke(); }
   const tx = new THREE.CanvasTexture(c);
@@ -1032,6 +1064,8 @@ function textTexture(lines, w, h, bg, fg, sub){
   g.fillStyle=bg; g.fillRect(0,0,w,h);
   const _gr = g.createLinearGradient(0,0,0,h); _gr.addColorStop(0,'rgba(255,255,255,0.10)'); _gr.addColorStop(1,'rgba(0,0,0,0.14)'); g.fillStyle=_gr; g.fillRect(0,0,w,h); // DO-HOA-DEP-HON: nen bien co chieu sau
   g.strokeStyle='rgba(0,0,0,.25)'; g.lineWidth=6; g.strokeRect(4,4,w-8,h-8);
+  g.strokeStyle='rgba(255,255,255,.34)'; g.lineWidth=2; g.strokeRect(11,11,w-22,h-22); // DO HOA 11/12: vien sang trong bien, doc ro hon tren TV
+  g.fillStyle='rgba(255,255,255,.20)'; g.fillRect(0,0,w,Math.max(3,h*.035));
   g.fillStyle=fg; g.textAlign='center'; g.textBaseline='middle';
   g.shadowColor='rgba(0,0,0,0.45)'; g.shadowBlur=Math.max(2, Math.round(h*0.03)); g.shadowOffsetY=Math.max(1, Math.round(h*0.02)); // DO-HOA-DEP-HON: bong do chu
   function fitFont(text, maxW, startFs, weight){
@@ -1065,7 +1099,7 @@ function textTexture(lines, w, h, bg, fg, sub){
   if(sub){ const fs3 = fitFont(sub, maxW, Math.round(h*0.11), 700);
     g.font=`700 ${fs3}px 'Be Vietnam Pro', sans-serif`; g.fillStyle=fg; g.fillText(sub, w/2, h*0.88); }
   g.shadowColor='transparent'; g.shadowBlur=0; g.shadowOffsetY=0;
-  const t=new THREE.CanvasTexture(c); t.anisotropy=4; t.colorSpace=THREE.SRGBColorSpace; return t;
+  const t=new THREE.CanvasTexture(c); t.anisotropy=8; t.colorSpace=THREE.SRGBColorSpace; return t; // DO HOA 11/12: chu bien net hon khi nhin cheo
 }
 /* Biển tên trường HẠ THẤP xuống mặt tường (y=7.0) để nhìn từ sân đọc đủ chữ,
    không bị cắt nửa trên như khi gắn lên mái */
@@ -1417,11 +1451,63 @@ lamCay(40, 28, 1.3, 0xEF4444); // cay phuong goc dong-nam, tan do, cao 1,3 lan
   });
   // Den doc loi
   dungDen({x:-3.5, z:46, parent:gTL}); dungDen({x:3.5, z:54, parent:gTL}); dungDen({x:-3.5, z:64, parent:gTL}); dungDen({x:3.5, z:72, parent:gTL});
-  // Dai ngam cuoi loi: san tron + 2 ghe + bien
-  const dai = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, 0.3, 24), mat(0xB08968, 0.9));
-  dai.position.set(0, 0.15, 74); dai.receiveShadow = true; gTL.add(dai);
-  lamGhe(-2.2, 74, Math.PI/2, 0x8B5A2B, gTL); lamGhe(2.2, 74, -Math.PI/2, 0x8B5A2B, gTL);
-  dungBien({x:0, z:70, ry:Math.PI, lines:[{t:'ĐÀI NGẮM THUNG LŨNG AI'}, {t:'Ngắm cảnh • Thư giãn'}], bg:'#14532D', w:6, h:2, parent:gTL});
+  /* DO HOA + SANG THUNG LUNG AI (11/12): cau go qua suoi, bot nuoc/la sen,
+     dom sang dan duong va cong lon cuoi loi. Moi vat trang tri nam ngoai
+     mep loi 5 m hoac sat dat; cong khong co va cham va khong tu chuyen trang. */
+  const goSang = mat(0xB7793F, 0.82), goToi = mat(0x6B4423, 0.9);
+  for(let i = 0; i < 9; i++) box(5.4, 0.16, 0.58, i % 2 ? goSang : mat(0xC98B4B, 0.82), 0, 0.13, 55.2 + i*0.7, gTL); // mat cau go tren suoi
+  [-2.85, 2.85].forEach(x=>{
+    box(0.16, 0.14, 6.8, goToi, x, 0.92, 58, gTL);
+    [54.9, 56.7, 58.5, 60.3, 61.1].forEach(z=>box(0.14, 0.9, 0.14, goToi, x, 0.48, z, gTL));
+  });
+  [[-19,56.2],[-11,59.8],[-6,56.6],[7,59.6],[13,56.3],[20,59.7]].forEach(([x,z],i)=>{
+    const la = new THREE.Mesh(new THREE.CircleGeometry(i % 2 ? 0.72 : 0.55, 18), mat(i % 2 ? 0x2F9E63 : 0x3DBB74, 0.72));
+    la.rotation.x = -Math.PI/2; la.position.set(x, 0.075, z); la.receiveShadow = true; gTL.add(la);
+    if(i % 2 === 0) sph(0.17, new THREE.MeshStandardMaterial({color:0xF9A8D4, emissive:0xDB2777, emissiveIntensity:0.22, roughness:0.55}), x + 0.18, 0.18, z, gTL);
+  });
+  [[-22,58.5,3.8],[-15,57.2,2.8],[-8,59.2,2.3],[8,57.1,2.5],[16,59.1,3.2],[23,57.5,3.6]].forEach(([x,z,w])=>{
+    const bot = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.13), new THREE.MeshBasicMaterial({color:0xE0F7FF, transparent:true, opacity:0.72, depthWrite:false}));
+    bot.rotation.x = -Math.PI/2; bot.rotation.z = (x % 5) * 0.025; bot.position.set(x, 0.085, z); gTL.add(bot);
+  });
+  [42, 48, 52, 64, 69].forEach((z,i)=>{ // dom sang thap 2 ben, dan mat ve cong ma khong chen loi
+    [-3.05, 3.05].forEach(x=>sph(0.13, new THREE.MeshStandardMaterial({color:0xA7F3D0, emissive:i % 2 ? 0x0EA5E9 : 0x10B981, emissiveIntensity:1.15, roughness:0.25}), x, 0.18, z, gTL));
+  });
+  // Dai ngam: san tron 2 lop + ghe tach ra hai ben; bien dai dua sang trai de khong che cong moi
+  const dai = new THREE.Mesh(new THREE.CylinderGeometry(4.25, 4.45, 0.3, 28), mat(0xB08968, 0.9));
+  dai.position.set(0, 0.15, 73.2); dai.receiveShadow = true; gTL.add(dai);
+  const vienDai = new THREE.Mesh(new THREE.TorusGeometry(4.18, 0.09, 8, 40), mat(0xD6A94A, 0.5, 0.18));
+  vienDai.rotation.x = Math.PI/2; vienDai.position.set(0, 0.32, 73.2); gTL.add(vienDai);
+  lamGhe(-5.6, 72.5, Math.PI/2, 0x8B5A2B, gTL); lamGhe(5.6, 72.5, -Math.PI/2, 0x8B5A2B, gTL);
+  dungBien({x:-9.5, z:69.5, ry:Math.PI + 0.32, lines:[{t:'ĐÀI NGẮM'}, {t:'Ngắm cảnh • Thư giãn'}], bg:'#14532D', w:4.8, h:1.7, parent:gTL});
+  // Cong lon sang trang Thung Lung AI that, giua cuoi loi da (0, 76.2)
+  const gCongThat = new THREE.Group(); gCongThat.name = 'cong-sang-thung-lung-ai-that'; gCongThat.position.set(CONG_SANG_THUNG_LUNG.x, 0, CONG_SANG_THUNG_LUNG.z); gTL.add(gCongThat);
+  const daXanh = mat(0x0F766E, 0.48, 0.08), daSau = mat(0x134E4A, 0.58, 0.05), vangCong = mat(0xE7B94F, 0.38, 0.28);
+  [-4.25, 4.25].forEach(x=>{
+    box(1.15, 0.55, 1.15, daSau, x, 0.28, 0, gCongThat);
+    box(0.78, 5.7, 0.78, daXanh, x, 3.1, 0, gCongThat);
+    box(1.08, 0.34, 1.08, vangCong, x, 6.08, 0, gCongThat);
+    sph(0.34, new THREE.MeshStandardMaterial({color:0xBAE6FD, emissive:0x0284C7, emissiveIntensity:1.25, roughness:0.18}), x, 6.58, 0, gCongThat);
+    box(0.14, 4.7, 0.08, new THREE.MeshStandardMaterial({color:0xA7F3D0, emissive:0x10B981, emissiveIntensity:0.9, roughness:0.3}), x + (x < 0 ? 0.46 : -0.46), 3.05, -0.42, gCongThat);
+  });
+  box(9.7, 0.62, 0.72, daSau, 0, 6.15, 0, gCongThat);
+  box(9.95, 0.16, 0.82, vangCong, 0, 6.54, 0, gCongThat);
+  const texCongThat = textTexture([{t:'SANG THUNG LŨNG AI'}, {t:'TỚI GẦN RỒI BẤM PHÍM E'}], 1024, 256, '#075985', '#FFFFFF');
+  const bienCongThat = new THREE.Mesh(new THREE.PlaneGeometry(8.7, 1.85), new THREE.MeshBasicMaterial({map:texCongThat}));
+  bienCongThat.position.set(0, 5.12, -0.43); bienCongThat.rotation.y = Math.PI; gCongThat.add(bienCongThat); // mat nhin ve san (nguoi choi di tu z nho toi)
+  const bienCongThatSau = new THREE.Mesh(new THREE.PlaneGeometry(8.7, 1.85), new THREE.MeshBasicMaterial({map:texCongThat}));
+  bienCongThatSau.position.set(0, 5.12, 0.43); gCongThat.add(bienCongThatSau);
+  const manCong = new THREE.Mesh(new THREE.PlaneGeometry(7.45, 4.15),
+    new THREE.MeshBasicMaterial({color:0x38BDF8, transparent:true, opacity:0.16, side:THREE.DoubleSide, depthWrite:false}));
+  manCong.position.set(0, 2.18, 0.08); gCongThat.add(manCong);
+  [2.55, 1.72].forEach((r,i)=>{
+    const vong = new THREE.Mesh(new THREE.TorusGeometry(r, i ? 0.045 : 0.07, 8, 48),
+      new THREE.MeshStandardMaterial({color:i ? 0xA7F3D0 : 0x7DD3FC, emissive:i ? 0x059669 : 0x0284C7, emissiveIntensity:1.05, roughness:0.22, transparent:true, opacity:0.88}));
+    vong.position.set(0, 2.35, -0.05 - i*0.08); gCongThat.add(vong);
+  });
+  const vongDat = new THREE.Mesh(new THREE.RingGeometry(2.7, 3.18, 48),
+    new THREE.MeshBasicMaterial({color:0x34D399, transparent:true, opacity:0.62, side:THREE.DoubleSide, depthWrite:false}));
+  vongDat.rotation.x = -Math.PI/2; vongDat.position.set(0, 0.075, -1.2); gCongThat.add(vongDat);
+  const haoCong = taoSpritePhatSang(0x38BDF8, 8.5); haoCong.material.opacity = 0.28; haoCong.position.set(0, 3.1, -0.35); gCongThat.add(haoCong);
 })();
 
 
@@ -1499,6 +1585,7 @@ function dungDen(o){ // B11 #5: den duong — cot + qua cau emissive + sprite ph
   cyl(0.09, 0.12, cao, mat(0x475569, 0.5, 0.5), 0, cao/2, 0, g);
   const bongDen = sph(0.28, new THREE.MeshStandardMaterial({color:0xFEF9C3, emissive:o.mauAnh ?? 0xFDE047, emissiveIntensity:1.2}), 0, cao + 0.1, 0, g);
   const sp = taoSpritePhatSang(o.mauAnh ?? 0xFDE047, 2.5); sp.position.set(0, cao + 0.1, 0); g.add(sp);
+  const chaoDen = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.34, 18), mat(0x334155, 0.48, 0.35)); chaoDen.position.set(0, cao + 0.48, 0); chaoDen.castShadow = true; g.add(chaoDen); // DO HOA 11/12: chao den dung chung
   g.userData.bong = bongDen; g.userData.sang = sp; // LOT 15: den san sang dan khi toi (chu ky ngay/dem)
   g.position.set(o.x, 0, o.z); (o.parent || scene).add(g); return g;
 }
@@ -1506,6 +1593,8 @@ function dungBien(o){ // B11 #6: bien 2 mat (truoc/sau nhu lamBienCua) + 2 chan 
   const w = o.w ?? 4.6, h = o.h ?? 1.8;
   const g = new THREE.Group();
   const tex = textTexture(o.lines, 512, 200, o.bg || '#0B1220', o.fg || '#FFFFFF', o.sub);
+  box(w + 0.18, h + 0.18, 0.08, mat(0x5B3A20, 0.78), 0, 0, 0, g); // DO HOA 11/12: lung go cho bien dung chung, het cam giac tam giay mong
+  box(w + 0.28, 0.10, 0.14, mat(0xD6A94A, 0.55, 0.12), 0, h/2 + 0.12, 0, g); // nep vang tren bien
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map:tex}));
   m.position.set(0, 0, 0.06); g.add(m);
   const m2 = m.clone(); m2.rotation.y = Math.PI; m2.position.z = -0.06; g.add(m2);
@@ -7362,6 +7451,7 @@ window.GAME12.sieuPham = {
 const keys = {};
 addEventListener('keydown', e=>{
   keys[e.key.toLowerCase()] = true;
+  if(e.key.toLowerCase()==='e' && !e.repeat && !state.gameOpen && ganCongSangThungLung()){ moThungLungAiThat('phim-E'); return; } // SANG THUNG LUNG AI (11/12): chi khi dung gan cong va chu dong bam E
   if(e.key.toLowerCase()==='e' && !state.gameOpen){ if(state.hanhDongBai2 && state.inVienTuong){ hanhDongBamE(); return; } if(state.canBay && state.phieuLuu && state.phieuLuu.ma === '9.A1.1' && state.inVienTuong){ hanhDongBamE(); return; } if(state.leoMay && state.phieuLuu && state.phieuLuu.ma === '6.A1.2' && state.phieuLuu.doanHienTai === 1 && state.inVienTuong){ phieuLuuDuDay(); return; } moCuaGanNhat(); }
   if(e.code==='Space'){ e.preventDefault(); SP.nhayDangGiu = true; // LOT 15: giu Space = luon (ca leo may/thap — nhanNhay chi goi o san; chan phim lap de giu Space khong kich nhay ba lien tuc)
     if(state.canBay){ if(!e.repeat) canBayNhay(); } else if(state.leoMay){ if(!e.repeat) leoNhay(); } else if(state.thapTuDuy){ if(!e.repeat) thapNhay(); } else if(!e.repeat){ nhanNhay(); } } // LOT 3: THAP TU DUY — Space nhay leo thap (thuong + doi + lon nhao)
@@ -7516,6 +7606,7 @@ function cuaGanNhat(){
 }
 function capNhatHint(){
   const bvs = document.getElementById('btn-ve-san'); if(bvs) bvs.style.display = (state.mode==='choi' && dangOThungLung()) ? 'block' : 'none'; // THUNG LUNG (10/12): nut Ve san chi hien khi dang o thung lung
+  const bst = document.getElementById('btn-sang-thung-lung'); if(bst) bst.style.display = (state.mode==='choi' && dangOThungLung()) ? 'block' : 'none'; // SANG THUNG LUNG AI (11/12): thay dung chuot duoc o bat ky dau trong thung lung
   if(state.dangTimThe){
     hintEl.style.display='block';
     if(state.canBay){ hintEl.innerHTML = chuGoiYCanBay(); btnMoCua.style.display='none'; return; } // BAN CAN BAY: goi y bay + cau hoi tang hien tai
@@ -7625,7 +7716,9 @@ function capNhatHint(){
   if(state.gameOpen || state.mode!=='choi'){ hintEl.style.display='none'; btnMoCua.style.display='none'; return; }
   if(dangOThungLung()){ // THUNG LUNG (10/12): o thung lung thi hint ve san, khong hint cua
     hintEl.style.display='block';
-    hintEl.textContent = '🌿 Thung lũng AI — đi dạo ngắm cảnh nhé! Muốn về sân thì đi qua cổng ở giữa, hoặc bấm nút "Về sân" ở góc phải.';
+    hintEl.textContent = ganCongSangThungLung()
+      ? '🌿 Đã tới cổng lớn — bấm phím E để sang Thung Lũng AI thật ở tab mới. Game 48 cửa vẫn ở lại trang này!'
+      : '🌿 Thung lũng AI — cổng lớn màu xanh ở cuối lối đá. Tới gần rồi bấm E, hoặc bấm nút "Sang Thung Lũng AI" ở góc phải.';
     btnMoCua.style.display='none';
     return;
   }
@@ -7893,6 +7986,7 @@ document.getElementById('btn-ve-san').addEventListener('click', ()=>{ // THUNG L
   if(!dangOThungLung()) return;
   state.x = 0; state.z = 32; state.ry = Math.PI; state.camYawAbs = Math.PI; phatSFX('ting');
 });
+document.getElementById('btn-sang-thung-lung').addEventListener('click', ()=>{ moThungLungAiThat('nut-tren-man-hinh'); }); // SANG THUNG LUNG AI (11/12)
 /* ---------- SVG HUD (dot 2): tim/sao/quai ve bang SVG noi tuyen, net moi co man hinh ---------- */
 const SVG_TIM_DO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#EF4444"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 const SVG_TIM_XAM = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#94A3B8"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/><path d="M12 4 L10 10 L14 13 L11 20" stroke="#475569" stroke-width="1.6" fill="none"/></svg>';
@@ -19385,6 +19479,7 @@ function animate(){
   if(state.mode === 'choi' && !state.inVienTuong && !state.daGioiThieuKhu48 && myChar && Math.hypot(state.x - 4.5, state.z - 26.5) < 6){ state.daGioiThieuKhu48 = true; phatGioiThieuKhu48(); phatHuongDanKhu48(); }
   /* THUNG LUNG (10/12): lan dau vao thung lung (z > 38) thi phat loi huong dan thung lung 1 lan / 1 phien */
   if(state.mode === 'choi' && !state.inVienTuong && !state.daHuongDanThungLung && myChar && state.z > 38){ state.daHuongDanThungLung = true; phatHuongDanThungLung(); }
+  if(state.mode === 'choi' && !state.inVienTuong && !state.daHuongDanSangThungLung && myChar && state.z > 50){ state.daHuongDanSangThungLung = true; phatHuongDanSangThungLung(); } // SANG THUNG LUNG AI (11/12): xep sau loi thung lung trong cung hang doi
   /* Camera */
   if(state.mode === 'xem' || xemThay){
     camera.position.lerp(new THREE.Vector3(0, 45, 55), Math.min(1, dt*2));
