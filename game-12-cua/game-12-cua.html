@@ -7352,8 +7352,9 @@ window.GAME12.sieuPham = {
 /* ---------- Lăn chuột ZOOM (09/12) ---------- */
   let CAM_ZOOM = 1; // 0,55 = gan nhat, 1,7 = xa nhat; mac dinh 1 — ap dung moi cua qua ham camera dung chung
   addEventListener('wheel', e=>{
-    if(state.mode !== 'choi' || state.gameOpen) return; // chi zoom khi dang choi, khong cuon trang overlay
-    if(e.target && e.target.closest && e.target.closest('.overlay, #topbar, #teacher-panel, #hud-sieu-pham, #hud-ngay-dem')) return; // con tro tren panel thi khong zoom
+    if(state.mode !== 'choi') return; // SUA 9.A1.1 (11/12): bang gioi thieu/bang hoi dang mo van zoom duoc; truoc day gameOpen chan han nen thay lan chuot khong thay camera doi
+    const vungCuon = e.target && e.target.closest ? e.target.closest('.card, #teacher-panel') : null;
+    if(vungCuon && vungCuon.scrollHeight > vungCuon.clientHeight + 1 && ((e.deltaY > 0 && vungCuon.scrollTop + vungCuon.clientHeight < vungCuon.scrollHeight - 1) || (e.deltaY < 0 && vungCuon.scrollTop > 0))) return; // the dai con cuon duoc theo dung huong lan thi cuon noi dung; het duong cuon / lan tren nen bang thi zoom camera
     e.preventDefault();
     CAM_ZOOM = Math.max(0.55, Math.min(1.7, CAM_ZOOM * (e.deltaY > 0 ? 1.12 : 1 / 1.12))); // lan xuong = ra xa, lan len = lai gan
   }, {passive:false});
@@ -16115,12 +16116,13 @@ function xayPhieuLuu(ma){
     // Sự vật + cột mốc từng đoạn
     for(var i9 = 0; i9 < 5; i9++){
       var tam9 = canBayTamTang(i9);
+      var ySan9 = i9 * CAN_BAY.caoTang; // SUA 9.A1.1 (11/12): san choi cua doan o do cao an toan, khong treo su vat/cong cao hon nguoi 3 m
       var sv9 = phieuLuuDungSuVat(nhom, ma, i9);
-      sv9.position.set(tam9.x + 5.2, tam9.y, tam9.z); // GIAN CACH (08/12): +3,4 -> +5,2
-      pl.suVat.push({group:sv9, x:tam9.x + 5.2, y:tam9.y, z:tam9.z});
-      var moc9 = leoLamCotMoc(nhom, tam9.x - 8.0, tam9.y + 0.6, tam9.z + 2, 'Đoạn ' + (i9 + 1) + '/5', DOAN_PHIEU_LUU_DATA[ma][i9].kyNang); // BOCUC (09/12): -6,8 -> -8,0, z+2 — bien ra truoc vong cong doan, cong khong che nua
+      sv9.position.set(tam9.x + 5.2, ySan9, tam9.z); // GIAN CACH (08/12): +3,4 -> +5,2
+      pl.suVat.push({group:sv9, x:tam9.x + 5.2, y:ySan9, z:tam9.z});
+      var moc9 = leoLamCotMoc(nhom, tam9.x - 8.0, ySan9 + 0.6, tam9.z + 2, 'Đoạn ' + (i9 + 1) + '/5', DOAN_PHIEU_LUU_DATA[ma][i9].kyNang); // BOCUC (09/12): -6,8 -> -8,0, z+2 — bien ra truoc vong cong doan, cong khong che nua
       pl.moc.push(moc9);
-      phieuLuuHieuUngCong(tam9.x, tam9.y, tam9.z, 'cổng đoạn ' + (i9 + 1) + ' — 9.A1.1');
+      phieuLuuHieuUngCong(tam9.x, ySan9, tam9.z, 'cổng đoạn ' + (i9 + 1) + ' — 9.A1.1');
     }
   }
   phieuLuuVaoDoan(0);
@@ -16624,9 +16626,16 @@ function capNhatLaiXe7a12(dt, t){
     if(HT_7A12.robotDenMat){ const doSang = ganDungNgay ? 0xEF4444 : 0x22C55E; HT_7A12.robotDenMat.color.setHex(doSang); HT_7A12.robotDenMat.emissive.setHex(doSang); HT_7A12.robotDenMat.emissiveIntensity = ganDungNgay ? 1.6 + Math.sin(t*8)*0.8 : 1.2; }
   }
 }
-const CAN_BAY = {caoTang:3.0, v0:15, g:22, tamX:0, tamZ:-8, topY:15}; // topY = so tang*3,0 — batDauCanBay9a11 tinh lai theo so cau (5 tang thi 15)
-const CANBAY_LUAT = 'Đứng trên bàn cân khổng lồ bay giữa trời — nhảy (Space / nút NHẢY) lên đĩa cân mang phương án cân bằng! Đúng thì cân bằng, bay lên cao hơn (+10 điểm); sai thì đĩa chìm, bàn cân nghiêng, rơi xuống mất 1 tim. Né chướng ngại vật bay tới. Bay hết 5 tầng là tới bàn cân vàng trên đỉnh.';
+const CAN_BAY = {caoTang:3.0, v0:15, g:22, tamX:0, tamZ:-8, topY:15, sanNuaRong:8.5, sanLui:7.5, sanTien:11.5}; // SUA 9.A1.1 (11/12): san troi 17 x 19 m quanh tam an toan (lui 7,5 m, tien 11,5 m) thay vung do ban kinh 2,0 m // topY = so tang*3,0 — batDauCanBay9a11 tinh lai theo so cau (5 tang thi 15)
+const CANBAY_LUAT = 'Đi bộ bằng WASD trên sàn cân rộng giữa trời tới đĩa cân mang phương án cân bằng; Space vẫn nhảy được, lăn chuột để zoom gần/xa. Đúng thì cân bằng và cả sàn bay lên cao hơn (+10 điểm); sai thì đĩa chìm, bàn cân nghiêng và mất 1 tim. Qua hết 5 đoạn là tới bàn cân vàng trên đỉnh.';
 function canBayLaCua9a11(bai){ return !!bai && maChinhCuaBai(bai) === '9.A1.1'; }
+function canBayTrongSanDo(can, x, z){ // SUA 9.A1.1 (11/12): mot nguon su that cho hinh san nhin thay + vat ly do nguoi
+  return !!can && Math.abs(x - can.anToan.x) <= CAN_BAY.sanNuaRong && z >= can.anToan.z - CAN_BAY.sanTien && z <= can.anToan.z + CAN_BAY.sanLui;
+}
+function canBayKepDiBoTrongSan(can){ // dang dung tren san thi dung lai o mep ro rang, khong roi roi bi luoi keo ve tam; nhay len (trenDat=false) van bay tu do
+  state.x = Math.max(can.anToan.x - CAN_BAY.sanNuaRong, Math.min(can.anToan.x + CAN_BAY.sanNuaRong, state.x));
+  state.z = Math.max(can.anToan.z - CAN_BAY.sanTien, Math.min(can.anToan.z + CAN_BAY.sanLui, state.z));
+}
 function canBayLamQuaCan(parent, x, y, z){
   const g = new THREE.Group(); g.position.set(x, y, z); g.scale.setScalar(0.8); // DO-HOA-DOT-TIEP-2 (09/12): qua can nho lai cho can doi voi dia da gian
   sph(0.42, new THREE.MeshStandardMaterial({color:0x334155, roughness:0.4, metalness:0.5}), 0, 0.35, 0, g);
@@ -16643,7 +16652,7 @@ function canBayDungTang(i){
   const can = state.canBay, bai = state.bai; if(!can || !bai) return;
   const thu = bai.thu_thach[i]; if(!thu) return;
   const tam = canBayTamTang(i); // HANH TRINH: tam tang tien dan ve phia bac (z giam 4 m/tang)
-  const y = tam.y;
+  const y = can.anToanY; // SUA 9.A1.1 (11/12): dia dap an nam CUNG san rong voi nguoi choi — di WASD toi duoc; ban cu dia cao hon san 3 m va san chi do r=2,0 m nen di khoi tam la roi/keo ve lien tuc
   const n = thu.lua_chon.length;
   // Dia dap an xep thanh vong cung huong ve phia truoc (-z, huong bay cua hanh trinh), khong tron quanh truc nua — nhay xa nhat ~5,4 m, van trong tam nhay (v0=15)
   const gocs = n === 2 ? [-0.95, 0.95] : [-1.05, 0, 1.05]; // DO-HOA-DOT-TIEP-2 (09/12): gian them — tam may ke cach ~4,0-4,3 m (3 lua chon) / ~7,0 m (2 lua chon), lon hon duong kinh may nhin thay ~3,4 m nen het cham nhau; nhay tu mep may nen van toi duoc
@@ -16676,7 +16685,7 @@ function canBayDungChuNgai(i){
   const n = thu.lua_chon.length;
   const sai = thu.lua_chon[(thu.dap_an + 1) % n]; // phuong an lech bay toi — chuong ngai vat cua tang nay
   const tamCN = canBayTamTang(i); // HANH TRINH: drone bay ngang qua duong bay o tang hien tai
-  const g = new THREE.Group(); g.position.set(-20, (i + 1) * CAN_BAY.caoTang + 1.4, tamCN.z); // MAP RONG (08/12): drone chuong ngai vat bay ngang rong hon (-14 -> -20)
+  const g = new THREE.Group(); g.position.set(-20, can.anToanY + 3.2, tamCN.z); // SUA 9.A1.1 (11/12): drone bay tren san choi hien tai, khong treo theo tang cu // MAP RONG (08/12): drone chuong ngai vat bay ngang rong hon (-14 -> -20)
   const bang = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.3), new THREE.MeshBasicMaterial({map:textTexture([{t:'⚠️ CHƯỚNG NGẠI VẬT', big:true}, {t:leoRutGon(sai, 26), big:false}], 512, 220, '#7F1D1D', '#FFFFFF'), transparent:true, side:THREE.DoubleSide})); // LOT 16 (e): bien chuong ngai vat thu nho x0,75 (4,2x1,7 -> 3,2x1,3)
   bang.position.y = 0.4; g.add(bang);
   box(1.4, 0.3, 1.0, mat(0x334155, 0.6), 0, -0.7, 0, g); // than drone
@@ -16715,6 +16724,18 @@ function batDauCanBay9a11(bai){
   state.gioiHanMap = {xMin:-12, xMax:12, zMin:-34, zMax:4}; // HANH TRINH: kep doc duong bay tu xuat phat (z=-8) toi dinh (z=-28), khoi di lac xuong dat — MAP RONG (08/12)
   const can = {anToanY:0, anToan:{x:CAN_BAY.tamX, z:CAN_BAY.tamZ}, trenDat:true, dangRoi:false, choPhanHoi:null, soLanRoi:0, doCaoMax:0, tang:[], tatCa:[], chim:[], dangDung:null, thongBao:'', thongBaoDen:0, nghieng:0, nghiengMucTieu:0.12, chuongNgai:null, namBay:null, namBayT:0, hatT:0, votTayT:0, coPhe:[]}; // LOT 2: nam vang bay len + hat sang + vo tay 2 phe
   state.canBay = can;
+  // SUA 9.A1.1 (11/12): SAN TROI RONG 17 x 19 m, nhom rieng KHONG nghieng theo ban can.
+  // Hinh nhin thay khop dung canBayTrongSanDo(): x tam±8,5; z tam-11,5..tam+7,5 (tam san lech -2 m ve phia truoc).
+  const sanDo = new THREE.Group(); sanDo.name = 'san-do-rong-9a11'; sanDo.position.set(CAN_BAY.tamX, 0, CAN_BAY.tamZ);
+  const matSanDo = new THREE.MeshStandardMaterial({map:daLatTex(6, 7), roughness:0.95});
+  box(CAN_BAY.sanNuaRong * 2, 0.22, CAN_BAY.sanTien + CAN_BAY.sanLui, matSanDo, 0, -0.07, (CAN_BAY.sanLui - CAN_BAY.sanTien) / 2, sanDo);
+  box(3.4, 0.045, CAN_BAY.sanTien + CAN_BAY.sanLui - 0.4, mat(0xDBEAFE, 0.8), 0, 0.055, (CAN_BAY.sanLui - CAN_BAY.sanTien) / 2, sanDo); // loi giua sang, doc huong di
+  const matVienSan = new THREE.MeshStandardMaterial({color:0xF59E0B, roughness:0.45, metalness:0.25, emissive:0x92400E, emissiveIntensity:0.35});
+  box(CAN_BAY.sanNuaRong * 2 + 0.18, 0.16, 0.18, matVienSan, 0, 0.05, -CAN_BAY.sanTien, sanDo);
+  box(CAN_BAY.sanNuaRong * 2 + 0.18, 0.16, 0.18, matVienSan, 0, 0.05, CAN_BAY.sanLui, sanDo);
+  box(0.18, 0.16, CAN_BAY.sanTien + CAN_BAY.sanLui, mat(0xEA580C, 0.55), -CAN_BAY.sanNuaRong, 0.05, (CAN_BAY.sanLui - CAN_BAY.sanTien) / 2, sanDo); // mep trai cam = doi moi
+  box(0.18, 0.16, CAN_BAY.sanTien + CAN_BAY.sanLui, mat(0x2563EB, 0.55), CAN_BAY.sanNuaRong, 0.05, (CAN_BAY.sanLui - CAN_BAY.sanTien) / 2, sanDo); // mep phai xanh = an toan
+  mapHienTai.add(sanDo); can.sanDo = sanDo;
   // Dia ban can bay (san dung): dia vang + thanh can + 2 dia nho 2 ben — bay len theo tung tang
   const san = new THREE.Group(); san.position.set(CAN_BAY.tamX, 0, CAN_BAY.tamZ);
   const dia = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.25, 28), new THREE.MeshStandardMaterial({color:0xD97706, roughness:0.4, metalness:0.4, emissive:0x92400E, emissiveIntensity:0.3}));
@@ -16752,6 +16773,7 @@ function batDauCanBay9a11(bai){
   if(canCu){ // LOT 19: choi lai — xoa ca san/dinh/robot/dia tang cu (truoc day chi xoa trangTri nen dia tang cu van noi giua troi)
     if(canCu.trangTri) huyNhomBai2(canCu.trangTri);
     if(canCu.san) huyNhomBai2(canCu.san);
+    if(canCu.sanDo) huyNhomBai2(canCu.sanDo); // SUA 9.A1.1 (11/12): choi lai thi bo san rong cu
     if(canCu.dinh) huyNhomBai2(canCu.dinh.group);
     if(canCu.robot) huyNhomBai2(canCu.robot);
     if(canCu.mocDau) huyNhomBai2(canCu.mocDau);
@@ -16907,10 +16929,12 @@ function canBayHienPhanHoi(dung, giaiThich){
       can.anToan = {x:tamVuaQua.x, z:tamVuaQua.z};
       state.x = tamVuaQua.x; state.z = tamVuaQua.z; state.y = can.anToanY; state.vy = 0; state.leoTrenDat = true;
       if(can.san){ can.san.position.y = can.anToanY; can.san.position.x = tamVuaQua.x; can.san.position.z = tamVuaQua.z; } // dia len ngay toi do cao moi — khoi roi roi moi gap dia
+      if(can.sanDo) can.sanDo.position.set(tamVuaQua.x, can.anToanY, tamVuaQua.z); // SUA 9.A1.1 (11/12): ca san rong bay len cung doan moi
       can.nghiengMucTieu = 0.12;
       canBayDungTang(state.thuIdx); capNhatHUDChung();
     } else {
       can.nghiengMucTieu = 0.12;
+      state.x = can.anToan.x; state.z = can.anToan.z; state.y = can.anToanY; state.vy = 0; state.leoTrenDat = true; can.trenDat = true; can.dangRoi = false; // SUA 9.A1.1 (11/12): choi lai tu tam san, khong dung san dia sai vua dung lai nen khong bi cham dap an ngay
       canBayXoaTang(state.thuIdx); canBayDungTang(state.thuIdx); capNhatHUDChung(); // bay lai tang do: dia moi, dap an moi vi tri
     }
   });
@@ -16931,7 +16955,7 @@ function chuGoiYCanBay(){
   if(state.phieuLuu && state.phieuLuu.ma === '9.A1.1' && !state.phieuLuu.kyNang[state.thuIdx]){
     goiKyNang = '<br>' + escHtml(['🛩️ Bấm E để lên máy bay tới quảng trường!', '🪢 Bấm E để bám dây đu qua vực!', '🤖 Bấm E để bay bằng AI cùng robot Lucky!', '🐰 Bấm E để nhảy đôi qua bệ cân nhỏ!', '🚌 Bấm E để lên xe buýt về đích!'][state.thuIdx]);
   }
-  return (goalC ? escHtml(goalC) + '<br>' : '') + escHtml('⚖️ Cân ' + i + '/' + n + ' — Cao ' + (state.y || 0).toFixed(1) + 'm • Đã đi ' + Math.round(state.thuIdx * 3.9) + 'm — Nhảy (Space) lên đĩa cân có phương án cân bằng, né chướng ngại vật bay tới!') + '<br>' + escHtml('📋 ' + thu.text) + goiKyNang + gan;
+  return (goalC ? escHtml(goalC) + '<br>' : '') + escHtml('⚖️ Cân ' + i + '/' + n + ' — Cao ' + (state.y || 0).toFixed(1) + 'm • Đã đi ' + Math.round(state.thuIdx * 3.9) + 'm — Đi WASD trên sàn cân rộng tới đĩa có phương án cân bằng (Space nhảy, lăn chuột zoom gần/xa)!') + '<br>' + escHtml('📋 ' + thu.text) + goiKyNang + gan;
 }
 function capNhatCanBay(dt, t){
   const can = state.canBay; if(!can || !state.bai || !state.inVienTuong) return;
@@ -16980,7 +17004,9 @@ function capNhatCanBay(dt, t){
     (can.coPhe || []).forEach((co, i)=>{ co.position.y = 2.3 + Math.abs(Math.sin(t*6 + i))*0.25*k; co.rotation.z = Math.sin(t*6 + i)*0.2*k; });
     if(can.votTayT <= 0){ (can.coPhe || []).forEach(co=>{ co.position.y = 2.3; co.rotation.z = 0; }); }
   }
+  if(can.sanDo) can.sanDo.position.set(can.anToan.x, can.anToanY, can.anToan.z); // SUA 9.A1.1 (11/12): san nhin thay luon khop vung do vat ly
   if(state.gameOpen || !state.dangTimThe){ if(myChar) myChar.position.set(state.x, state.y || 0, state.z); return; }
+  if(can.trenDat) canBayKepDiBoTrongSan(can); // SUA 9.A1.1 (11/12): di bo toi mep thi dung o mep; chi nhay/hoat anh moi ra khoi san duoc
   // --- VAT LY ROI THAT: vy -= g*dt; dap dia khi roi xuong cat mat dia / dia ban can ---
   const yTruoc = state.y;
   state.vy -= CAN_BAY.g * dt;
@@ -16998,8 +17024,8 @@ function capNhatCanBay(dt, t){
         if(kc < c.r*0.95 && yTruoc >= c.y - 0.05 && state.y <= c.y && kc < kcNho){ daDap = c; kcNho = kc; } // dap xuong dia GAN NHAT (nhu leo may run14: dia dap an gan nhau, vung dap chong nhau)
       }
     }
-    // dia ban can (san): dap xuong duoc neu roi ve dung tam ban can
-    if(!daDap && can.san && Math.hypot(state.x - can.anToan.x, state.z - can.anToan.z) < 2.0 && yTruoc >= can.anToanY - 0.05 && state.y <= can.anToanY){ // HANH TRINH: dia ban can o vi tri an toan hien tai (di chuyen doc duong bay), khong con o truc cu
+    // SUA 9.A1.1 (11/12): toan bo san troi 17 x 19 m do nguoi, khong con chi ban kinh 2,0 m quanh tam
+    if(!daDap && can.sanDo && canBayTrongSanDo(can, state.x, state.z) && yTruoc >= can.anToanY - 0.05 && state.y <= can.anToanY){
       daDap = {y:can.anToanY, loai:'san', idx:-1};
     }
   }
@@ -19367,7 +19393,7 @@ function animate(){
     /* Camera TỰ XOAY THEO NGƯỜI: nhân vật đang di chuyển và người chơi không kéo camera
        thì camYawAbs từ từ xoay về hướng nhân vật đang quay mặt (ry), theo đường ngắn nhất.
        Đang kéo camera thì tắt; nhả tay xong chờ 1,5 s mới bật lại để kịp ngắm hướng muốn xem. */
-    if(state.moving && !state.gameOpen && !dangKeoCam && now - state.camKeoXongLuc > 1500){
+    if(state.moving && !state.canBay && !state.gameOpen && !dangKeoCam && now - state.camKeoXongLuc > 1500){ // SUA 9.A1.1 (11/12): trong cua can bay KHONG tu duoi huong nhan vat — WASD tinh theo camera, camera lai duoi huong di thi giu S/A/D se quay vong; giu goc camera on dinh (keo chuot van xoay tay duoc)
       let d = state.ry - state.camYawAbs;
       while(d > Math.PI) d -= Math.PI*2; while(d < -Math.PI) d += Math.PI*2;
       state.camYawAbs += d * Math.min(1, dt*1.2);
