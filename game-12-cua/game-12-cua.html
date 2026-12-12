@@ -53,11 +53,15 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 #touch-btns .tbtn{width:80px;height:80px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(255,255,255,.22);color:#fff;font-weight:900;font-size:13px;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 2px 10px rgba(0,0,0,.3);touch-action:none;cursor:pointer}
 #la-ban{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:19;background:rgba(11,18,32,.85);color:#fff;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap}
 #fade{position:fixed;inset:0;background:#0B1220;opacity:0;transition:opacity .6s;pointer-events:none;z-index:60}
+#xuyen-cong{position:fixed;inset:0;background:radial-gradient(circle at 50% 55%,#FFFFFF 0%,#A7F3D0 34%,#0EA5E9 68%,#075985 100%);opacity:0;transition:opacity .65s ease-in;pointer-events:none;z-index:90;display:flex;align-items:center;justify-content:center;color:#075985;font-weight:900;font-size:30px;letter-spacing:.5px;text-shadow:0 1px 0 rgba(255,255,255,.8)} /* XUYEN CONG (11/12 dem): anh sang nuot man hinh khi di xuyen cong sang Thung Lung AI */
 #hud-pha-le{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);z-index:19; /* GIAN CACH (08/12): doi tu phai/bottom:210 xuong giua-duoi/bottom:40 — o vi tri cu pill bi bien xanh de 5px + hint (dai 149px) de 24px, chu tim/diem mo di khong doc duoc; cho moi: duoi hint 10px, khong cham joystick (x<=168) hay ctrl-hint (x>=558) */background:rgba(46,26,94,.9);color:#fff;padding:8px 14px;border-radius:999px;font-weight:800;font-size:14px;display:none;box-shadow:0 4px 16px rgba(0,0,0,.3);white-space:nowrap}
 #btn-ra-san-btn{position:fixed;right:12px;top:100px;z-index:50;display:none;padding:10px 16px;font-size:16px;border-radius:14px;white-space:nowrap} /* GIAN CACH (08/12): top:100 (cu 60) — top:60 de nut xanh len hang 2 topbar, che nut 'Huong dan' (anh 6-A1-2); top:100 nam ngay duoi topbar 2 hang, khong cham #hud-ngay-dem (top:162) */
 #btn-ve-san{position:fixed;right:12px;top:100px;z-index:50;display:none;padding:10px 16px;font-size:16px;border-radius:14px;white-space:nowrap} /* THUNG LUNG (10/12): cung cho voi nut Ra san (2 nut khong bao gio hien cung luc) */
 #btn-sang-thung-lung{position:fixed;right:12px;top:212px;z-index:51;display:none;padding:12px 17px;font-size:16px;border:2px solid rgba(255,255,255,.92);border-radius:15px;white-space:nowrap;color:#fff;background:linear-gradient(135deg,#0F766E,#0284C7);box-shadow:0 6px 22px rgba(2,132,199,.42)} /* SANG THUNG LUNG AI (11/12): nut lon ro khi o thung lung, duoi HUD ngay/dem */
 #btn-sang-thung-lung:hover{filter:brightness(1.1)}
+#zoom-nut{position:fixed;right:12px;top:272px;z-index:51;display:none;flex-direction:column;gap:8px} /* ZOOM (11/12 dem): 2 nut + / - duoi nut Sang Thung Lung (top:212, cao ~46px), khong che HUD ngay/dem (162) hay nut Ve san (100) */
+#zoom-nut button{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.92);background:rgba(11,18,32,.85);color:#fff;font-size:24px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);font-family:inherit}
+#zoom-nut button:hover{background:#0284C7}
 #thong-bao-vt{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:45;background:rgba(11,18,32,.92);color:#fff;padding:14px 20px;border-radius:16px;font-weight:800;font-size:17px;display:none;text-align:center;max-width:86vw;box-shadow:0 6px 24px rgba(0,0,0,.4)}
 #mui-ten{display:inline-block;margin-right:6px;color:#FDE047}
 #mui-ten svg{vertical-align:-2px}
@@ -177,12 +181,14 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 <button id="btn-hanh-dong" class="btn green">👆 Bấm E để làm</button>
   <button id="btn-mo-cua" class="btn green"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6v-2h6V5h-6V3zM10.2 16.2 12.3 14H3v-2h9.3l-2.1-2.2L11.6 8l5.4 5-5.4 5-1.4-1.8z"/></svg> Mở cửa Bài 1</button>
 <div id="fade"></div>
+<div id="xuyen-cong">🌿 Thung Lũng AI…</div> <!-- XUYEN CONG (11/12 dem) -->
 <div id="hud-pha-le"><span id="hud-tim"><svg width="18" height="18" viewBox="0 0 24 24" fill="#EF4444"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="#EF4444"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><svg width="18" height="18" viewBox="0 0 24 24" fill="#EF4444"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></span> • <span class="hud-diem"><svg width="18" height="18" viewBox="0 0 24 24" fill="#FDE047"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg> <span id="hud-diem-so">0</span> điểm</span> • <svg width="18" height="18" viewBox="0 0 24 24" fill="#C084FC"><path d="M12 2C7 2 3 6 3 11v8l2.6-2.2L8 19l2-2.4L12 19l2-2.4L16 19l2.4-2.2L21 19v-8c0-5-4-9-9-9z"/><circle cx="8.6" cy="10.5" r="1.7" fill="#fff"/><circle cx="15.4" cy="10.5" r="1.7" fill="#fff"/></svg> Quái <span id="hud-quai-so">1</span>/9</div>
 <div id="hud-sieu-pham"><div>⚡ Năng lượng <span id="sp-nl-so">100</span> • Cấp <span id="sp-cap">0</span></div><div class="sp-bar"><i id="sp-nl-bar"></i></div><div class="sp-icons"><span class="sp-ic" id="sp-ic-bay" title="Bay — giữ Space / giữ NHẢY"><svg viewBox="0 0 24 24" fill="#7DD3FC"><path d="M3 20 Q7 6 21 4 Q16 12 12 13 Q17 15 15 17 Q11 17 9 18 Q6 20 3 20Z"/></svg>BAY</span><span class="sp-ic" id="sp-ic-nhay" title="Nhảy đôi + lộn nhào — bấm Space 2 lần"><svg viewBox="0 0 24 24" fill="none" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14l6-6 6 6"/><path d="M6 20l6-6 6 6"/></svg>NHẢY ĐÔI</span><span class="sp-ic" id="sp-ic-dash" title="Lao nhanh — phím F / nút DASH"><svg viewBox="0 0 24 24" fill="#FACC15"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>LAO</span><span class="sp-ic" id="sp-ic-an" title="Tàng hình 1,5 giây — phím V / nút ẨN"><svg viewBox="0 0 24 24" fill="#C4B5FD"><path d="M12 2a7 7 0 0 0-7 7v11l2.5-2 2.5 2 2-2 2 2 2.5-2 2.5 2V9a7 7 0 0 0-7-7z"/><circle cx="9.5" cy="10" r="1.4" fill="#0B1220"/><circle cx="14.5" cy="10" r="1.4" fill="#0B1220"/></svg>ẨN</span><span class="sp-ic" id="sp-ic-luon" title="Lượn — sau nhảy đôi, giữ Space / giữ NHẢY để lượn chậm, bay ngang nhanh"><svg viewBox="0 0 24 24" fill="#E0F2FE"><path d="M2 18 Q7 5 22 3 Q16 11 12 12 Q17 14 15 16 Q11 16 9 17 Q5 19 2 18Z"/></svg>LƯỢN</span><span class="sp-ic" id="sp-ic-nhayba" title="Nhảy ba — bấm Space lần 3 khi còn trên không sau nhảy đôi, cao thêm ~1,5 m"><svg viewBox="0 0 24 24" fill="none" stroke="#F0ABFC" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l7-7 7 7"/><path d="M5 17l7-7 7 7"/><path d="M5 22l7-7 7 7"/></svg>NHẢY BA</span></div></div>
 <div id="hud-ngay-dem"><span id="nd-ten">☀️ Buổi sáng</span><button id="btn-chuyen-nhanh" type="button" title="Chuyển nhanh sang buổi tiếp theo">🌇 Hoàng hôn</button><button id="btn-dung-chu-ky" type="button" title="Dừng / chạy lại chu kỳ ngày đêm">⏸ Dừng</button></div>
 <button id="btn-ra-san-btn" class="btn green"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6v-2h6V5h-6V3zM10.2 16.2 12.3 14H3v-2h9.3l-2.1-2.2L11.6 8l5.4 5-5.4 5-1.4-1.8z"/></svg> Ra sân trường</button>
 <button id="btn-ve-san" class="btn green">🏡 Về sân</button> <!-- THUNG LUNG (10/12): chi hien khi dang o thung lung -->
-<button id="btn-sang-thung-lung" class="btn" type="button">🌿 Sang Thung Lũng AI ↗</button> <!-- SANG THUNG LUNG AI (11/12): mo trang that o tab moi -->
+<button id="btn-sang-thung-lung" class="btn" type="button">🌿 Sang Thung Lũng AI</button> <!-- XUYEN CONG (11/12 dem): nut du phong cho chuot; cach chinh la di thang xuyen cong -->
+<div id="zoom-nut"><button id="btn-zoom-gan" type="button" title="Zoom gần lại (lăn chuột xuống)">+</button><button id="btn-zoom-xa" type="button" title="Zoom ra xa (lăn chuột lên)">−</button></div> <!-- ZOOM (11/12 dem): thay bam chuot duoc khi chieu TV -->
 <div id="thong-bao-vt"></div>
 
 <div id="joystick"><div id="stick"></div></div>
@@ -192,7 +198,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
   <button class="tbtn nho" id="btn-dash" type="button"><span class="ico"><svg viewBox="0 0 24 24" fill="#FACC15"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></span><span>DASH</span></button>
   <button class="tbtn nho" id="btn-an" type="button"><span class="ico"><svg viewBox="0 0 24 24" fill="#C4B5FD"><path d="M12 2a7 7 0 0 0-7 7v11l2.5-2 2.5 2 2-2 2 2 2.5-2 2.5 2V9a7 7 0 0 0-7-7z"/><circle cx="9.5" cy="10" r="1.4" fill="#0B1220"/><circle cx="14.5" cy="10" r="1.4" fill="#0B1220"/></svg></span><span>ẨN</span></button>
 </div>
-<div id="ctrl-hint">⌨️ Di chuyển: WASD / mũi tên • Chạy: Shift • Mở cửa: E • Nhảy: Space • Giữ NHẢY để BAY • Nhảy 2 lần: NHẢY SIÊU CAO + LỘN NHÀO • F: LAO NHANH • V: TÀNG HÌNH • Nhảy 3 lần: NHẢY BA • Giữ NHẢY sau nhảy đôi: LƯỢN • Lăn chuột: ZOOM gần/xa</div>
+<div id="ctrl-hint">⌨️ Di chuyển: WASD / mũi tên • Chạy: Shift • Mở cửa: E • Nhảy: Space • Giữ NHẢY để BAY • Nhảy 2 lần: NHẢY SIÊU CAO + LỘN NHÀO • F: LAO NHANH • V: TÀNG HÌNH • Nhảy 3 lần: NHẢY BA • Giữ NHẢY sau nhảy đôi: LƯỢN • Lăn chuột XUỐNG: zoom gần • lăn LÊN: ra xa • nút +/− bên phải</div>
 
 <div id="teacher-panel">
   <h3>👥 Các bạn đang chơi</h3>
@@ -360,16 +366,18 @@ const ZONES = [
 ];
 const YARD = {xMin:-48, xMax:48, zMin:-24, zMax:36};
 function dangOThungLung(){ return !state.inVienTuong && state.z > 36; } // THUNG LUNG (10/12): dang dung o khu thung lung phia nam san (qua cong nam z=36)
-const URL_THUNG_LUNG_AI_THAT = 'https://ngochung3789-boop.github.io/thung-lung-ai/cua-mo-bang-giong-thay-v5.html?v=nut-video'; // SANG THUNG LUNG AI (11/12): dung nguyen URL thay gui, giu ?v=nut-video
-const CONG_SANG_THUNG_LUNG = {x:0, z:76.2, banKinh:5.4}; // cong lon cuoi loi da; chi bam E moi sang, di ngang khong tu chuyen trang
+const URL_THUNG_LUNG_AI_THAT = 'https://ngochung3789-boop.github.io/thung-lung-ai/cua-mo-bang-giong-thay-v5.html?v=nut-video&vao=cong-48-cua'; // XUYEN CONG (11/12 dem, thay: "sang thung lung la vao cong ben kia luon"): giu trang v5 + ?v=nut-video cua thay, them vao=cong-48-cua de trang dich biet nguoi choi di tu cong 48 cua sang (va v5 can gan rieng, xem staging/va-cong-ben-kia-v5.md)
+const CONG_SANG_THUNG_LUNG = {x:0, z:76.2, banKinh:5.4, nuaRong:3.2, zKichHoat:75.8}; // XUYEN CONG: 2 cot cong o x=+-4,25, man sang z=76,2 — chi kich hoat khi BUOC VAO LONG CONG (|x|<=3,2 va z>=75,8, tuc da cham man sang giua 2 cot); dung gan / di ngang canh cot khong kich hoat
+const VE_TU_CONG_THUNG_LUNG = new URLSearchParams(location.search).get('ve') === 'cong-thung-lung'; // XUYEN CONG: chieu ve — trang v5 di xuyen cong 48 cua ben kia thi mo game nay voi ?ve=cong-thung-lung, nhan vat dung ngay trong thung lung truoc cong
 function ganCongSangThungLung(){ return dangOThungLung() && Math.hypot(state.x - CONG_SANG_THUNG_LUNG.x, state.z - CONG_SANG_THUNG_LUNG.z) <= CONG_SANG_THUNG_LUNG.banKinh; }
+function trongLongCongSangThungLung(){ return dangOThungLung() && Math.abs(state.x - CONG_SANG_THUNG_LUNG.x) <= CONG_SANG_THUNG_LUNG.nuaRong && state.z >= CONG_SANG_THUNG_LUNG.zKichHoat; }
 function moThungLungAiThat(nguon){
-  if(!dangOThungLung()) return false;
+  if(!dangOThungLung() || state.dangXuyenCong) return false; // khoa chong kich hoat lap: vong lap hoat anh goi moi khung hinh khi con dung trong long cong
+  state.dangXuyenCong = true;
   state.lanMoThungLungAiThat = {url:URL_THUNG_LUNG_AI_THAT, nguon:nguon || 'nut', luc:Date.now()}; // moc kiem thu URL tuyet doi
-  let cuaSoMoi = null;
-  try{ cuaSoMoi = window.open(URL_THUNG_LUNG_AI_THAT, '_blank'); }catch(e){}
-  if(cuaSoMoi){ try{ cuaSoMoi.opener = null; }catch(e){} return true; }
-  window.location.assign(URL_THUNG_LUNG_AI_THAT); // du phong dang tin cay neu trinh duyet chan tab moi
+  try{ amThanhCat(null); }catch(e){} // roi khoi the gioi nay: cat hang doi am thanh, khong de giong cu noi de len trang moi
+  const xc = document.getElementById('xuyen-cong'); if(xc) xc.style.opacity = '1'; // anh sang cong nuot man hinh ~0,65 giay
+  setTimeout(function(){ window.location.assign(URL_THUNG_LUNG_AI_THAT); }, 680); // XUYEN CONG: chuyen CUNG TAB nhu di qua mot canh cua that (di xuyen cong trong vong lap hoat anh ma mo tab moi de bi trinh duyet chan); nut du phong cung di duong nay
   return true;
 }
 
@@ -536,7 +544,7 @@ function amDurCua(file, loai){
   }
   if(loai === 'intro'){ for(var k in INTRO_DUR){ if(file && file.indexOf(INTRO_AUDIO[k].split('/').pop()) >= 0) return INTRO_DUR[k]; } return 14; }
   if(file && file.indexOf('huongdan-khu48') >= 0) return HUONGDAN_KHU48.dur;
-  if(file && file.indexOf('huongdan-sang-thunglung') >= 0) return HUONGDAN_SANG_THUNGLUNG.dur; // SANG THUNG LUNG AI (11/12)
+  if(file && file.indexOf('huongdan-xuyen-cong-thunglung') >= 0) return HUONGDAN_SANG_THUNGLUNG.dur; // XUYEN CONG (11/12 dem)
   if(file && file.indexOf('huongdan-thunglung') >= 0) return HUONGDAN_THUNGLUNG.dur; // THUNG LUNG (10/12)
   return 8;
 }
@@ -706,8 +714,8 @@ function phatHuongDanThungLung(){ // THUNG LUNG (10/12): phat 1 lan / 1 phien kh
     {dur: HUONGDAN_THUNGLUNG.dur, dieuKien: function(){ return dangOThungLung(); }});
   return true;
 }
-const HUONGDAN_SANG_THUNGLUNG = {file: 'audio/huongdan-sang-thunglung.mp3', dur: 14.56,
-  text: 'Cổng lớn màu xanh ở cuối lối đá sẽ đưa các bạn sang Thung Lũng AI thật. Hãy đi tới gần cổng, rồi bấm phím E. Các bạn cũng có thể bấm nút Sang Thung Lũng AI ở góc phải màn hình. Game bốn mươi tám cửa vẫn ở lại trong trang này nhé.'};
+const HUONGDAN_SANG_THUNGLUNG = {file: 'audio/huongdan-xuyen-cong-thunglung.mp3', dur: 13.04,
+  text: 'Cổng lớn màu xanh ở cuối lối đá là cổng thật đấy. Các bạn cứ đi thẳng vào giữa cổng, nhân vật sẽ sang Thung Lũng AI luôn, không cần bấm phím nào cả. Nếu dùng chuột, các bạn bấm nút Sang Thung Lũng AI ở góc phải màn hình nhé.'}; // XUYEN CONG (11/12 dem): thu lai giong nu Bac 1 theo cach moi, thay file huongdan-sang-thunglung.mp3 cu (con day bam E)
 function phatHuongDanSangThungLung(){ // SANG THUNG LUNG AI (11/12): giong nu Bac 1 thu truoc, 1 lan/phien khi di sau vao thung lung
   const hienChu = function(){ hienHuongDan(HUONGDAN_SANG_THUNGLUNG.text); setTimeout(function(){ anHuongDan(); }, HUONGDAN_SANG_THUNGLUNG.dur * 1000 + 500); };
   if(!huongDanBat || !state.sound){ hienChu(); return false; }
@@ -1491,7 +1499,7 @@ lamCay(40, 28, 1.3, 0xEF4444); // cay phuong goc dong-nam, tan do, cao 1,3 lan
   });
   box(9.7, 0.62, 0.72, daSau, 0, 6.15, 0, gCongThat);
   box(9.95, 0.16, 0.82, vangCong, 0, 6.54, 0, gCongThat);
-  const texCongThat = textTexture([{t:'SANG THUNG LŨNG AI'}, {t:'TỚI GẦN RỒI BẤM PHÍM E'}], 1024, 256, '#075985', '#FFFFFF');
+  const texCongThat = textTexture([{t:'SANG THUNG LŨNG AI'}, {t:'ĐI THẲNG VÀO GIỮA CỔNG'}], 1024, 256, '#075985', '#FFFFFF');
   const bienCongThat = new THREE.Mesh(new THREE.PlaneGeometry(8.7, 1.85), new THREE.MeshBasicMaterial({map:texCongThat}));
   bienCongThat.position.set(0, 5.12, -0.43); bienCongThat.rotation.y = Math.PI; gCongThat.add(bienCongThat); // mat nhin ve san (nguoi choi di tu z nho toi)
   const bienCongThatSau = new THREE.Mesh(new THREE.PlaneGeometry(8.7, 1.85), new THREE.MeshBasicMaterial({map:texCongThat}));
@@ -7439,19 +7447,30 @@ window.GAME12.sieuPham = {
 
 
 /* ---------- Lăn chuột ZOOM (09/12) ---------- */
-  let CAM_ZOOM = 1; // 0,55 = gan nhat, 1,7 = xa nhat; mac dinh 1 — ap dung moi cua qua ham camera dung chung
+  let CAM_ZOOM = 1, CAM_ZOOM_DICH = 1; // 0,55 = gan nhat, 1,7 = xa nhat; mac dinh 1 — ap dung moi cua qua ham camera dung chung. ZOOM (11/12 dem): chi doi MUC DICH, CAM_ZOOM noi suy trong vong lap nen muot, khong giat; gioi han cu giu nguyen (gan nhat camera van cach nhan vat >9 m o san, khong xuyen nhan vat/dat)
+  const HUONGDAN_ZOOM = {file: 'audio/huongdan-zoom.mp3', dur: 9.40,
+    text: 'Muốn nhìn gần nhân vật, các bạn lăn chuột xuống nhé. Muốn nhìn rộng cả khu, các bạn lăn ngược lên. Hai nút cộng và trừ ở bên phải màn hình cũng làm được như vậy.'};
+  function phatHuongDanZoomMotLan(){ // ZOOM (11/12 dem): giong nu Bac 1 thu truoc, 1 lan/phien o lan zoom dau tien, xep vao hang doi duy nhat
+    if(state.daHuongDanZoom) return; state.daHuongDanZoom = true;
+    const hienChu = function(){ hienHuongDan(HUONGDAN_ZOOM.text); setTimeout(function(){ anHuongDan(); }, HUONGDAN_ZOOM.dur * 1000 + 500); };
+    if(!huongDanBat || !state.sound){ hienChu(); return; }
+    amThanhChoVaoHang(HUONGDAN_ZOOM.file, 'huongdan', -2, performance.now(), {dur: HUONGDAN_ZOOM.dur, khiPhat: hienChu});
+  }
+  function datZoomDich(heSo){ CAM_ZOOM_DICH = Math.max(0.55, Math.min(1.7, CAM_ZOOM_DICH * heSo)); phatHuongDanZoomMotLan(); return CAM_ZOOM_DICH; }
   addEventListener('wheel', e=>{
     if(state.mode !== 'choi') return; // SUA 9.A1.1 (11/12): bang gioi thieu/bang hoi dang mo van zoom duoc; truoc day gameOpen chan han nen thay lan chuot khong thay camera doi
     const vungCuon = e.target && e.target.closest ? e.target.closest('.card, #teacher-panel') : null;
     if(vungCuon && vungCuon.scrollHeight > vungCuon.clientHeight + 1 && ((e.deltaY > 0 && vungCuon.scrollTop + vungCuon.clientHeight < vungCuon.scrollHeight - 1) || (e.deltaY < 0 && vungCuon.scrollTop > 0))) return; // the dai con cuon duoc theo dung huong lan thi cuon noi dung; het duong cuon / lan tren nen bang thi zoom camera
     e.preventDefault();
-    CAM_ZOOM = Math.max(0.55, Math.min(1.7, CAM_ZOOM * (e.deltaY > 0 ? 1.12 : 1 / 1.12))); // lan xuong = ra xa, lan len = lai gan
+    datZoomDich(e.deltaY > 0 ? 1 / 1.12 : 1.12); // ZOOM (11/12 dem, thay chot chieu: "lan chuot se zoom lai gan zoom+ va len len zoom-"): lan XUONG = zoom+ lai GAN nhan vat, lan LEN = zoom- ra xa — DAO lai so voi ban 09/12
   }, {passive:false});
+  document.getElementById('btn-zoom-gan').addEventListener('click', ()=>{ if(state.mode === 'choi') datZoomDich(1 / 1.25); }); // ZOOM (11/12 dem): nut + gan lai
+  document.getElementById('btn-zoom-xa').addEventListener('click', ()=>{ if(state.mode === 'choi') datZoomDich(1.25); }); // nut - ra xa
+  window.GAME12.zoom = function(){ return {hienTai: +CAM_ZOOM.toFixed(3), dich: +CAM_ZOOM_DICH.toFixed(3)}; }; // moc kiem thu chi doc
   /* ---------- Điều khiển ---------- */
 const keys = {};
 addEventListener('keydown', e=>{
   keys[e.key.toLowerCase()] = true;
-  if(e.key.toLowerCase()==='e' && !e.repeat && !state.gameOpen && ganCongSangThungLung()){ moThungLungAiThat('phim-E'); return; } // SANG THUNG LUNG AI (11/12): chi khi dung gan cong va chu dong bam E
   if(e.key.toLowerCase()==='e' && !state.gameOpen){ if(state.hanhDongBai2 && state.inVienTuong){ hanhDongBamE(); return; } if(state.canBay && state.phieuLuu && state.phieuLuu.ma === '9.A1.1' && state.inVienTuong){ hanhDongBamE(); return; } if(state.leoMay && state.phieuLuu && state.phieuLuu.ma === '6.A1.2' && state.phieuLuu.doanHienTai === 1 && state.inVienTuong){ phieuLuuDuDay(); return; } moCuaGanNhat(); }
   if(e.code==='Space'){ e.preventDefault(); SP.nhayDangGiu = true; // LOT 15: giu Space = luon (ca leo may/thap — nhanNhay chi goi o san; chan phim lap de giu Space khong kich nhay ba lien tuc)
     if(state.canBay){ if(!e.repeat) canBayNhay(); } else if(state.leoMay){ if(!e.repeat) leoNhay(); } else if(state.thapTuDuy){ if(!e.repeat) thapNhay(); } else if(!e.repeat){ nhanNhay(); } } // LOT 3: THAP TU DUY — Space nhay leo thap (thuong + doi + lon nhao)
@@ -7607,6 +7626,7 @@ function cuaGanNhat(){
 function capNhatHint(){
   const bvs = document.getElementById('btn-ve-san'); if(bvs) bvs.style.display = (state.mode==='choi' && dangOThungLung()) ? 'block' : 'none'; // THUNG LUNG (10/12): nut Ve san chi hien khi dang o thung lung
   const bst = document.getElementById('btn-sang-thung-lung'); if(bst) bst.style.display = (state.mode==='choi' && dangOThungLung()) ? 'block' : 'none'; // SANG THUNG LUNG AI (11/12): thay dung chuot duoc o bat ky dau trong thung lung
+  const zn = document.getElementById('zoom-nut'); if(zn) zn.style.display = state.mode==='choi' ? 'flex' : 'none'; // ZOOM (11/12 dem): nut +/- hien suot luc choi, ke ca trong cua
   if(state.dangTimThe){
     hintEl.style.display='block';
     if(state.canBay){ hintEl.innerHTML = chuGoiYCanBay(); btnMoCua.style.display='none'; return; } // BAN CAN BAY: goi y bay + cau hoi tang hien tai
@@ -7717,8 +7737,8 @@ function capNhatHint(){
   if(dangOThungLung()){ // THUNG LUNG (10/12): o thung lung thi hint ve san, khong hint cua
     hintEl.style.display='block';
     hintEl.textContent = ganCongSangThungLung()
-      ? '🌿 Đã tới cổng lớn — bấm phím E để sang Thung Lũng AI thật ở tab mới. Game 48 cửa vẫn ở lại trang này!'
-      : '🌿 Thung lũng AI — cổng lớn màu xanh ở cuối lối đá. Tới gần rồi bấm E, hoặc bấm nút "Sang Thung Lũng AI" ở góc phải.';
+      ? '🌿 Cổng lớn ngay phía trước — cứ đi thẳng vào giữa cổng là sang Thung Lũng AI luôn!'
+      : '🌿 Thung lũng AI — cổng lớn màu xanh ở cuối lối đá. Đi thẳng vào giữa cổng là sang Thung Lũng AI, hoặc bấm nút ở góc phải.';
     btnMoCua.style.display='none';
     return;
   }
@@ -19159,6 +19179,7 @@ function vaoChoi(ten, avatarId, mode){
   });
   document.getElementById('ov-entry').classList.add('hidden');
   if(mode === 'choi'){
+    if(VE_TU_CONG_THUNG_LUNG){ state.x = 0; state.z = 71; state.y = 0; state.oThungLung = true; state.ry = Math.PI; state.camYawAbs = Math.PI; state.daHuongDanThungLung = true; state.daHuongDanSangThungLung = true; } // XUYEN CONG: ve tu cong ben kia — dung ngay trong thung lung, cach man sang ~5 m ve phia san (khong cham vung kich hoat z>=75,8 nen khong bi day nguoc sang), quay mat ve loi da; khong phat lai 2 loi huong dan thung lung
     datNhanVatCuaMinh();
     capNhatThuCungHienTai(); // R3: hien thu cung cua ten hien tai (doi ten -> doi thu / chua co thu thi khong hien)
     khoiDongFirebase();
@@ -19212,6 +19233,7 @@ document.getElementById('inp-ten').addEventListener('keydown', e=>{ if(e.key==='
 (function(){
   const tenCu = localStorage.getItem('g12cua-ten');
   if(tenCu) document.getElementById('inp-ten').value = tenCu;
+  if(VE_TU_CONG_THUNG_LUNG && tenCu) setTimeout(function(){ document.getElementById('btn-vao-choi').click(); }, 300); // XUYEN CONG: ve tu cong ben kia ma may da nho ten thi vao thang the gioi, khong ket man nhap ten; chua co ten luu thi van nhap ten nhu thuong roi dung o cong
 })();
 
 /* ---------- Vòng lặp chính ---------- */
@@ -19348,6 +19370,7 @@ function animate(){
     dongBoViTri(now);
     capNhatHint();
     capNhatLaBan(); // mũi tên chỉ hướng cửa đang mở gần nhất chưa xong
+    if(!state.gameOpen && !state.dangXuyenCong && (state.y || 0) + SP.bayY < 3 && trongLongCongSangThungLung()) moThungLungAiThat('di-xuyen-cong'); // XUYEN CONG (11/12 dem): buoc vao man sang giua 2 cot la sang luon; bay cao tren cong (>3 m) thi khong tinh la di xuyen cong
     if(!state.gameOpen && !state.dangTimThe) tuMoCuaGanNhat(); // đi sát cửa mở là vào luôn, khỏi bấm E
     if(state.dangTimThe){
       if(state.inVienTuong){
@@ -19480,6 +19503,7 @@ function animate(){
   /* THUNG LUNG (10/12): lan dau vao thung lung (z > 38) thi phat loi huong dan thung lung 1 lan / 1 phien */
   if(state.mode === 'choi' && !state.inVienTuong && !state.daHuongDanThungLung && myChar && state.z > 38){ state.daHuongDanThungLung = true; phatHuongDanThungLung(); }
   if(state.mode === 'choi' && !state.inVienTuong && !state.daHuongDanSangThungLung && myChar && state.z > 50){ state.daHuongDanSangThungLung = true; phatHuongDanSangThungLung(); } // SANG THUNG LUNG AI (11/12): xep sau loi thung lung trong cung hang doi
+  CAM_ZOOM += (CAM_ZOOM_DICH - CAM_ZOOM) * Math.min(1, dt*7); // ZOOM (11/12 dem): noi suy ve muc dich — muot, khong pha camera tu duoi/xoay chuot (chi nhan vao khoang cach + do cao nhu cu)
   /* Camera */
   if(state.mode === 'xem' || xemThay){
     camera.position.lerp(new THREE.Vector3(0, 45, 55), Math.min(1, dt*2));
