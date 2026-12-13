@@ -62,8 +62,15 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 #zoom-nut{position:fixed;right:12px;top:272px;z-index:51;display:none;flex-direction:column;gap:8px} /* ZOOM (11/12 dem): 2 nut + / - duoi nut Sang Thung Lung (top:212, cao ~46px), khong che HUD ngay/dem (162) hay nut Ve san (100) */
 #zoom-nut button{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.92);background:rgba(11,18,32,.85);color:#fff;font-size:24px;font-weight:900;line-height:1;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.35);font-family:inherit}
 #zoom-nut button:hover{background:#0284C7}
-#btn-truc-thang,#btn-bo-qua-bay{position:fixed;right:12px;top:382px;z-index:51;display:none;padding:12px 17px;font-size:16px;border:2px solid rgba(255,255,255,.92);border-radius:15px;white-space:nowrap;color:#fff;background:linear-gradient(135deg,#EA580C,#0284C7);box-shadow:0 6px 22px rgba(234,88,12,.42)} /* TRUC THANG 12/12: duoi nut zoom, chi hien gan bai / dang bay */
-#btn-truc-thang:hover,#btn-bo-qua-bay:hover{filter:brightness(1.1)}
+#btn-truc-thang,#btn-bo-qua-bay,#btn-bay-tu-dong{position:fixed;right:12px;top:382px;z-index:51;display:none;padding:12px 17px;font-size:16px;border:2px solid rgba(255,255,255,.92);border-radius:15px;white-space:nowrap;color:#fff;background:linear-gradient(135deg,#EA580C,#0284C7);box-shadow:0 6px 22px rgba(234,88,12,.42)} /* TRUC THANG: duoi nut zoom, chi hien gan bai / dang bay */
+#btn-bay-tu-dong{top:438px;background:linear-gradient(135deg,#0F766E,#0284C7)}
+#btn-truc-thang:hover,#btn-bo-qua-bay:hover,#btn-bay-tu-dong:hover{filter:brightness(1.1)}
+#la-ban-truc-thang{position:fixed;left:50%;top:104px;transform:translateX(-50%);z-index:52;display:none;background:rgba(11,18,32,.88);color:#fff;padding:9px 16px;border-radius:999px;font-weight:900;font-size:16px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+#dieu-khien-truc-thang{position:fixed;left:14px;bottom:14px;z-index:52;display:none;grid-template-columns:repeat(3,90px);gap:8px}
+#dieu-khien-truc-thang button{min-height:58px;white-space:nowrap;border:2px solid rgba(255,255,255,.92);border-radius:16px;background:rgba(11,18,32,.82);color:#fff;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,.32)}
+#dieu-khien-truc-thang button:active,#dieu-khien-truc-thang button.on{background:#EA580C}
+#dieu-khien-truc-thang #nut-lai-ha-canh{grid-column:1/4;background:linear-gradient(135deg,#16A34A,#0284C7)}
+@media (max-width:760px){#dieu-khien-truc-thang{grid-template-columns:repeat(3,68px);left:8px;bottom:8px}#dieu-khien-truc-thang button{min-height:52px;font-size:13px}#la-ban-truc-thang{top:104px;font-size:13px;max-width:94vw;overflow:hidden;text-overflow:ellipsis}}
 #thong-bao-vt{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:45;background:rgba(11,18,32,.92);color:#fff;padding:14px 20px;border-radius:16px;font-weight:800;font-size:17px;display:none;text-align:center;max-width:86vw;box-shadow:0 6px 24px rgba(0,0,0,.4)}
 #mui-ten{display:inline-block;margin-right:6px;color:#FDE047}
 #mui-ten svg{vertical-align:-2px}
@@ -190,8 +197,19 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 <button id="btn-ra-san-btn" class="btn green"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6v-2h6V5h-6V3zM10.2 16.2 12.3 14H3v-2h9.3l-2.1-2.2L11.6 8l5.4 5-5.4 5-1.4-1.8z"/></svg> Ra sân trường</button>
 <button id="btn-ve-san" class="btn green">🏡 Về sân</button> <!-- THUNG LUNG (10/12): chi hien khi dang o thung lung -->
 <button id="btn-sang-thung-lung" class="btn" type="button">🌿 Sang Thung Lũng AI</button> <!-- XUYEN CONG (11/12 dem): nut du phong cho chuot; cach chinh la di thang xuyen cong -->
-<button id="btn-truc-thang" class="btn" type="button">🚁 Lên trực thăng ngắm cảnh</button> <!-- TRUC THANG 12/12 -->
-<button id="btn-bo-qua-bay" class="btn" type="button">⏩ Bỏ qua chuyến bay</button> <!-- TRUC THANG 12/12 -->
+<button id="btn-truc-thang" class="btn" type="button">🚁 Lên trực thăng tự lái</button> <!-- TRUC THANG LAI TAY 13/12 -->
+<button id="btn-bo-qua-bay" class="btn" type="button">⏩ Hạ cánh ngay</button> <!-- TRUC THANG LAI TAY 13/12 -->
+<button id="btn-bay-tu-dong" class="btn" type="button">👀 Bay vòng ngắm cảnh tự động</button> <!-- TRUC THANG LAI TAY 13/12 -->
+<div id="la-ban-truc-thang">🧭 Trực thăng</div>
+<div id="dieu-khien-truc-thang" aria-label="Nút điều khiển trực thăng">
+  <button type="button" data-lai="trai">↩ Rẽ trái<br><small>A</small></button>
+  <button type="button" data-lai="tien">↑ Tiến<br><small>W</small></button>
+  <button type="button" data-lai="phai">↪ Rẽ phải<br><small>D</small></button>
+  <button type="button" data-lai="len">⬆ Lên<br><small>Space</small></button>
+  <button type="button" data-lai="lui">↓ Lùi<br><small>S</small></button>
+  <button type="button" data-lai="xuong">⬇ Xuống<br><small>C</small></button>
+  <button type="button" id="nut-lai-ha-canh">🛬 Hạ cánh / xuống máy bay (E)</button>
+</div>
 <div id="zoom-nut"><button id="btn-zoom-gan" type="button" title="Zoom gần lại (lăn chuột xuống)">+</button><button id="btn-zoom-xa" type="button" title="Zoom ra xa (lăn chuột lên)">−</button></div> <!-- ZOOM (11/12 dem): thay bam chuot duoc khi chieu TV -->
 <div id="thong-bao-vt"></div>
 
@@ -202,7 +220,7 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
   <button class="tbtn nho" id="btn-dash" type="button"><span class="ico"><svg viewBox="0 0 24 24" fill="#FACC15"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></span><span>DASH</span></button>
   <button class="tbtn nho" id="btn-an" type="button"><span class="ico"><svg viewBox="0 0 24 24" fill="#C4B5FD"><path d="M12 2a7 7 0 0 0-7 7v11l2.5-2 2.5 2 2-2 2 2 2.5-2 2.5 2V9a7 7 0 0 0-7-7z"/><circle cx="9.5" cy="10" r="1.4" fill="#0B1220"/><circle cx="14.5" cy="10" r="1.4" fill="#0B1220"/></svg></span><span>ẨN</span></button>
 </div>
-<div id="ctrl-hint">⌨️ Di chuyển: WASD / mũi tên • Chạy: Shift • Mở cửa: E • Nhảy: Space • Giữ NHẢY để BAY • Nhảy 2 lần: NHẢY SIÊU CAO + LỘN NHÀO • F: LAO NHANH • V: TÀNG HÌNH • Nhảy 3 lần: NHẢY BA • Giữ NHẢY sau nhảy đôi: LƯỢN • Lăn chuột XUỐNG: zoom gần • lăn LÊN: ra xa • nút +/− bên phải</div>
+<div id="ctrl-hint">⌨️ Di chuyển: WASD / mũi tên • Chạy: Shift • Mở cửa: E • Nhảy: Space • Giữ NHẢY để BAY • Nhảy 2 lần: NHẢY SIÊU CAO + LỘN NHÀO • F: LAO NHANH • V: TÀNG HÌNH • Nhảy 3 lần: NHẢY BA • Giữ NHẢY sau nhảy đôi: LƯỢN • Lăn chuột XUỐNG: zoom gần • lăn LÊN: ra xa • 🚁 Trực thăng: W tiến, A/D rẽ, Space lên, C xuống, E hạ cánh</div>
 
 <div id="teacher-panel">
   <h3>👥 Các bạn đang chơi</h3>
@@ -373,9 +391,15 @@ function dangOThungLung(){ return !state.inVienTuong && state.z > 36; } // THUNG
 const URL_THUNG_LUNG_AI_THAT = 'https://ngochung3789-boop.github.io/thung-lung-ai/cua-mo-bang-giong-thay-v5.html?v=nut-video&vao=cong-48-cua'; // XUYEN CONG (11/12 dem, thay: "sang thung lung la vao cong ben kia luon"): giu trang v5 + ?v=nut-video cua thay, them vao=cong-48-cua de trang dich biet nguoi choi di tu cong 48 cua sang (va v5 can gan rieng, xem staging/va-cong-ben-kia-v5.md)
 const CONG_SANG_THUNG_LUNG = {x:0, z:76.2, banKinh:5.4, nuaRong:3.2, zKichHoat:75.8}; // XUYEN CONG: 2 cot cong o x=+-4,25, man sang z=76,2 — chi kich hoat khi BUOC VAO LONG CONG (|x|<=3,2 va z>=75,8, tuc da cham man sang giua 2 cot); dung gan / di ngang canh cot khong kich hoat
 const VE_TU_CONG_THUNG_LUNG = new URLSearchParams(location.search).get('ve') === 'cong-thung-lung'; // XUYEN CONG: chieu ve — trang v5 di xuyen cong 48 cua ben kia thi mo game nay voi ?ve=cong-thung-lung, nhan vat dung ngay trong thung lung truoc cong
-const BAI_TRUC_THANG = {x:16, z:66, banKinhLen:7.5}; // TRUC THANG 12/12: bai dap dong thung lung noi bo, ngoai loi da
+const BAI_TRUC_THANG = {x:16, z:66, banKinhLen:7.5, ten:'bãi H thung lũng', huong:Math.PI}; // TRUC THANG: bai dap dong thung lung noi bo, ngoai loi da
+const BAI_TRUC_THANG_SAN = {x:20, z:-10, banKinhLen:7.5, ten:'bãi H sân chung', huong:0}; // TRUC THANG LAI TAY 13/12: bai thu hai o khoang trong dong-bac san chung, xa cua/bang/san bong
+const CAC_BAI_TRUC_THANG = [BAI_TRUC_THANG, BAI_TRUC_THANG_SAN];
 let trucThang3D = null; // {nhom, canhQuat, canhDuoi} dung trong dungThungLung, dieu khien o capNhatTrucThang
-function ganBaiTrucThang(){ return dangOThungLung() && !state.trucThangDangBay && Math.hypot(state.x - BAI_TRUC_THANG.x, state.z - BAI_TRUC_THANG.z) <= BAI_TRUC_THANG.banKinhLen; }
+const nutLaiTrucThang = {tien:false, lui:false, trai:false, phai:false, len:false, xuong:false}; // nut tren man hinh cho chuot/cam ung
+function viTriTrucThangDau(){ return state.trucThangDau || BAI_TRUC_THANG; }
+function baiTrucThangGanNhat(x, z){ let best=CAC_BAI_TRUC_THANG[0], bd=1e9; for(const b of CAC_BAI_TRUC_THANG){ const d=Math.hypot(x-b.x,z-b.z); if(d<bd){bd=d;best=b;} } return {bai:best, khoangCach:bd}; }
+function ganBaiTrucThang(){ const d=viTriTrucThangDau(); return state.mode==='choi' && !state.inVienTuong && !state.trucThangDangBay && Math.hypot(state.x-d.x,state.z-d.z) <= 7.5; }
+function ganBaiDapTrucThang(){ if(state.mode!=='choi' || state.inVienTuong || state.trucThangDangBay) return null; const g=baiTrucThangGanNhat(state.x,state.z); return g.khoangCach<=7.5 ? g.bai : null; }
 function ganCongSangThungLung(){ return dangOThungLung() && Math.hypot(state.x - CONG_SANG_THUNG_LUNG.x, state.z - CONG_SANG_THUNG_LUNG.z) <= CONG_SANG_THUNG_LUNG.banKinh; }
 function trongLongCongSangThungLung(){ return dangOThungLung() && Math.abs(state.x - CONG_SANG_THUNG_LUNG.x) <= CONG_SANG_THUNG_LUNG.nuaRong && state.z >= CONG_SANG_THUNG_LUNG.zKichHoat; }
 function moThungLungAiThat(nguon){
@@ -743,7 +767,7 @@ function phatHuongDanBienChiDuong(){
   return true;
 }
 const HUONGDAN_TRUC_THANG = {file: 'audio/huongdan-truc-thang.mp3', dur: 12.44,
-  text: 'Trực thăng ngắm cảnh đang chờ ở bãi đáp đây. Các bạn đi tới gần máy bay rồi bấm phím E để lên nhé. Máy bay sẽ đưa các bạn bay một vòng nhìn xuống khu bốn mươi tám bài và thung lũng, rồi hạ cánh về đúng bãi này.'}; // TRUC THANG 12/12: nu Bac 1
+  text: 'Trực thăng đang chờ ở bãi đáp đây. Các bạn đi tới gần máy bay rồi bấm phím E để lên nhé. Lên rồi các bạn tự lái sang khu bốn mươi tám bài hoặc thung lũng, rồi hạ cánh ở bãi chữ H.'}; // TRUC THANG: nu Bac 1
 function phatHuongDanTrucThang(){
   const hienChu = function(){ hienHuongDan(HUONGDAN_TRUC_THANG.text); setTimeout(function(){ anHuongDan(); }, HUONGDAN_TRUC_THANG.dur * 1000 + 500); };
   if(!huongDanBat || !state.sound){ hienChu(); return false; }
@@ -752,7 +776,7 @@ function phatHuongDanTrucThang(){
   return true;
 }
 const HUONGDAN_TRUC_THANG_BAY = {file: 'audio/huongdan-truc-thang-bay.mp3', dur: 10.16,
-  text: 'Máy bay cất cánh rồi đây. Các bạn nhìn xuống dưới nhé, kia là khu bốn mươi tám bài, còn phía sau là thung lũng và cổng lớn. Bay hết một vòng, máy bay sẽ hạ cánh về bãi đáp.'}; // TRUC THANG 12/12: nu Bac 1, khong tieng may/oscillator
+  text: 'Máy bay cất cánh rồi đây. Các bạn nhìn xuống dưới nhé, kia là khu bốn mươi tám bài, còn phía sau là thung lũng và cổng lớn. Bay hết một vòng, máy bay sẽ hạ cánh về bãi đáp.'}; // TRUC THANG: nu Bac 1, khong tieng may/oscillator
 function phatHuongDanTrucThangBay(){
   const hienChu = function(){ hienHuongDan(HUONGDAN_TRUC_THANG_BAY.text); setTimeout(function(){ anHuongDan(); }, HUONGDAN_TRUC_THANG_BAY.dur * 1000 + 500); };
   if(!huongDanBat || !state.sound){ hienChu(); return false; }
@@ -760,50 +784,156 @@ function phatHuongDanTrucThangBay(){
     {dur: HUONGDAN_TRUC_THANG_BAY.dur, dieuKien: function(){ return !!state.trucThangDangBay; }, khiPhat: hienChu});
   return true;
 }
-/* TRUC THANG NGAM CANH 12/12: len may bay o bai thung lung -> cat canh ->
-   vong qua thung lung, cong nam, khu 48 bai (4 khu khoi) -> ve thung lung ->
-   ha canh dung bai, nhan vat buoc xuong di bo tiep. Khong diem/tim, khong roi. */
-const DUONG_BAY_TRUC_THANG = [
-  {x:16, z:66, y:26, giay:4, ten:'cat-canh'},
-  {x:0, z:60, y:34, giay:6, ten:'thung-lung'},
-  {x:0, z:32, y:40, giay:7, ten:'cong-nam-khu-6'},
-  {x:0, z:2, y:44, giay:7, ten:'khu-48-bai'},
-  {x:-24, z:-14, y:40, giay:6, ten:'khoi-8-7'},
-  {x:24, z:-14, y:40, giay:8, ten:'khoi-9'},
-  {x:16, z:38, y:34, giay:9, ten:'ve-thung-lung'},
-  {x:16, z:66, y:26, giay:6, ten:'tren-bai-dap'},
-  {x:16, z:66, y:0, giay:5, ten:'ha-canh'}
-];
+const HUONGDAN_TRUC_THANG_LAI = {file: 'audio/huongdan-truc-thang-lai.mp3', dur: 20.00,
+  text: 'Các bạn tự lái trực thăng nhé. Giữ phím W để bay tiến. Phím A giúp máy bay rẽ trái, còn phím D giúp máy bay rẽ phải. Giữ phím cách để bay lên cao, giữ phím C để hạ xuống thấp. Khi muốn xuống máy bay, hãy hạ thật thấp gần bãi đáp rồi bấm phím E. Nếu muốn ngắm cảnh thảnh thơi, các bạn bấm nút bay tự động trên màn hình.'}; // TRUC THANG LAI TAY 13/12: nu Bac 1, 1 lan/phien khi len may bay
+function phatHuongDanTrucThangLai(){
+  if(state.daHuongDanTrucThangLai) return false; state.daHuongDanTrucThangLai = true;
+  const hienChu = function(){ hienHuongDan(HUONGDAN_TRUC_THANG_LAI.text); setTimeout(function(){ anHuongDan(); }, HUONGDAN_TRUC_THANG_LAI.dur * 1000 + 500); };
+  if(!huongDanBat || !state.sound){ hienChu(); return false; }
+  amThanhChoVaoHang(HUONGDAN_TRUC_THANG_LAI.file, 'huongdan', -2, performance.now(),
+    {dur: HUONGDAN_TRUC_THANG_LAI.dur, dieuKien: function(){ return !!state.trucThangDangBay; }, khiPhat: hienChu});
+  return true;
+}
+/* TRUC THANG LAI TAY 13/12 (thay: "may bay dieu khien duoc va bay sang khu
+   thung lung duoc"): len may bay la LAI TAY ngay — W tien, S lui, A/D re,
+   Space len, C/Shift xuong, E ha canh khi thap. Nut Bay tu dong van bay vong
+   ngam canh; bam phim lai la chuyen lai tay ngay. Hai bai H: thung lung
+   (16,66) + san chung (20,-10); may bay dau o dau thi len o do. Bay qua cong
+   nam hai chieu; bay thap thang qua cong xuyen thi sang Thung Lung AI that. */
+function chuanHoaGocTrucThang(a){ while(a > Math.PI) a -= Math.PI*2; while(a < -Math.PI) a += Math.PI*2; return a; }
+function tenHuongTrucThang(huong){
+  const dx = Math.sin(huong), dz = Math.cos(huong);
+  if(Math.abs(dz) >= Math.abs(dx)) return dz < 0 ? 'Bắc ↑ khu 48 bài' : 'Nam ↓ thung lũng';
+  return dx > 0 ? 'Đông →' : 'Tây ←';
+}
+function muiTenToiTrucThang(tt, dich){
+  const lech = chuanHoaGocTrucThang(Math.atan2(dich.x - tt.x, dich.z - tt.z) - tt.huong);
+  const muc = Math.round(lech / (Math.PI/4));
+  return ['↑','↖','←','↙','↓','↘','→','↗'][((muc % 8) + 8) % 8]; // lech duong = dich o ben trai mui may bay
+}
+function capNhatLaBanTrucThang(){
+  const el = document.getElementById('la-ban-truc-thang'); if(!el) return;
+  const dangBay = state.mode === 'choi' && !!state.trucThangDangBay && !!state.trucThang;
+  el.style.display = dangBay ? 'block' : 'none';
+  if(!dangBay) return;
+  const tt = state.trucThang;
+  const gan = baiTrucThangGanNhat(tt.x, tt.z);
+  const toiThungLung = Math.round(Math.hypot(0 - tt.x, 66 - tt.z));
+  const chu = '🧭 ' + tenHuongTrucThang(tt.huong) + ' • Cao ' + Math.max(0, Math.round(tt.y)) + ' m'
+    + ' • Thung lũng ' + muiTenToiTrucThang(tt, {x:0,z:66}) + ' ' + toiThungLung + ' m'
+    + ' • ' + gan.bai.ten + ' ' + muiTenToiTrucThang(tt, gan.bai) + ' ' + Math.round(gan.khoangCach) + ' m';
+  if(el.textContent !== chu) el.textContent = chu;
+}
+function datDuongBayTrucThang(duong, cheDo, baiDich){
+  const tt = state.trucThang; if(!tt) return false;
+  tt.cheDo = cheDo; tt.doan = 0; tt.t = 0; tt.tu = {x:tt.x, z:tt.z, y:tt.y};
+  tt.duong = duong; tt.baiDich = baiDich || tt.baiDich || null; tt.tocDo = 0; tt.tocDoY = 0;
+  capNhatHint(); return true;
+}
 function thuLenTrucThang(){
   if(state.mode !== 'choi' || state.gameOpen || state.inVienTuong || state.trucThangDangBay || !trucThang3D) return false;
   if(!ganBaiTrucThang()) return false;
+  const dau = viTriTrucThangDau();
   state.trucThangDangBay = true;
-  state.trucThang = {doan:0, t:0, tu:{x:BAI_TRUC_THANG.x, z:BAI_TRUC_THANG.z, y:0},
-    duong:DUONG_BAY_TRUC_THANG.map(d=>({x:d.x, z:d.z, y:d.y, giay:d.giay, ten:d.ten})),
-    x:BAI_TRUC_THANG.x, z:BAI_TRUC_THANG.z, y:0, huong:Math.PI, boQua:false, xong:false};
+  state.trucThang = {cheDo:'lai', doan:0, t:0, tu:{x:dau.x, z:dau.z, y:0}, duong:[],
+    x:dau.x, z:dau.z, y:0, huong:(dau.huong != null ? dau.huong : Math.PI),
+    tocDo:0, tocDoY:0, daCatCanh:false, boQua:false, xong:false,
+    baiDau:dau, baiDich:null, nhacHaCanhLuc:0};
+  state.x = dau.x; state.z = dau.z; state.y = 1.15; state.ry = state.trucThang.huong;
   state.moving = false; state.jumping = 0;
-  phatHuongDanTrucThangBay();
+  phatHuongDanTrucThangLai();
   capNhatHint();
   return true;
 }
-function boQuaBayTrucThang(){
-  if(!state.trucThangDangBay || !state.trucThang || state.trucThang.boQua) return false;
+function chuyenLaiTayTrucThang(){
+  if(!state.trucThangDangBay || !state.trucThang || state.trucThang.cheDo === 'lai') return false;
   const tt = state.trucThang;
-  tt.boQua = true; tt.doan = 0; tt.t = 0;
-  tt.tu = {x:tt.x, z:tt.z, y:tt.y};
-  tt.duong = [
-    {x:BAI_TRUC_THANG.x, z:BAI_TRUC_THANG.z, y:26, giay:3.5, ten:'bo-qua-ve-bai'},
-    {x:BAI_TRUC_THANG.x, z:BAI_TRUC_THANG.z, y:0, giay:4, ten:'ha-canh'}
+  tt.cheDo = 'lai'; tt.boQua = false; tt.duong = []; tt.doan = 0; tt.t = 0;
+  tt.tocDo = Math.max(0, Math.min(10, tt.tocDo || 6)); tt.tocDoY = 0;
+  hienHuongDan('Đã chuyển sang lái tay. W tiến, A/D rẽ, Space lên, C xuống, E hạ cánh khi đã hạ thấp nhé!');
+  setTimeout(function(){ anHuongDan(); }, 4200);
+  capNhatHint(); return true;
+}
+function batBayTuDongTrucThang(){
+  if(!state.trucThangDangBay || !state.trucThang) return false;
+  const tt = state.trucThang;
+  if(tt.cheDo === 'tu-dong') return chuyenLaiTayTrucThang();
+  const dich = baiTrucThangGanNhat(tt.x, tt.z).bai;
+  const duong = [
+    {x:tt.x, z:tt.z, y:Math.max(tt.y, 26), giay:4, ten:'cat-canh'},
+    {x:0, z:60, y:34, giay:6, ten:'thung-lung'},
+    {x:0, z:32, y:40, giay:7, ten:'cong-nam-khu-6'},
+    {x:0, z:2, y:44, giay:7, ten:'khu-48-bai'},
+    {x:-24, z:-14, y:40, giay:6, ten:'khoi-8-7'},
+    {x:24, z:-14, y:40, giay:8, ten:'khoi-9'}
   ];
+  if(dich === BAI_TRUC_THANG) duong.push({x:16, z:38, y:34, giay:9, ten:'ve-thung-lung'});
+  duong.push({x:dich.x, z:dich.z, y:26, giay:6, ten:'tren-bai-dap'});
+  duong.push({x:dich.x, z:dich.z, y:0, giay:5, ten:'ha-canh'});
+  tt.boQua = false;
+  datDuongBayTrucThang(duong, 'tu-dong', dich);
+  phatHuongDanTrucThangBay();
   return true;
 }
+function duongHaCanhTrucThang(dich){
+  const tt = state.trucThang;
+  const ngang = Math.hypot(dich.x - tt.x, dich.z - tt.z);
+  if(ngang <= 1.5) return [{x:dich.x, z:dich.z, y:0, giay:Math.max(2.5, tt.y/7), ten:'ha-canh'}];
+  return [
+    {x:dich.x, z:dich.z, y:Math.max(tt.y, 12), giay:Math.max(3, ngang/11), ten:'ve-bai-dap'},
+    {x:dich.x, z:dich.z, y:0, giay:4, ten:'ha-canh'}
+  ];
+}
+function boQuaBayTrucThang(){
+  if(!state.trucThangDangBay || !state.trucThang) return false;
+  const tt = state.trucThang;
+  const dich = baiTrucThangGanNhat(tt.x, tt.z).bai;
+  tt.boQua = true;
+  return datDuongBayTrucThang(duongHaCanhTrucThang(dich), 'ha-canh', dich);
+}
+function choHaCanhAnToanTrucThang(x, z){
+  if(x < -42 || x > 42 || z < -20 || z > 72) return false;
+  if(z >= 31 && z <= 38 && Math.abs(x) > 6) return false; // tuong/day cua khoi 6 hai ben cong nam
+  return true;
+}
+function thuHaCanhTrucThang(){
+  if(!state.trucThangDangBay || !state.trucThang) return false;
+  const tt = state.trucThang;
+  if(tt.cheDo === 'ha-canh') return true;
+  if(tt.y > 7){
+    tt.nhacHaCanhLuc = performance.now();
+    hienHuongDan('Máy bay còn cao ' + Math.round(tt.y) + ' mét. Các bạn giữ phím C để hạ thấp dưới bảy mét, gần bãi chữ H rồi mới bấm E xuống máy bay nhé!');
+    setTimeout(function(){ anHuongDan(); }, 4500);
+    capNhatHint(); return false;
+  }
+  const gan = baiTrucThangGanNhat(tt.x, tt.z);
+  if(gan.khoangCach <= 11){
+    tt.boQua = false;
+    return datDuongBayTrucThang(duongHaCanhTrucThang(gan.bai), 'ha-canh', gan.bai);
+  }
+  if(!choHaCanhAnToanTrucThang(tt.x, tt.z)){
+    hienHuongDan('Chỗ này chưa an toàn để hạ cánh. Các bạn lái tới bãi chữ H ở sân chung hoặc thung lũng rồi bấm E nhé!');
+    setTimeout(function(){ anHuongDan(); }, 4500);
+    return false;
+  }
+  tt.boQua = false;
+  return datDuongBayTrucThang(duongHaCanhTrucThang({x:tt.x, z:tt.z, ten:'chỗ hạ cánh'}), 'ha-canh',
+    {x:tt.x, z:tt.z, huong:tt.huong, ten:'chỗ hạ cánh'});
+}
 function ketThucBayTrucThang(){
+  const tt = state.trucThang || {};
+  const dich = tt.baiDich || baiTrucThangGanNhat(tt.x || BAI_TRUC_THANG.x, tt.z || BAI_TRUC_THANG.z).bai;
+  const hx = (tt.x != null ? tt.x : dich.x), hz = (tt.z != null ? tt.z : dich.z);
+  const huong = (tt.huong != null ? tt.huong : (dich.huong != null ? dich.huong : Math.PI));
   state.trucThangDangBay = false;
-  if(state.trucThang) state.trucThang.xong = true;
-  state.x = BAI_TRUC_THANG.x - 4.2; state.z = BAI_TRUC_THANG.z; state.y = 0; state.vy = 0;
-  state.ry = Math.PI/2; state.camYawAbs = Math.PI/2; state.moving = false; state.jumping = 0;
+  if(state.trucThang){ state.trucThang.xong = true; state.trucThang.y = 0; state.trucThang.cheDo = 'da-ha-canh'; }
+  state.trucThangDau = {x:hx, z:hz, huong:huong, ten:dich.ten || 'bãi đáp'};
+  if(trucThang3D){ trucThang3D.nhom.position.set(hx, 0, hz); trucThang3D.nhom.rotation.set(0, huong, 0); }
+  state.x = Math.max(-46, Math.min(46, hx - 4.2)); state.z = hz; state.y = 0; state.vy = 0;
+  state.oThungLung = hz > 36;
+  state.ry = Math.PI/2; state.camYawAbs = huong; state.moving = false; state.jumping = 0;
   if(myChar){ myChar.position.set(state.x, 0, state.z); myChar.rotation.set(0, state.ry, 0); myChar.visible = true; }
-  hienHuongDan('Máy bay đã hạ cánh về bãi đáp rồi. Các bạn bước xuống và đi bộ tiếp nhé!');
+  hienHuongDan('Máy bay đã hạ cánh ở ' + (dich.ten || 'bãi đáp') + ' rồi. Các bạn bước xuống và đi bộ tiếp nhé!');
   setTimeout(function(){ anHuongDan(); }, 4500);
   capNhatHint();
 }
@@ -812,40 +942,88 @@ function capNhatTrucThang(dt, t){
   const dangBay = !!state.trucThangDangBay;
   trucThang3D.canhQuat.rotation.y += dt * (dangBay ? 26 : 2.5); // quay nhanh khi bay, quay cham khi dau — khong tieng may
   trucThang3D.canhDuoi.rotation.x += dt * (dangBay ? 30 : 3);
-  if(!dangBay || !state.trucThang) return;
+  if(!dangBay || !state.trucThang){ capNhatLaBanTrucThang(); return; }
   const tt = state.trucThang;
-  const dich = tt.duong[tt.doan];
-  if(!dich){ ketThucBayTrucThang(); return; }
-  tt.t += dt;
-  const k0 = Math.min(1, tt.t / dich.giay);
-  const k = k0*k0*(3 - 2*k0); // smoothstep: cat/ha canh em, khong giat
-  tt.x = tt.tu.x + (dich.x - tt.tu.x) * k;
-  tt.z = tt.tu.z + (dich.z - tt.tu.z) * k;
-  tt.y = tt.tu.y + (dich.y - tt.tu.y) * k;
-  const dx = dich.x - tt.tu.x, dz = dich.z - tt.tu.z;
-  if(Math.hypot(dx, dz) > 0.5){
-    let huongDich = Math.atan2(dx, dz);
-    let dh = huongDich - tt.huong;
-    while(dh > Math.PI) dh -= Math.PI*2; while(dh < -Math.PI) dh += Math.PI*2;
-    tt.huong += dh * Math.min(1, dt*1.6);
+  let reLai = 0;
+  if(tt.cheDo === 'lai'){
+    const tien = (keys['w'] || keys['arrowup'] || nutLaiTrucThang.tien) ? 1 : 0;
+    const lui = (keys['s'] || keys['arrowdown'] || nutLaiTrucThang.lui) ? 1 : 0;
+    const trai = (keys['a'] || keys['arrowleft'] || nutLaiTrucThang.trai) ? 1 : 0;
+    const phai = (keys['d'] || keys['arrowright'] || nutLaiTrucThang.phai) ? 1 : 0;
+    const len = (keys[' '] || keys['spacebar'] || nutLaiTrucThang.len) ? 1 : 0;
+    const xuong = (keys['c'] || keys['shift'] || nutLaiTrucThang.xuong) ? 1 : 0;
+    reLai = trai - phai; // huong tang = re trai (bac -> tay), giam = re phai
+    tt.huong = chuanHoaGocTrucThang(tt.huong + reLai * 1.15 * dt); // re nhanh hon de hoc sinh vao cua cong/bai dap khong bi vong rong
+    const tocDoDich = tien ? 13 : (lui ? -6 : 0); // 13 m/s du nhanh qua hai khu, van re kip
+    const tocDoYDich = len ? 9 : (xuong ? -8 : 0);
+    tt.tocDo += Math.max(-11*dt, Math.min(11*dt, tocDoDich - tt.tocDo));
+    tt.tocDoY += Math.max(-13*dt, Math.min(13*dt, tocDoYDich - tt.tocDoY));
+    const xCu = tt.x, zCu = tt.z;
+    tt.x += Math.sin(tt.huong) * tt.tocDo * dt;
+    tt.z += Math.cos(tt.huong) * tt.tocDo * dt;
+    tt.y += tt.tocDoY * dt;
+    // Tuong nam/day cua khoi 6: bay thap chi qua duoc o cong giua (|x|<=6), bay cao hon 8 m thi qua tren mai
+    if(tt.y < 8 && Math.abs(tt.x) > 6){
+      if(zCu <= 34 && tt.z > 34) tt.z = 34;
+      if(zCu >= 38 && tt.z < 38) tt.z = 38;
+    }
+    tt.x = Math.max(-46, Math.min(46, tt.x)); // bien ban do: cham bien thi dung, khong ket/khong roi
+    tt.z = Math.max(-22, Math.min(78, tt.z));
+    tt.y = Math.max(0, Math.min(52, tt.y));
+    if(tt.y > 2) tt.daCatCanh = true;
+  } else {
+    const dich = tt.duong[tt.doan];
+    if(!dich){ ketThucBayTrucThang(); return; }
+    tt.t += dt;
+    const k0 = Math.min(1, tt.t / dich.giay);
+    const k = k0*k0*(3 - 2*k0); // smoothstep: cat/ha canh em, khong giat
+    tt.x = tt.tu.x + (dich.x - tt.tu.x) * k;
+    tt.z = tt.tu.z + (dich.z - tt.tu.z) * k;
+    tt.y = tt.tu.y + (dich.y - tt.tu.y) * k;
+    const dx = dich.x - tt.tu.x, dz = dich.z - tt.tu.z;
+    if(Math.hypot(dx, dz) > 0.5){
+      const dh = chuanHoaGocTrucThang(Math.atan2(dx, dz) - tt.huong);
+      tt.huong = chuanHoaGocTrucThang(tt.huong + dh * Math.min(1, dt*1.6));
+      reLai = Math.max(-1, Math.min(1, dh));
+    }
+    if(k0 >= 1){
+      tt.tu = {x:dich.x, z:dich.z, y:dich.y}; tt.doan++; tt.t = 0;
+      if(tt.doan >= tt.duong.length){ ketThucBayTrucThang(); return; }
+    }
   }
   trucThang3D.nhom.position.set(tt.x, tt.y, tt.z);
   trucThang3D.nhom.rotation.y = tt.huong;
-  trucThang3D.nhom.rotation.x = Math.sin(t*1.7) * 0.012; // lac nhe nhu truc thang that
+  trucThang3D.nhom.rotation.x = Math.sin(t*1.7) * 0.012 + Math.max(-0.06, Math.min(0.16, (tt.tocDo || 0) / 110));
+  trucThang3D.nhom.rotation.z = -reLai * 0.16; // nghieng nhe theo huong re
   state.x = tt.x; state.z = tt.z; state.y = tt.y + 1.15; state.ry = tt.huong; state.moving = false;
+  state.oThungLung = tt.z > 36;
   if(myChar){ myChar.position.set(tt.x, tt.y + 1.15, tt.z); myChar.rotation.set(0, tt.huong, 0); }
-  if(k0 >= 1){
-    tt.tu = {x:dich.x, z:dich.z, y:dich.y}; tt.doan++; tt.t = 0;
-    if(tt.doan >= tt.duong.length){ ketThucBayTrucThang(); return; }
+  capNhatLaBanTrucThang();
+  // Bay thap thang vao long cong xuyen = sang Thung Lung AI that nhu di bo; bay cao tren cong / bay canh cong thi khong
+  if(!state.dangXuyenCong && tt.y <= 5.5 && Math.abs(tt.x - CONG_SANG_THUNG_LUNG.x) <= CONG_SANG_THUNG_LUNG.nuaRong && tt.z >= CONG_SANG_THUNG_LUNG.zKichHoat){
+    moThungLungAiThat('bay-xuyen-cong'); return;
+  }
+  if(tt.cheDo === 'lai' && tt.daCatCanh && tt.y <= 0.02 && tt.tocDoY < 0){
+    const gan = baiTrucThangGanNhat(tt.x, tt.z);
+    tt.baiDich = gan.khoangCach <= 7.5 ? gan.bai : {x:tt.x, z:tt.z, huong:tt.huong, ten:'chỗ hạ cánh'};
+    ketThucBayTrucThang(); return;
   }
   capNhatHint();
 }
-window.GAME12.trucThangTrangThai = function(){ const tt = state.trucThang || {};
-  return {dangBay:!!state.trucThangDangBay, x:+((tt.x==null?BAI_TRUC_THANG.x:tt.x)).toFixed(2), z:+((tt.z==null?BAI_TRUC_THANG.z:tt.z)).toFixed(2),
-    y:+(tt.y||0).toFixed(2), doan:tt.doan||0, tenDoan:(tt.duong && tt.duong[tt.doan]) ? tt.duong[tt.doan].ten : null,
-    boQua:!!tt.boQua, xong:!!tt.xong, ganBai:ganBaiTrucThang()}; }; // moc kiem thu
+window.GAME12.trucThangTrangThai = function(){ const tt = state.trucThang || {}; const dau = viTriTrucThangDau();
+  return {dangBay:!!state.trucThangDangBay, cheDo:tt.cheDo || null,
+    x:+((tt.x==null?dau.x:tt.x)).toFixed(2), z:+((tt.z==null?dau.z:tt.z)).toFixed(2),
+    y:+(tt.y||0).toFixed(2), huong:+((tt.huong==null?(dau.huong||0):tt.huong)).toFixed(3),
+    tocDo:+(tt.tocDo||0).toFixed(2), tocDoY:+(tt.tocDoY||0).toFixed(2),
+    doan:tt.doan||0, tenDoan:(tt.duong && tt.duong[tt.doan]) ? tt.duong[tt.doan].ten : null,
+    boQua:!!tt.boQua, xong:!!tt.xong, ganBai:ganBaiTrucThang(),
+    baiDau:tt.baiDau ? tt.baiDau.ten : dau.ten, baiDich:tt.baiDich ? tt.baiDich.ten : null,
+    dau:{x:dau.x, z:dau.z, ten:dau.ten}}; }; // moc kiem thu
 window.GAME12.lenTrucThang = thuLenTrucThang;
 window.GAME12.boQuaBayTrucThang = boQuaBayTrucThang;
+window.GAME12.batBayTuDongTrucThang = batBayTuDongTrucThang;
+window.GAME12.chuyenLaiTayTrucThang = chuyenLaiTayTrucThang;
+window.GAME12.haCanhTrucThang = thuHaCanhTrucThang;
 function phatHuongDanKhu48(){
   hienHuongDan(HUONGDAN_KHU48.text);
   setTimeout(function(){ anHuongDan(); }, 11560 + HUONGDAN_KHU48.dur * 1000 + 500);
@@ -1699,7 +1877,10 @@ lamCay(40, 28, 1.3, 0xEF4444); // cay phuong goc dong-nam, tan do, cao 1,3 lan
   for(let i = 0; i < 8; i++){ const a = i*Math.PI/4;
     sph(0.16, new THREE.MeshStandardMaterial({color:0xFEF9C3, emissive:0xF59E0B, emissiveIntensity:1.1, roughness:0.3}),
       Math.cos(a)*5.0, 0.3, Math.sin(a)*5.0, gBai); } // den vien bai dap
-  dungBien({x:10.6, z:61.2, ry:-Math.PI/2, lines:[{t:'TRỰC THĂNG'}, {t:'NGẮM CẢNH • BẤM E'}], bg:'#9A3412', w:5.2, h:1.9, parent:gTL});
+  dungBien({x:10.6, z:61.2, ry:-Math.PI/2, lines:[{t:'TRỰC THĂNG'}, {t:'TỰ LÁI • BẤM E'}], bg:'#9A3412', w:5.2, h:1.9, parent:gTL});
+  const cotSangBaiTL = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.55, 34, 12, 1, true),
+    new THREE.MeshBasicMaterial({color:0xF59E0B, transparent:true, opacity:0.16, side:THREE.DoubleSide, depthWrite:false}));
+  cotSangBaiTL.position.set(BAI_TRUC_THANG.x, 17, BAI_TRUC_THANG.z); gTL.add(cotSangBaiTL); // cot sang chi bai H tu tren troi
   const gTT = new THREE.Group(); gTT.name = 'truc-thang-ngam-canh'; gTT.position.set(BAI_TRUC_THANG.x, 0, BAI_TRUC_THANG.z); gTT.rotation.y = Math.PI; gTL.add(gTT);
   const thanTT = mat(0xEA580C, 0.42, 0.12), trangTT = mat(0xF8FAFC, 0.4, 0.08), toiTT = mat(0x1E293B, 0.5, 0.3);
   sph(1.55, thanTT, 0, 1.85, 0.2, gTT, 1.05, 0.88, 1.75); // than may bay
@@ -1723,6 +1904,26 @@ lamCay(40, 28, 1.3, 0xEF4444); // cay phuong goc dong-nam, tan do, cao 1,3 lan
   sph(0.2, new THREE.MeshStandardMaterial({color:0xFCA5A5, emissive:0xEF4444, emissiveIntensity:1.2, roughness:0.3}), 0, 3.05, -1.6, gTT); // den do tren than
   trucThang3D = {nhom:gTT, canhQuat:canhQuat, canhDuoi:canhDuoi};
   window.__trucThang3D = trucThang3D; // moc kiem thu
+  /* TRUC THANG LAI TAY 13/12: bai H thu hai o san chung (20,-10) — khoang trong
+     dong-bac, xa day cua khoi 8/9, san bong ro (z>=3,5) va ghe (14,-8).
+     Cung mot chiec truc thang: dau o bai nao thi len o bai do, ha canh bai kia. */
+  const gBaiSan = new THREE.Group(); gBaiSan.name = 'bai-dap-truc-thang-san-chung';
+  gBaiSan.position.set(BAI_TRUC_THANG_SAN.x, 0, BAI_TRUC_THANG_SAN.z); scene.add(gBaiSan);
+  const sanBaiSan = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.4, 0.22, 36), mat(0x334155, 0.85));
+  sanBaiSan.position.y = 0.11; sanBaiSan.receiveShadow = true; gBaiSan.add(sanBaiSan);
+  const vongBaiSan = new THREE.Mesh(new THREE.TorusGeometry(4.55, 0.13, 8, 48),
+    new THREE.MeshStandardMaterial({color:0xFDE047, emissive:0xF59E0B, emissiveIntensity:0.55, roughness:0.4}));
+  vongBaiSan.rotation.x = Math.PI/2; vongBaiSan.position.y = 0.24; gBaiSan.add(vongBaiSan);
+  const chuHSan = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2),
+    new THREE.MeshBasicMaterial({map:textTexture([{t:'H'}], 256, 256, '#334155', '#FDE047'), transparent:true}));
+  chuHSan.rotation.x = -Math.PI/2; chuHSan.position.y = 0.235; gBaiSan.add(chuHSan);
+  for(let i = 0; i < 8; i++){ const a = i*Math.PI/4;
+    sph(0.16, new THREE.MeshStandardMaterial({color:0xFEF9C3, emissive:0xF59E0B, emissiveIntensity:1.1, roughness:0.3}),
+      Math.cos(a)*5.0, 0.3, Math.sin(a)*5.0, gBaiSan); }
+  const cotSangBaiSan = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.55, 34, 12, 1, true),
+    new THREE.MeshBasicMaterial({color:0x38BDF8, transparent:true, opacity:0.15, side:THREE.DoubleSide, depthWrite:false}));
+  cotSangBaiSan.position.set(BAI_TRUC_THANG_SAN.x, 17, BAI_TRUC_THANG_SAN.z); scene.add(cotSangBaiSan);
+  dungBien({x:20, z:-3.2, ry:Math.PI, lines:[{t:'BÃI TRỰC THĂNG'}, {t:'SÂN CHUNG • BẤM E'}], bg:'#9A3412', w:5.2, h:1.9, parent:scene});
 })();
 
 
@@ -7834,12 +8035,13 @@ window.GAME12.sieuPham = {
 const keys = {};
 addEventListener('keydown', e=>{
   keys[e.key.toLowerCase()] = true;
-  if(e.key.toLowerCase()==='e' && !state.gameOpen){ if(!e.repeat && thuLenTrucThang()) return; if(state.hanhDongBai2 && state.inVienTuong){ hanhDongBamE(); return; } if(state.canBay && state.phieuLuu && state.phieuLuu.ma === '9.A1.1' && state.inVienTuong){ hanhDongBamE(); return; } if(state.leoMay && state.phieuLuu && state.phieuLuu.ma === '6.A1.2' && state.phieuLuu.doanHienTai === 1 && state.inVienTuong){ phieuLuuDuDay(); return; } moCuaGanNhat(); }
-  if(e.code==='Space'){ e.preventDefault(); SP.nhayDangGiu = true; // LOT 15: giu Space = luon (ca leo may/thap — nhanNhay chi goi o san; chan phim lap de giu Space khong kich nhay ba lien tuc)
+  if(state.trucThangDangBay && ['w','a','s','d','c','shift','arrowup','arrowdown','arrowleft','arrowright',' '].includes(e.key.toLowerCase())) chuyenLaiTayTrucThang(); // TRUC THANG LAI TAY: bam phim lai la lai tay ngay, khong danh nhau voi tu dong
+  if(e.key.toLowerCase()==='e' && !state.gameOpen){ if(!e.repeat && state.trucThangDangBay){ thuHaCanhTrucThang(); return; } if(!e.repeat && thuLenTrucThang()) return; if(state.hanhDongBai2 && state.inVienTuong){ hanhDongBamE(); return; } if(state.canBay && state.phieuLuu && state.phieuLuu.ma === '9.A1.1' && state.inVienTuong){ hanhDongBamE(); return; } if(state.leoMay && state.phieuLuu && state.phieuLuu.ma === '6.A1.2' && state.phieuLuu.doanHienTai === 1 && state.inVienTuong){ phieuLuuDuDay(); return; } moCuaGanNhat(); }
+  if(e.code==='Space'){ e.preventDefault(); if(state.trucThangDangBay) return; SP.nhayDangGiu = true; // TRUC THANG: Space = bay len, khong nhay // LOT 15: giu Space = luon (ca leo may/thap — nhanNhay chi goi o san; chan phim lap de giu Space khong kich nhay ba lien tuc)
     if(state.canBay){ if(!e.repeat) canBayNhay(); } else if(state.leoMay){ if(!e.repeat) leoNhay(); } else if(state.thapTuDuy){ if(!e.repeat) thapNhay(); } else if(!e.repeat){ nhanNhay(); } } // LOT 3: THAP TU DUY — Space nhay leo thap (thuong + doi + lon nhao)
-  if(e.key.toLowerCase()==='f' && !e.repeat){ thuDash(); }
+  if(e.key.toLowerCase()==='f' && !e.repeat && !state.trucThangDangBay){ thuDash(); }
   if((e.key.toLowerCase()==='q' || e.key==='Escape') && !e.repeat && state.trucThangDangBay){ boQuaBayTrucThang(); } // TRUC THANG: Q/Esc bo qua chuyen bay
-  if(e.key.toLowerCase()==='v' && !e.repeat){ tangHinh(); }
+  if(e.key.toLowerCase()==='v' && !e.repeat && !state.trucThangDangBay){ tangHinh(); }
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
 });
 addEventListener('keyup', e=>{ keys[e.key.toLowerCase()] = false; if(e.code==='Space') SP.nhayDangGiu = false; });
@@ -7991,8 +8193,17 @@ function capNhatHint(){
   const bvs = document.getElementById('btn-ve-san'); if(bvs) bvs.style.display = (state.mode==='choi' && dangOThungLung() && !state.trucThangDangBay) ? 'block' : 'none'; // THUNG LUNG (10/12): nut Ve san chi hien khi dang o thung lung
   const bst = document.getElementById('btn-sang-thung-lung'); if(bst) bst.style.display = (state.mode==='choi' && dangOThungLung() && !state.trucThangDangBay) ? 'block' : 'none'; // SANG THUNG LUNG AI (11/12): thay dung chuot duoc o bat ky dau trong thung lung
   const zn = document.getElementById('zoom-nut'); if(zn) zn.style.display = state.mode==='choi' ? 'flex' : 'none'; // ZOOM (11/12 dem): nut +/- hien suot luc choi, ke ca trong cua
-  const btt = document.getElementById('btn-truc-thang'); if(btt) btt.style.display = (state.mode==='choi' && ganBaiTrucThang()) ? 'block' : 'none'; // TRUC THANG: nut len may bay khi gan bai
-  const bbq = document.getElementById('btn-bo-qua-bay'); if(bbq) bbq.style.display = (state.mode==='choi' && state.trucThangDangBay) ? 'block' : 'none'; // TRUC THANG: nut bo qua khi dang bay
+  const btt = document.getElementById('btn-truc-thang'); if(btt) btt.style.display = (state.mode==='choi' && ganBaiTrucThang()) ? 'block' : 'none'; // TRUC THANG: nut len may bay khi gan cho dau
+  const bbq = document.getElementById('btn-bo-qua-bay'); if(bbq) bbq.style.display = (state.mode==='choi' && state.trucThangDangBay) ? 'block' : 'none'; // TRUC THANG: nut ha canh ngay khi dang bay
+  const btd = document.getElementById('btn-bay-tu-dong');
+  if(btd){ btd.style.display = (state.mode==='choi' && state.trucThangDangBay) ? 'block' : 'none';
+    btd.textContent = (state.trucThang && state.trucThang.cheDo==='tu-dong') ? '🕹️ Lái tay ngay' : '👀 Bay vòng ngắm cảnh tự động'; }
+  const dkt = document.getElementById('dieu-khien-truc-thang');
+  if(dkt) dkt.style.display = (state.mode==='choi' && state.trucThangDangBay) ? 'grid' : 'none';
+  const ch = document.getElementById('ctrl-hint'); if(ch) ch.style.display = (state.trucThangDangBay || ganBaiTrucThang()) ? 'none' : ''; // nut len truc thang khong de hop phim tat
+  const hsp = document.getElementById('hud-sieu-pham'); if(hsp && state.trucThangDangBay) hsp.style.display = 'none'; // la ban truc thang thay cho HUD nang luong khi dang bay
+  hintEl.style.bottom = state.trucThangDangBay ? '212px' : ''; // hint phim lai nam tren cum nut, khong chong
+  capNhatLaBanTrucThang();
   if(state.dangTimThe){
     hintEl.style.display='block';
     if(state.canBay){ hintEl.innerHTML = chuGoiYCanBay(); btnMoCua.style.display='none'; return; } // BAN CAN BAY: goi y bay + cau hoi tang hien tai
@@ -8100,19 +8311,34 @@ function capNhatHint(){
     return;
   }
   if(state.gameOpen || state.mode!=='choi'){ hintEl.style.display='none'; btnMoCua.style.display='none'; return; }
-  if(state.trucThangDangBay){ // TRUC THANG 12/12: dang bay thi hint ngam canh + bo qua
+  if(state.trucThangDangBay){ // TRUC THANG LAI TAY 13/12: hint phim lai ro tren TV
     hintEl.style.display='block';
-    hintEl.textContent = '🚁 Đang bay ngắm cảnh — nhìn xuống khu 48 bài và thung lũng nhé! Bấm Q hoặc nút Bỏ qua nếu muốn hạ cánh ngay.';
+    const tt = state.trucThang || {};
+    hintEl.textContent = tt.cheDo === 'tu-dong'
+      ? '👀 Đang bay tự động ngắm cảnh — bấm W/A/S/D hoặc nút Lái tay để tự lái ngay. Q: hạ cánh ngay.'
+      : tt.cheDo === 'ha-canh'
+      ? '🛬 Đang hạ cánh về bãi chữ H — bấm W/A/S/D nếu muốn lái tay tiếp.'
+      : '🚁 W/↑ tiến • S/↓ lùi • A/D rẽ trái/phải • Space lên • C xuống • E hạ cánh khi thấp gần bãi H • Q hạ cánh ngay';
     btnMoCua.style.display='none';
     return;
   }
   if(dangOThungLung()){ // THUNG LUNG (10/12): o thung lung thi hint ve san, khong hint cua
     hintEl.style.display='block';
     hintEl.textContent = ganBaiTrucThang()
-      ? '🚁 Bãi đáp trực thăng ngay đây — bấm E hoặc nút Lên trực thăng để bay ngắm cảnh!'
+      ? '🚁 Trực thăng ngay đây — bấm E để lên tự lái sang khu 48 bài, hoặc bấm nút Bay tự động sau khi lên!'
+      : ganBaiDapTrucThang()
+      ? '🚁 Bãi chữ H thung lũng — trực thăng đang đậu ở bãi kia, lái về đây rồi hạ cánh nhé!'
       : ganCongSangThungLung()
       ? '🌿 Cổng lớn ngay phía trước — cứ đi thẳng vào giữa cổng là sang Thung Lũng AI luôn!'
       : '🌿 Thung lũng AI — cổng lớn màu xanh ở cuối lối đá. Đi thẳng vào giữa cổng là sang Thung Lũng AI, hoặc bấm nút ở góc phải.';
+    btnMoCua.style.display='none';
+    return;
+  }
+  if(ganBaiDapTrucThang() === BAI_TRUC_THANG_SAN){ // TRUC THANG LAI TAY: bai H san chung
+    hintEl.style.display='block';
+    hintEl.textContent = ganBaiTrucThang()
+      ? '🚁 Trực thăng ngay đây — bấm E để lên tự lái qua cổng nam sang thung lũng!'
+      : '🚁 Bãi chữ H sân chung — trực thăng đang đậu ở thung lũng, lái về đây rồi hạ cánh nhé!';
     btnMoCua.style.display='none';
     return;
   }
@@ -8382,8 +8608,17 @@ document.getElementById('btn-ve-san').addEventListener('click', ()=>{ // THUNG L
   state.x = 0; state.z = 32; state.ry = Math.PI; state.camYawAbs = Math.PI; phatSFX('ting');
 });
 document.getElementById('btn-sang-thung-lung').addEventListener('click', ()=>{ moThungLungAiThat('nut-tren-man-hinh'); }); // SANG THUNG LUNG AI (11/12)
-document.getElementById('btn-truc-thang').addEventListener('click', ()=>{ thuLenTrucThang(); }); // TRUC THANG 12/12
-document.getElementById('btn-bo-qua-bay').addEventListener('click', ()=>{ boQuaBayTrucThang(); }); // TRUC THANG 12/12
+document.getElementById('btn-truc-thang').addEventListener('click', ()=>{ thuLenTrucThang(); }); // TRUC THANG LAI TAY
+document.getElementById('btn-bo-qua-bay').addEventListener('click', ()=>{ boQuaBayTrucThang(); }); // ha canh ngay ve bai H gan nhat
+document.getElementById('btn-bay-tu-dong').addEventListener('click', ()=>{ batBayTuDongTrucThang(); }); // bay vong / lai tay
+document.querySelectorAll('#dieu-khien-truc-thang [data-lai]').forEach(function(nut){
+  const khoa = nut.getAttribute('data-lai');
+  const bat = e=>{ e.preventDefault(); chuyenLaiTayTrucThang(); nutLaiTrucThang[khoa] = true; nut.classList.add('on'); };
+  const tat = ()=>{ nutLaiTrucThang[khoa] = false; nut.classList.remove('on'); };
+  nut.addEventListener('pointerdown', bat);
+  nut.addEventListener('pointerup', tat); nut.addEventListener('pointercancel', tat); nut.addEventListener('pointerleave', tat);
+});
+document.getElementById('nut-lai-ha-canh').addEventListener('click', ()=>{ thuHaCanhTrucThang(); });
 /* ---------- SVG HUD (dot 2): tim/sao/quai ve bang SVG noi tuyen, net moi co man hinh ---------- */
 const SVG_TIM_DO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#EF4444"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
 const SVG_TIM_XAM = '<svg width="18" height="18" viewBox="0 0 24 24" fill="#94A3B8"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/><path d="M12 4 L10 10 L14 13 L11 20" stroke="#475569" stroke-width="1.6" fill="none"/></svg>';
