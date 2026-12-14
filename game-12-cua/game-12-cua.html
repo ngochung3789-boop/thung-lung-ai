@@ -70,6 +70,11 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 #btn-bay-tu-dong{top:438px;background:linear-gradient(135deg,#0F766E,#0284C7)}
 #btn-bay-sang-thung-lung{position:fixed;right:12px;top:494px;z-index:51;display:none;padding:12px 17px;font-size:16px;border:2px solid rgba(255,255,255,.92);border-radius:15px;white-space:nowrap;color:#fff;background:linear-gradient(135deg,#16A34A,#0F766E);box-shadow:0 6px 22px rgba(22,163,74,.45)} /* BAY SANG 13/12: 1 bam may bay tu huong qua cong sang Thung Lung AI that */
 #btn-bay-sang-thung-lung:hover{filter:brightness(1.1)}
+#khung-thung-lung{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:80;display:none;background:#87CEEB} /* GAN THONG 13/12: v5 nap san o nen trong khung an, qua cong hien ngay */
+#btn-ve-khu48-tu-thung-lung{position:fixed;left:12px;top:12px;z-index:95;display:none;padding:12px 17px;font-size:16px;border:2px solid rgba(255,255,255,.92);border-radius:15px;white-space:nowrap;color:#fff;background:linear-gradient(135deg,#16A34A,#0284C7);box-shadow:0 6px 22px rgba(22,163,74,.5);font-family:inherit;font-weight:900;cursor:pointer}
+#btn-ve-khu48-tu-thung-lung:hover{filter:brightness(1.1)}
+#trang-thai-thung-lung{position:fixed;left:12px;top:212px;z-index:52;display:none;background:rgba(11,18,32,.88);color:#fff;padding:8px 15px;border-radius:999px;font-weight:900;font-size:14px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.3);pointer-events:none}
+#cho-thung-lung{position:fixed;inset:0;z-index:94;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 55%,#FFFFFF 0%,#A7F3D0 34%,#0EA5E9 68%,#075985 100%);color:#083344;font-weight:900;font-size:24px;text-align:center;padding:24px}
 #btn-truc-thang:hover,#btn-bo-qua-bay:hover,#btn-bay-tu-dong:hover{filter:brightness(1.1)}
 #la-ban-truc-thang{position:fixed;left:50%;top:104px;transform:translateX(-50%);z-index:52;display:none;background:rgba(11,18,32,.88);color:#fff;padding:9px 16px;border-radius:999px;font-weight:900;font-size:16px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.35)}
 #dieu-khien-truc-thang{position:fixed;left:14px;bottom:14px;z-index:52;display:none;grid-template-columns:repeat(3,90px);gap:8px}
@@ -209,6 +214,10 @@ html,body{margin:0;padding:0;height:100%;overflow:hidden;font-family:'Be Vietnam
 <button id="btn-bo-qua-bay" class="btn" type="button">⏩ Hạ cánh ngay</button> <!-- TRUC THANG LAI TAY 13/12 -->
 <button id="btn-bay-tu-dong" class="btn" type="button">👀 Bay vòng ngắm cảnh tự động</button> <!-- TRUC THANG LAI TAY 13/12 -->
 <button id="btn-bay-sang-thung-lung" class="btn" type="button">🚁 Bay sang Thung Lũng AI</button> <!-- BAY SANG 13/12 -->
+<iframe id="khung-thung-lung" title="Thung Lũng AI" allow="autoplay; microphone"></iframe> <!-- GAN THONG 13/12: nap san o nen, an cho toi khi qua cong -->
+<button id="btn-ve-khu48-tu-thung-lung" type="button">↩ Về khu 48 bài</button> <!-- GAN THONG 13/12 -->
+<div id="trang-thai-thung-lung">🟡 Thung Lũng AI đang chuẩn bị…</div> <!-- GAN THONG 13/12: den trang thai cong -->
+<div id="cho-thung-lung">🌿 Thung Lũng AI đang chuẩn bị, một chút thôi nhé…</div> <!-- GAN THONG 13/12: chi hien neu qua cong truoc khi nap xong -->
 <div id="la-ban-truc-thang">🧭 Trực thăng</div>
 <div id="dieu-khien-truc-thang" aria-label="Nút điều khiển trực thăng">
   <button type="button" data-lai="trai">↩ Rẽ trái<br><small>A</small></button>
@@ -397,7 +406,9 @@ const ZONES = [
 ];
 const YARD = {xMin:-48, xMax:48, zMin:-24, zMax:36};
 function dangOThungLung(){ return !state.inVienTuong && state.z > 36; } // THUNG LUNG (10/12): dang dung o khu thung lung phia nam san (qua cong nam z=36)
-const URL_THUNG_LUNG_AI_THAT = 'https://ngochung3789-boop.github.io/thung-lung-ai/cua-mo-bang-giong-thay-v5.html?v=nut-video&vao=cong-48-cua'; // XUYEN CONG (11/12 dem, thay: "sang thung lung la vao cong ben kia luon"): giu trang v5 + ?v=nut-video cua thay, them vao=cong-48-cua de trang dich biet nguoi choi di tu cong 48 cua sang (va v5 can gan rieng, xem staging/va-cong-ben-kia-v5.md)
+const URL_THUNG_LUNG_AI_THAT = 'https://ngochung3789-boop.github.io/thung-lung-ai/cua-mo-bang-giong-thay-v5.html?v=nut-video&vao=cong-48-cua';
+const _v5src = new URLSearchParams(location.search).get('v5src');
+const URL_KHUNG_THUNG_LUNG = (_v5src && /^\/(?!\/)/.test(_v5src)) ? _v5src : URL_THUNG_LUNG_AI_THAT; // GAN THONG: chi cho ghi de bang duong dan cung ten mien de kiem thu, khong nhung trang la // XUYEN CONG (11/12 dem, thay: "sang thung lung la vao cong ben kia luon"): giu trang v5 + ?v=nut-video cua thay, them vao=cong-48-cua de trang dich biet nguoi choi di tu cong 48 cua sang (va v5 can gan rieng, xem staging/va-cong-ben-kia-v5.md)
 const CONG_SANG_THUNG_LUNG = {x:0, z:76.2, banKinh:5.4, nuaRong:3.2, zKichHoat:75.8}; // XUYEN CONG: 2 cot cong o x=+-4,25, man sang z=76,2 — chi kich hoat khi BUOC VAO LONG CONG (|x|<=3,2 va z>=75,8, tuc da cham man sang giua 2 cot); dung gan / di ngang canh cot khong kich hoat
 const VE_TU_CONG_THUNG_LUNG = new URLSearchParams(location.search).get('ve') === 'cong-thung-lung'; // XUYEN CONG: chieu ve — trang v5 di xuyen cong 48 cua ben kia thi mo game nay voi ?ve=cong-thung-lung, nhan vat dung ngay trong thung lung truoc cong
 const BAI_TRUC_THANG = {x:16, z:66, banKinhLen:7.5, ten:'bãi H thung lũng', huong:Math.PI}; // TRUC THANG: bai dap dong thung lung noi bo, ngoai loi da
@@ -497,15 +508,184 @@ function veKhu48Nhanh(nguon){
   capNhatHint();
   return true;
 }
-function moThungLungAiThat(nguon){ // loi phu: chi nut "ban day du" moi mo trang v5 rieng
-  if(!dangOThungLung() || state.dangXuyenCong) return false;
-  state.dangXuyenCong = true;
-  state.lanMoThungLungAiThat = {url:URL_THUNG_LUNG_AI_THAT, nguon:nguon || 'nut-ban-day-du', luc:Date.now()};
-  try{ amThanhCat(null); }catch(e){}
-  const xc = document.getElementById('xuyen-cong');
-  if(xc){ xc.textContent = '🌿 Thung Lũng AI bản đầy đủ…'; xc.style.opacity = '1'; }
-  setTimeout(function(){ window.location.assign(URL_THUNG_LUNG_AI_THAT); }, 680);
+/* GAN THONG 13/12 (thay: "gan thong sang di de ko phai load"): Thung Lung AI
+   that (v5) duoc NAP SAN O NEN trong khung an ngay trong trang nay. Bay qua
+   cong / bam nut la hien khung toan man hinh ngay, khong dieu huong tai trang
+   moi, khong man mo dau. Nap khi may ranh sau khi game mo on dinh (requestIdle
+   Callback, cham nhat 6 giay sau khi vao choi; len truc thang / toi gan cong
+   thi nap ngay). Khung an thi tieng v5 im; dang o v5 thi vong ve 48 cua tam
+   dung + tieng 48 cua im. Nut ve khu 48 bai phu tren khung, bam la ve ngay. */
+const ganThong = {batDauNapLuc:0, napXongLuc:0, sanSang:false, dangHien:false,
+  dangChoSang:false, nguonCho:null, loi:null, canh:null, viTri:null, lanSang:null, lanVe:null};
+function khungThungLung(){ return document.getElementById('khung-thung-lung'); }
+function cuaKhungThungLung(){ try{ const k = khungThungLung(); return k ? k.contentWindow : null; }catch(e){ return null; } }
+function apiThungLung(){ try{ const w = cuaKhungThungLung(); return (w && w.__cua) ? w.__cua : null; }catch(e){ return null; } }
+function capNhatTrangThaiThungLung(){
+  const el = document.getElementById('trang-thai-thung-lung'); if(!el) return;
+  const hien = state.mode === 'choi' && !state.inVienTuong && !ganThong.dangHien
+    && (dangOThungLung() || !!state.trucThangDangBay);
+  el.style.display = hien ? 'block' : 'none';
+  const chu = ganThong.sanSang ? '🟢 Thung Lũng AI đã sẵn sàng — bay qua cổng là sang ngay'
+    : (ganThong.batDauNapLuc ? '🟡 Thung Lũng AI đang chuẩn bị…' : '🟡 Thung Lũng AI sẽ sẵn sàng sau ít giây…');
+  if(el.textContent !== chu) el.textContent = chu;
+}
+function tatTiengKhungThungLung(tat){
+  // Khung an / da ve 48: tieng v5 im han (suspend AudioContext + dung dong co
+  // + pause moi the audio/video). Dang o v5: mo lai AudioContext.
+  try{
+    const w = cuaKhungThungLung(); if(!w) return;
+    const d = w.document;
+    if(d) d.querySelectorAll('audio,video').forEach(function(a){ if(tat){ try{ a.pause(); }catch(e){} } });
+    if(tat && typeof w.dungTiengDongCo === 'function') w.dungTiengDongCo();
+    const ctx = w.eval('typeof amCtx !== "undefined" ? amCtx : null');
+    if(ctx){ if(tat && ctx.state === 'running') ctx.suspend(); else if(!tat && ctx.state === 'suspended') ctx.resume(); }
+  }catch(e){}
+}
+function tamDungVongVeThungLung(tamDung){
+  // Khung an: chan requestAnimationFrame cua v5 de vong ve thanh pho dung han,
+  // nhuong CPU/GPU cho game 48 cua. Hien khung: tra lai va chay tiep 1 khung.
+  try{
+    const w = cuaKhungThungLung(); if(!w) return;
+    if(tamDung && !ganThong._rafGoc){
+      ganThong._rafGoc = w.requestAnimationFrame.bind(w);
+      w.requestAnimationFrame = function(cb){ ganThong._rafCho = cb; return 0; };
+    } else if(!tamDung && ganThong._rafGoc){
+      const goc = ganThong._rafGoc, cho = ganThong._rafCho;
+      ganThong._rafGoc = null; ganThong._rafCho = null;
+      w.requestAnimationFrame = goc;
+      if(cho) goc(cho);
+    }
+  }catch(e){}
+}
+function chuanBiKhungThungLung(){
+  // Khung nap xong: bo qua mo dau bang chinh ham cua v5, dat nhan vat o san
+  // truong/quang truong thanh pho, tat tieng khi con an. Thu lai vai lan vi
+  // thanh pho dung xong sau khi trang bao load.
+  let lan = 0;
+  const thu = function(){
+    lan++;
+    try{
+      const api = apiThungLung(); const w = cuaKhungThungLung();
+      if(api && w){
+        let canh = null; try{ canh = api.trangThai().canh; }catch(e){}
+        if(canh !== 'city'){
+          if(typeof api.boQuaMoDau === 'function') api.boQuaMoDau();
+          try{ canh = api.trangThai().canh; }catch(e){}
+        }
+        if(canh === 'city'){
+          try{ if(api.layViTriNhanVat){ const vt = api.layViTriNhanVat();
+            if(!vt || (Math.abs(vt.x) < 0.01 && Math.abs(vt.z) < 0.01)) api.datViTriNhanVat(0, 7); } }catch(e){}
+          try{ const pl = w.document.getElementById('panel-lop'); if(pl) pl.removeAttribute('open'); }catch(e){} // dong bang doan lop, vao san la thay san truong ngay
+          ganThong.canh = canh;
+          try{ ganThong.viTri = api.layViTriNhanVat ? api.layViTriNhanVat() : null; }catch(e){}
+          if(!ganThong.sanSang){
+            ganThong.sanSang = true; ganThong.napXongLuc = performance.now();
+            state.thungLungSanSang = true;
+            tatTiengKhungThungLung(true);
+            tamDungVongVeThungLung(true); // san sang roi thi dung vong ve v5 khi con an
+            capNhatTrangThaiThungLung(); capNhatHint();
+            phatHuongDanGanThong();
+            if(ganThong.dangChoSang){ const ng = ganThong.nguonCho; ganThong.dangChoSang = false;
+              hienKhungThungLung(ng || 'cho-nap-xong'); }
+          }
+          return;
+        }
+      }
+    }catch(e){ ganThong.loi = String(e && e.message || e); }
+    if(lan < 40) setTimeout(thu, 500); // toi da ~20 giay cho thanh pho dung xong
+    else if(!ganThong.sanSang){ ganThong.loi = ganThong.loi || 'khung chua vao duoc thanh pho'; capNhatTrangThaiThungLung(); }
+  };
+  thu();
+}
+function napSanThungLung(nguon){
+  if(ganThong.batDauNapLuc) return false;
+  const k = khungThungLung(); if(!k) return false;
+  ganThong.batDauNapLuc = performance.now(); ganThong.nguonNap = nguon || 'ranh';
+  k.addEventListener('load', function(){ chuanBiKhungThungLung(); });
+  k.src = URL_KHUNG_THUNG_LUNG;
+  capNhatTrangThaiThungLung();
   return true;
+}
+function henNapSanThungLung(){
+  // Chi nap khi co y dinh sang: vao khu thung lung noi bo hoac len truc thang.
+  // Khong nap luc mo game / dang day 48 cua de khong tranh CPU tren may yeu.
+  if(ganThong.batDauNapLuc || ganThong.daHenNap) return;
+  ganThong.daHenNap = true;
+  const kiem = function(){
+    if(ganThong.batDauNapLuc) return;
+    if(state.daVao && (dangOThungLung() || state.trucThangDangBay)){ napSanThungLung('vao-thung-lung'); return; }
+    setTimeout(kiem, 1500);
+  };
+  setTimeout(kiem, 1500);
+}
+function hienKhungThungLung(nguon){
+  const t0 = performance.now();
+  const k = khungThungLung(); if(!k) return false;
+  try{ amThanhDungHet(); }catch(e){} // tieng 48 cua im han khi sang
+  k.style.display = 'block';
+  const nutVe = document.getElementById('btn-ve-khu48-tu-thung-lung');
+  if(nutVe) nutVe.style.display = 'block';
+  const cho = document.getElementById('cho-thung-lung'); if(cho) cho.style.display = 'none';
+  ganThong.dangHien = true; state.dangOThungLungThat = true; state.dangXuyenCong = false;
+  tamDungVongVeThungLung(false); // chay lai vong ve v5
+  tatTiengKhungThungLung(false);
+  try{ k.focus(); const w = cuaKhungThungLung(); if(w) w.focus(); }catch(e){}
+  ganThong.lanSang = {nguon:nguon || 'cong', thoiGianMs:+(performance.now() - t0).toFixed(2),
+    trang:location.href, canh:ganThong.canh, viTri:ganThong.viTri};
+  state.lanSangThungLungThat = ganThong.lanSang;
+  capNhatTrangThaiThungLung();
+  return true;
+}
+function moThungLungAiThat(nguon){ // GAN THONG: hien khung nap san, KHONG chuyen trang
+  if(state.mode !== 'choi' || ganThong.dangHien) return false;
+  state.lanMoThungLungAiThat = {url:URL_KHUNG_THUNG_LUNG, nguon:nguon || 'cong', luc:Date.now()};
+  if(!ganThong.batDauNapLuc) napSanThungLung('qua-cong');
+  if(ganThong.sanSang) return hienKhungThungLung(nguon);
+  // Chua nap xong: hien trang thai chuan bi ngan gon, nap xong tu sang,
+  // khong bat thay bam lai.
+  ganThong.dangChoSang = true; ganThong.nguonCho = nguon || 'cong';
+  try{ amThanhDungHet(); }catch(e){}
+  const cho = document.getElementById('cho-thung-lung'); if(cho) cho.style.display = 'flex';
+  return true;
+}
+function veKhu48TuThungLungThat(){
+  const t0 = performance.now();
+  const k = khungThungLung(); if(k) k.style.display = 'none';
+  const nutVe = document.getElementById('btn-ve-khu48-tu-thung-lung');
+  if(nutVe) nutVe.style.display = 'none';
+  const cho = document.getElementById('cho-thung-lung'); if(cho) cho.style.display = 'none';
+  ganThong.dangHien = false; ganThong.dangChoSang = false;
+  state.dangOThungLungThat = false; state.dangXuyenCong = false;
+  tatTiengKhungThungLung(true); // ve 48: tieng Thung Lung im han
+  tamDungVongVeThungLung(true); // ve 48: dung vong ve v5, nhuong may cho 48 cua
+  // Ve dung cho san chung/cua cong, mat quay thang vao khu 48, dieu khien ngay.
+  congNhanhKhoaDen = 0;
+  if(state.trucThangDangBay && state.trucThang){
+    const tt = state.trucThang;
+    tt.cheDo = 'lai'; tt.boQua = false; tt.duong = []; tt.doan = 0; tt.t = 0;
+    tt.x = 0; tt.z = 66; tt.y = Math.max(tt.y || 0, 9); tt.huong = Math.PI; tt.tocDo = 0; tt.tocDoY = 0;
+    state.x = tt.x; state.z = tt.z; state.y = tt.y + 1.15; state.ry = tt.huong; state.oThungLung = true;
+    if(trucThang3D){ trucThang3D.nhom.position.set(tt.x, tt.y, tt.z); trucThang3D.nhom.rotation.set(0, tt.huong, 0); }
+    if(myChar){ myChar.position.set(tt.x, tt.y + 1.15, tt.z); myChar.rotation.set(0, tt.huong, 0); }
+    chupCameraSauCong(tt.x, tt.z, tt.huong, tt.y, true);
+  } else {
+    state.x = SAN_CHUNG_48.x; state.z = SAN_CHUNG_48.z; state.y = 0; state.vy = 0; state.jumping = 0;
+    state.ry = SAN_CHUNG_48.huong; state.camYawAbs = SAN_CHUNG_48.huong; state.moving = false; state.oThungLung = false;
+    if(myChar){ myChar.position.set(state.x, 0, state.z); myChar.rotation.set(0, state.ry, 0); myChar.visible = true; }
+    chupCameraSauCong(state.x, state.z, SAN_CHUNG_48.huong, 0, false);
+  }
+  try{ window.focus(); }catch(e){}
+  ganThong.lanVe = {thoiGianMs:+(performance.now() - t0).toFixed(2), x:state.x, z:state.z, trang:location.href};
+  state.lanVeKhu48TuThungLungThat = ganThong.lanVe;
+  capNhatTrangThaiThungLung(); capNhatHint();
+  return true;
+}
+function trangThaiGanThong(){
+  return {batDauNap:!!ganThong.batDauNapLuc, nguonNap:ganThong.nguonNap || null,
+    sanSang:ganThong.sanSang, dangHien:ganThong.dangHien, dangChoSang:ganThong.dangChoSang,
+    thoiGianNapMs:ganThong.napXongLuc ? Math.round(ganThong.napXongLuc - ganThong.batDauNapLuc) : null,
+    canh:ganThong.canh, viTri:ganThong.viTri, loi:ganThong.loi,
+    lanSang:ganThong.lanSang, lanVe:ganThong.lanVe, url:URL_KHUNG_THUNG_LUNG};
 }
 
 /* ---------- Nội dung trò chơi Cửa 1 (theo KHBD Bài 1 lớp 8) ---------- */
@@ -664,6 +844,7 @@ function amDurCua(file, loai){
   }
   if(loai === 'intro'){ for(var k in INTRO_DUR){ if(file && file.indexOf(INTRO_AUDIO[k].split('/').pop()) >= 0) return INTRO_DUR[k]; } return 14; }
   if(file && file.indexOf('huongdan-khu48') >= 0) return HUONGDAN_KHU48.dur;
+  if(file && file.indexOf('huongdan-gan-thong-thung-lung') >= 0) return HUONGDAN_GAN_THONG.dur; // GAN THONG 13/12
   if(file && file.indexOf('huongdan-bay-sang-thung-lung') >= 0) return HUONGDAN_BAY_SANG_THUNG_LUNG.dur; // BAY SANG 13/12
   if(file && file.indexOf('huongdan-san-truong-dep') >= 0) return HUONGDAN_SAN_TRUONG_DEP.dur; // DOT SAN TRUONG 13/12
   if(file && file.indexOf('huongdan-san-truong-nhanh') >= 0) return HUONGDAN_SAN_TRUONG_NHANH.dur; // SANG NHANH 13/12
@@ -925,6 +1106,17 @@ function phatHuongDanBaySangThungLung(sauMs){
     {dur: HUONGDAN_BAY_SANG_THUNG_LUNG.dur, dieuKien: function(){ return !!state.trucThangDangBay; }, khiPhat: hienChu});
   return true;
 }
+const HUONGDAN_GAN_THONG = {file: 'audio/huongdan-gan-thong-thung-lung.mp3', dur: 13.12,
+  text: 'Thung Lũng AI đã gắn thông rồi các bạn nhé. Khi đèn xanh báo sẵn sàng, các bạn lái trực thăng thẳng qua cổng lớn là sang ngay, không phải chờ tải. Muốn quay về khu bốn mươi tám bài, các bạn bấm nút ở góc trái phía trên nhé.'}; // GAN THONG 13/12
+function phatHuongDanGanThong(){
+  if(state.daHuongDanGanThong) return false;
+  state.daHuongDanGanThong = true;
+  const hienChu = function(){ hienHuongDan(HUONGDAN_GAN_THONG.text); setTimeout(function(){ anHuongDan(); }, HUONGDAN_GAN_THONG.dur * 1000 + 500); };
+  if(!huongDanBat || !state.sound || ganThong.dangHien) return false;
+  amThanhChoVaoHang(HUONGDAN_GAN_THONG.file, 'huongdan', -2, performance.now(),
+    {dur: HUONGDAN_GAN_THONG.dur, dieuKien: function(){ return !ganThong.dangHien && !state.inVienTuong; }, khiPhat: hienChu});
+  return true;
+}
 function chuanHoaGocTrucThang(a){ while(a > Math.PI) a -= Math.PI*2; while(a < -Math.PI) a += Math.PI*2; return a; }
 function tenHuongTrucThang(huong){
   const dx = Math.sin(huong), dz = Math.cos(huong);
@@ -967,6 +1159,7 @@ function thuLenTrucThang(){
     baiDau:dau, baiDich:null, nhacHaCanhLuc:0};
   state.x = dau.x; state.z = dau.z; state.y = 1.15; state.ry = state.trucThang.huong;
   state.moving = false; state.jumping = 0;
+  napSanThungLung('len-truc-thang'); // GAN THONG: len may bay la nap san ngay
   const daPhatLai = phatHuongDanTrucThangLai();
   phatHuongDanBaySangThungLung(daPhatLai ? HUONGDAN_TRUC_THANG_LAI.dur * 1000 + 600 : 0); // BAY SANG: giai thich cong bay sau loi lai
   capNhatHint();
@@ -1198,6 +1391,10 @@ window.GAME12.chuyenLaiTayTrucThang = chuyenLaiTayTrucThang;
 window.GAME12.haCanhTrucThang = thuHaCanhTrucThang;
 window.GAME12.sangSanTruongThungLungNhanh = sangSanTruongThungLungNhanh; // moc kiem thu SANG NHANH
 window.GAME12.veKhu48Nhanh = veKhu48Nhanh;
+window.GAME12.ganThongTrangThai = trangThaiGanThong; // moc kiem thu GAN THONG
+window.GAME12.napSanThungLung = napSanThungLung;
+window.GAME12.moThungLungAiThat = moThungLungAiThat;
+window.GAME12.veKhu48TuThungLungThat = veKhu48TuThungLungThat;
 function phatHuongDanKhu48(){
   hienHuongDan(HUONGDAN_KHU48.text);
   setTimeout(function(){ anHuongDan(); }, 11560 + HUONGDAN_KHU48.dur * 1000 + 500);
@@ -8455,7 +8652,10 @@ function cuaGanNhat(){
 function capNhatHint(){
   const bvs = document.getElementById('btn-ve-san'); if(bvs) bvs.style.display = (state.mode==='choi' && !state.inVienTuong && dangOThungLung() && !state.trucThangDangBay) ? 'block' : 'none'; // SANG NHANH 13/12: ve khu 48 tuc thi
   const bsn = document.getElementById('btn-sang-nhanh'); if(bsn) bsn.style.display = (state.mode==='choi' && !state.inVienTuong && !dangOThungLung() && !state.trucThangDangBay) ? 'block' : 'none'; // SANG NHANH 13/12: 1 bam vao thang san truong, khong cho tai
-  const bst = document.getElementById('btn-sang-thung-lung'); if(bst) bst.style.display = (state.mode==='choi' && !state.inVienTuong && dangOThungLung() && !state.trucThangDangBay) ? 'block' : 'none'; // loi phu v5 ban day du
+  const bst = document.getElementById('btn-sang-thung-lung');
+  if(bst){ bst.style.display = (state.mode==='choi' && !state.inVienTuong && dangOThungLung() && !state.trucThangDangBay) ? 'block' : 'none';
+    bst.textContent = ganThong.sanSang ? '🟢 Sang Thung Lũng AI ngay' : '🌿 Sang Thung Lũng AI'; } // GAN THONG: nut sang khung nap san
+  capNhatTrangThaiThungLung();
   const zn = document.getElementById('zoom-nut'); if(zn) zn.style.display = state.mode==='choi' ? 'flex' : 'none'; // ZOOM (11/12 dem): nut +/- hien suot luc choi, ke ca trong cua
   const btt = document.getElementById('btn-truc-thang'); if(btt) btt.style.display = (state.mode==='choi' && ganBaiTrucThang()) ? 'block' : 'none'; // TRUC THANG: nut len may bay khi gan cho dau
   const bbq = document.getElementById('btn-bo-qua-bay'); if(bbq) bbq.style.display = (state.mode==='choi' && state.trucThangDangBay) ? 'block' : 'none'; // TRUC THANG: nut ha canh ngay khi dang bay
@@ -8464,7 +8664,8 @@ function capNhatHint(){
     btd.textContent = (state.trucThang && state.trucThang.cheDo==='tu-dong') ? '🕹️ Lái tay ngay' : '👀 Bay vòng ngắm cảnh tự động'; }
   const bbs = document.getElementById('btn-bay-sang-thung-lung');
   if(bbs){ bbs.style.display = (state.mode==='choi' && state.trucThangDangBay) ? 'block' : 'none';
-    bbs.textContent = (state.trucThang && state.trucThang.cheDo==='sang-thung-lung') ? '🚁 Đang bay qua cổng…' : '🚁 Bay sang Thung Lũng AI'; }
+    bbs.textContent = (state.trucThang && state.trucThang.cheDo==='sang-thung-lung') ? '🚁 Đang bay qua cổng…'
+      : (ganThong.sanSang ? '🟢 Bay sang Thung Lũng AI ngay' : '🚁 Bay sang Thung Lũng AI'); } // GAN THONG
   const dkt = document.getElementById('dieu-khien-truc-thang');
   if(dkt) dkt.style.display = (state.mode==='choi' && state.trucThangDangBay) ? 'grid' : 'none';
   const ch = document.getElementById('ctrl-hint'); if(ch) ch.style.display = (state.trucThangDangBay || ganBaiTrucThang()) ? 'none' : ''; // nut len truc thang khong de hop phim tat
@@ -8872,7 +9073,8 @@ function vaoMapChung(bai){ // B5: ban tham so hoa cua vaoMapVienTuong (dungMap c
 document.getElementById('btn-ra-san-btn').addEventListener('click', ()=>{ if(state.inVienTuong) raSanTruong(); });
 document.getElementById('btn-ve-san').addEventListener('click', ()=>{ veKhu48Nhanh('nut-ve-khu-48'); }); // SANG NHANH 13/12
 document.getElementById('btn-sang-nhanh').addEventListener('click', ()=>{ sangSanTruongThungLungNhanh('nut-sang-nhanh'); }); // SANG NHANH 13/12
-document.getElementById('btn-sang-thung-lung').addEventListener('click', ()=>{ moThungLungAiThat('nut-ban-day-du'); }); // loi phu v5
+document.getElementById('btn-sang-thung-lung').addEventListener('click', ()=>{ moThungLungAiThat('nut-sang-thung-lung'); }); // GAN THONG: hien khung nap san
+document.getElementById('btn-ve-khu48-tu-thung-lung').addEventListener('click', ()=>{ veKhu48TuThungLungThat(); }); // GAN THONG
 document.getElementById('btn-truc-thang').addEventListener('click', ()=>{ thuLenTrucThang(); }); // TRUC THANG LAI TAY
 document.getElementById('btn-bo-qua-bay').addEventListener('click', ()=>{ boQuaBayTrucThang(); }); // ha canh ngay ve bai H gan nhat
 document.getElementById('btn-bay-tu-dong').addEventListener('click', ()=>{ batBayTuDongTrucThang(); }); // bay vong / lai tay
@@ -20148,9 +20350,10 @@ document.getElementById('btn-vao-choi').addEventListener('click', async ()=>{
   }
   state.modelsReady = true;
   vaoChoi(ten, avatarChon, 'choi');
+  henNapSanThungLung(); // GAN THONG: nap v5 o nen khi may ranh
   tai.then(()=>{ if(state.daVao && myChar && myChar.userData.laChibi) doiNhanVatMinhSangGLB(av); }).catch(()=>{});
 });
-document.getElementById('btn-thay-xem').addEventListener('click', ()=>vaoChoi('Thầy', 'm1', 'xem'));
+document.getElementById('btn-thay-xem').addEventListener('click', ()=>{ vaoChoi('Thầy', 'm1', 'xem'); henNapSanThungLung(); }); // GAN THONG
 document.getElementById('inp-ten').addEventListener('keydown', e=>{ if(e.key==='Enter') document.getElementById('btn-vao-choi').click(); });
 (function(){
   const tenCu = localStorage.getItem('g12cua-ten');
@@ -20164,6 +20367,7 @@ let blinkTimer = 2, blinkT = 0;
 let dangTaiNhanVat = false; // true lúc đang tải nhân vật khi vào chơi
 let fpsEMA = 0, fpsLanKiemTra = 0; // cho bộ tự hạ chất lượng (kiểm theo GIỜ, không theo số khung — máy chậm thì 120 khung mất hàng phút)
 function animate(){
+  if(ganThong.dangHien){ clock.getDelta(); return; } // GAN THONG: dang o Thung Lung thi tam dung vong ve 48 cua, do nang 2 the gioi
   if(dangTaiNhanVat) return; // dừng vẽ để CPU tải/parse file GLB nhanh (vòng lặp vẫn chạy qua setAnimationLoop)
   const dtThuc = clock.getDelta(); // delta THẬT (không kẹp) — chỉ dùng để đo FPS
   const dt = Math.min(dtThuc, 0.05);
