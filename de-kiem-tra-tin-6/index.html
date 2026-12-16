@@ -1,0 +1,4307 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5 Bộ Đề Kiểm Tra Tin Học 6 - Mã 101 đến 105 (A4, Xuất Word/PDF)</title>
+    <!-- Xuất PDF bằng hộp thoại in của trình duyệt, chạy offline -->
+
+    <style>
+        :root {
+            --paper-bg: #ffffff;
+            --body-bg: #525659;
+            --ink-color: #000000;
+            --blue-ink: #003399;
+            --red-ink: #cc0000;
+            --correct-bg: #e6f4ea;
+            --correct-border: #1e8e3e;
+            --wrong-bg: #fce8e6;
+            --wrong-border: #d93025;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--body-bg);
+            font-family: "Times New Roman", Times, serif;
+            color: var(--ink-color);
+            font-size: 13pt;
+            line-height: 1.45;
+            overflow-x: hidden; 
+        }
+
+        /* Thanh công cụ điều khiển nổi trên cùng */
+        .control-bar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: #1f2937;
+            color: #ffffff;
+            padding: 10px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+        }
+
+        .control-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn {
+            border: none;
+            padding: 7px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-toggle-on { background-color: #10b981; color: white; }
+        .btn-toggle-off { background-color: #6b7280; color: white; }
+        .btn-action { background-color: #3b82f6; color: white; }
+        .btn-action:hover { background-color: #2563eb; }
+        .btn-word { background-color: #1d4ed8; color: white; border: 1px solid #93c5fd; }
+        .btn-word:hover { background-color: #1e40af; }
+        .btn-submit { background-color: #ef4444; color: white; }
+        .btn-submit:hover { background-color: #dc2626; }
+        .btn-review { background-color: #f59e0b; color: #111; }
+        
+        .btn-pdf { background-color: #9333ea; color: white; border: 1px solid #d8b4fe; }
+        .btn-pdf:hover { background-color: #7e22ce; }
+
+        .badge-info {
+            background: #374151;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #e5e7eb;
+        }
+
+        /* Tờ giấy A4 */
+        .a4-container {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 24px auto;
+            background: var(--paper-bg);
+            padding: 16mm 18mm 20mm 20mm;
+            box-shadow: 0 0 20px rgba(0,0,0,0.65);
+            position: relative;
+        }
+
+        /* Quốc hiệu & Tiêu đề trường */
+        .exam-header-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+
+        .exam-header-table td {
+            vertical-align: top;
+            text-align: center;
+            padding: 2px;
+        }
+
+        .header-left { width: 44%; font-size: 11.5pt; }
+        .header-right { width: 56%; font-size: 11.5pt; }
+
+        .underline-short {
+            display: inline-block;
+            border-bottom: 1px solid #000;
+            padding-bottom: 2px;
+            margin-bottom: 3px;
+        }
+
+        .exam-main-title {
+            text-align: center;
+            margin: 10px 0 12px 0;
+        }
+
+        .exam-main-title h1 {
+            font-size: 13.5pt;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .exam-main-title h2 {
+            font-size: 13pt;
+            margin: 2px 0;
+            text-transform: uppercase;
+        }
+
+        .exam-main-title p {
+            margin: 2px 0;
+            font-style: italic;
+            font-size: 12pt;
+        }
+
+        /* KHUNG THÔNG TIN HỌC SINH & ĐIỂM SỐ */
+        .exam-info-frame {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+            border: 1.2px solid #000;
+            margin-bottom: 16px;
+            font-size: 13pt;
+        }
+
+        .exam-info-frame td {
+            border: 1.2px solid #000;
+            vertical-align: top;
+            padding: 8px 12px;
+        }
+
+        .info-left-col { width: 62%; }
+        .info-right-col { width: 38%; }
+
+        .info-line {
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 8px;
+            width: 100%;
+        }
+
+        .info-line-split {
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 24px;
+            width: 100%;
+            gap: 12px;
+        }
+
+        .info-label {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .dotted-input {
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+            border: none;
+            border-bottom: 1.5px dotted #000;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 13pt;
+            color: var(--blue-ink);
+            font-weight: bold;
+            padding: 0 4px 1px 4px;
+            background: transparent;
+            outline: none;
+            height: 22px;
+        }
+
+        .dotted-input:focus {
+            background-color: #f0f7ff;
+        }
+
+        .class-group {
+            display: flex;
+            align-items: baseline;
+            width: 36%;
+            flex-shrink: 0;
+        }
+
+        .sbd-group {
+            display: flex;
+            align-items: baseline;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .comment-section {
+            margin-top: 6px;
+        }
+
+        .comment-title {
+            margin-bottom: 14px;
+        }
+
+        .comment-dotted-line {
+            min-height: 26px;
+            border-bottom: 1.5px dotted #000;
+            color: var(--red-ink);
+            font-style: italic;
+            padding: 2px 4px;
+            line-height: 1.35;
+            margin-bottom: 6px;
+        }
+
+        .right-col-wrap {
+            display: flex;
+            flex-direction: column;
+            min-height: 165px;
+        }
+
+        .score-area {
+            height: 82px;
+        }
+
+        .score-value {
+            text-align: center;
+            font-size: 21pt;
+            font-weight: bold;
+            color: var(--red-ink);
+            margin-top: 2px;
+        }
+
+        .score-sub {
+            text-align: center;
+            font-size: 10pt;
+            color: #444;
+        }
+
+        .proctor-area {
+            height: 83px;
+        }
+
+        /* Tiêu đề các phần I, II, III, IV */
+        .section-heading {
+            font-weight: bold;
+            font-size: 13pt;
+            margin-top: 14px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .section-desc {
+            font-style: italic;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 12.5pt;
+        }
+
+        /* Câu hỏi trên giấy */
+        .question-block {
+            position: relative;
+            margin-bottom: 12px;
+            padding: 5px 6px;
+            border-radius: 4px;
+        }
+
+        .question-title {
+            margin-bottom: 6px;
+            text-align: justify;
+        }
+
+        .q-num { font-weight: bold; }
+
+        /* Lưới đáp án A, B, C, D */
+        .mcq-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 16px;
+            margin-left: 8px;
+        }
+
+        .mcq-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            cursor: pointer;
+            padding: 3px 6px;
+            border-radius: 4px;
+            user-select: none;
+        }
+
+        .mcq-option:hover { background-color: #f3f4f6; }
+
+        .letter-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-weight: bold;
+            flex-shrink: 0;
+            border: 1.5px solid transparent;
+        }
+
+        .mcq-option.selected .letter-circle {
+            border: 2px solid var(--blue-ink);
+            color: var(--blue-ink);
+            background-color: rgba(0, 51, 153, 0.08);
+        }
+
+        .mcq-option.correct-answer {
+            background-color: var(--correct-bg);
+            border: 1px solid var(--correct-border);
+        }
+
+        .mcq-option.wrong-answer {
+            background-color: var(--wrong-bg);
+            border: 1px solid var(--wrong-border);
+            text-decoration: line-through;
+        }
+
+        /* Phần II: Đúng / Sai */
+        .tf-item {
+            margin: 6px 0 6px 10px;
+            padding: 5px 8px;
+            border-bottom: 1px dashed #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tf-statement { flex: 1; text-align: justify; }
+
+        .tf-choices {
+            display: flex;
+            gap: 12px;
+            white-space: nowrap;
+            font-weight: bold;
+        }
+
+        .tf-box-label {
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 3px;
+            user-select: none;
+        }
+
+        .tf-box-label.selected {
+            color: var(--blue-ink);
+            text-decoration: underline;
+        }
+
+        /* Phần III: Trả lời ngắn */
+        .short-answer-line {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-left: 12px;
+            margin-top: 4px;
+        }
+
+        /* Phần IV: Tự luận có dòng kẻ chấm */
+        .essay-lines-textarea {
+            width: 100%;
+            margin-top: 6px;
+            border: 1px solid #bbb;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 13pt;
+            color: var(--blue-ink);
+            line-height: 28px;
+            padding: 4px 10px;
+            background-image: repeating-linear-gradient(
+                transparent,
+                transparent 27px,
+                #999 28px
+            );
+            resize: vertical;
+            min-height: 112px;
+            outline: none;
+        }
+
+        /* Hộp giải thích */
+        .explanation-box {
+            display: none;
+            margin-top: 6px;
+            padding: 8px 12px;
+            background-color: #f8fafc;
+            border-left: 4px solid #2563eb;
+            font-size: 12pt;
+            color: #1e293b;
+        }
+
+        .explanation-box.show { display: block; }
+
+        /* Bảng tóm tắt kiến thức */
+        .knowledge-modal {
+            display: none;
+            margin-bottom: 18px;
+            border: 2px dashed #1d4ed8;
+            background: #eff6ff;
+            padding: 12px 16px;
+        }
+
+        .knowledge-modal.active { display: block; }
+
+        .knowledge-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5pt;
+            background: #fff;
+        }
+
+        .knowledge-table th, .knowledge-table td {
+            border: 1px solid #333;
+            padding: 6px 8px;
+            text-align: left;
+        }
+
+        .knowledge-table th { background: #dbeafe; }
+
+        .footer-sign {
+            margin-top: 24px;
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* =========================================================
+           CSS 5 BONG BÓNG: ICON NHỎ (24px), NẰM NGANG Ở LỀ ĐEN
+           ========================================================= */
+        .bubble-sidebar {
+            position: absolute;
+            /* Nằm ngoài mép phải tờ giấy */
+            left: calc(100% + 8px); 
+            top: 5px;
+            display: flex;
+            flex-direction: row; /* Dàn hàng ngang */
+            gap: 4px;
+            z-index: 50;
+        }
+
+        .bubble-btn {
+            position: relative; 
+            width: 24px;  
+            height: 24px; 
+            border-radius: 50%;
+            background: #fff;
+            border: 1.5px solid #3b82f6;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+
+        .bubble-btn:hover { background: #eff6ff; transform: scale(1.1); }
+        .bubble-btn.book { border-color: #10b981; }
+        .bubble-btn.memory { border-color: #f59e0b; }
+        .bubble-btn.logic { border-color: #8b5cf6; }
+        .bubble-btn.quiz { border-color: #ec4899; } 
+        /* Thêm màu viền Đỏ cho nút Đáp án */
+        .bubble-btn.answer { border-color: #ef4444; } 
+
+        .bubble-tooltip {
+            display: none;
+            position: absolute;
+            /* Mở rộng vào phía trong giấy để không bị khuất màn hình */
+            right: 0; 
+            top: 30px; 
+            width: 280px;
+            background: #fff;
+            padding: 10px 14px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            font-size: 11pt;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+            z-index: 60;
+            text-align: justify;
+            border-top: 4px solid #ccc;
+        }
+
+        .bubble-tooltip.active { display: block; }
+        .bubble-tooltip.book { border-top-color: #10b981; }
+        .bubble-tooltip.memory { border-top-color: #f59e0b; }
+        .bubble-tooltip.logic { border-top-color: #8b5cf6; }
+        .bubble-tooltip.quiz { border-top-color: #ec4899; } 
+        .bubble-tooltip.answer { border-top-color: #ef4444; } 
+
+        .bubble-tooltip strong {
+            color: #000; font-size: 11pt; text-transform: uppercase; margin-bottom: 4px; display: block; border-bottom: 1px dashed #ccc; padding-bottom: 3px;
+        }
+
+        /* Ẩn bong bóng khi in và xuất PDF */
+        .hide-for-pdf .bubble-sidebar { display: none !important; }
+
+        @media (max-width: 1050px) {
+            .bubble-sidebar { display: none !important; } 
+            .a4-container { width: 98%; padding: 12px; margin: 10px auto; }
+            .mcq-grid { grid-template-columns: 1fr; }
+            .tf-item { flex-direction: column; align-items: flex-start; }
+        }
+
+        @media print {
+            body { background: #fff; }
+            .control-bar { display: none !important; }
+            .a4-container { box-shadow: none; margin: 0; width: 100%; padding: 10mm; }
+            .bubble-sidebar { display: none !important; }
+        }
+    </style>
+
+<style>
+.sgk-ref{background:#ecfdf5;border:1.5px solid #10b981;color:#065f46;border-radius:999px;
+ padding:1px 10px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.sgk-ref:hover{background:#10b981;color:#fff}
+#sgkViewer{display:none;position:fixed;inset:0;z-index:5000;background:rgba(15,23,42,.94);
+ font-family:Arial,sans-serif}
+#sgkViewer.open{display:flex;flex-direction:column}
+.sgk-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+ padding:10px 14px;color:#fff;background:#1f2937}
+.sgk-title{font-size:19px;font-weight:800}
+.sgk-tools{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.sgk-tools button,.sgk-tools select{border:none;border-radius:6px;padding:9px 14px;font-size:16px;
+ font-weight:700;cursor:pointer;background:#374151;color:#fff}
+.sgk-tools button:hover{background:#10b981}
+.sgk-tools .sgk-close{background:#dc2626}
+.sgk-body{flex:1;overflow:auto;text-align:center;padding:14px}
+.sgk-body img{max-width:100%;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.6)}
+.sgk-loading{color:#fff;font-size:20px;padding:40px}
+@media print{#sgkViewer{display:none!important}.sgk-ref{border:none;background:none;color:inherit;padding:0}}
+</style>
+</head>
+<body>
+
+    <!-- THANH ĐIỀU KHIỂN -->
+    <div class="control-bar">
+        <div class="control-group" aria-label="Chọn mã đề">
+            <span style="font-weight:700">Mã đề:</span>
+            <button class="btn btn-action exam-code-btn" data-code="101" onclick="selectExam(101)">101</button>
+            <button class="btn btn-action exam-code-btn" data-code="102" onclick="selectExam(102)">102</button>
+            <button class="btn btn-action exam-code-btn" data-code="103" onclick="selectExam(103)">103</button>
+            <button class="btn btn-action exam-code-btn" data-code="104" onclick="selectExam(104)">104</button>
+            <button class="btn btn-action exam-code-btn" data-code="105" onclick="selectExam(105)">105</button>
+        </div>
+        <div class="control-group">
+            <button id="btnToggleShuffle" class="btn btn-toggle-off" onclick="toggleShuffleMode()">
+                🔀 Chế độ Đảo câu & Đáp án: TẮT (Đề gốc)
+            </button>
+            <button id="btnReshuffle" class="btn btn-action" onclick="reshuffleExam()">
+                🎲 Đảo bộ đề mới
+            </button>
+            <button id="btnInstantExplain" class="btn btn-toggle-on" onclick="toggleInstantExplain()">
+                💡 Giải thích khi chọn: BẬT
+            </button>
+        </div>
+        <div class="control-group">
+            <span class="badge-info" id="shuffleCounterBadge">Thứ tự: Đề gốc</span>
+            <button class="btn btn-review" onclick="toggleKnowledgePanel()">
+                📖 Sơ đồ Kiến thức
+            </button>
+            <button class="btn btn-review" onclick="openSGK(1,5)" title="Mở sách giáo khoa Tin học 6 Bài 1 đến Bài 9">
+                📚 Mở sách SGK
+            </button>
+            <button class="btn btn-submit" onclick="gradeExam()">
+                ✅ Nộp bài & Chấm điểm
+            </button>
+            <button class="btn btn-review" onclick="showAnswers()">
+                🔑 Xem đáp án
+            </button>
+            <button class="btn btn-word" onclick="exportToWord(false)" title="Xuất đề trống theo đúng thứ tự đang đảo kèm Bảng đáp án ở trang cuối">
+                📄 Xuất Word
+            </button>
+            <button class="btn btn-pdf" onclick="exportToPDF()" title="Mở hộp thoại in A4, chọn Lưu dưới dạng PDF, chạy offline">
+                📥 Xuất PDF
+            </button>
+            <button class="btn btn-action" onclick="window.print()">
+                🖨️ In A4
+            </button>
+        </div>
+    </div>
+
+    <!-- TỜ ĐỀ THI GIẤY A4 -->
+    <div class="a4-container" id="examPaperA4">
+
+        <!-- SƠ ĐỒ KIẾN THỨC -->
+        <div id="knowledgePanel" class="knowledge-modal">
+            <h3 style="margin-top:0; color:#1e40af;">📌 TỔNG HỢP KIẾN THỨC TRỌNG TÂM TIN HỌC 6 - BÀI 1 ĐẾN BÀI 9</h3>
+            <table class="knowledge-table">
+                <thead>
+                    <tr>
+                        <th style="width:22%;">Chủ đề</th>
+                        <th style="width:53%;">Kiến thức cốt lõi cần hiểu & nhớ</th>
+                        <th style="width:25%;">Từ khóa mẹo nhớ nhanh</th>
+                    </tr>
+                </thead>
+                <tbody>
+<tr><td><b>Bài 1. Thông tin và dữ liệu</b></td><td>Thông tin là hiểu biết con người thu nhận; dữ liệu là số, chữ, hình ảnh, âm thanh ghi trên vật mang tin.</td><td>Thông tin = hiểu biết</td></tr>
+<tr><td><b>Bài 2. Xử lí thông tin</b></td><td>Bốn hoạt động: thu nhận, lưu trữ, xử lí, truyền thông tin.</td><td>Thu - Lưu - Xử - Truyền</td></tr>
+<tr><td><b>Bài 3. Thông tin trong máy tính</b></td><td>Máy tính biểu diễn thông tin bằng dãy bit 0 và 1; bit nhỏ nhất, 1 byte = 8 bit, KB, MB, GB, TB.</td><td>0 và 1; 1B = 8 bit</td></tr>
+<tr><td><b>Bài 4. Mạng máy tính</b></td><td>Thiết bị đầu cuối, thiết bị kết nối, phần mềm mạng; lợi ích chia sẻ tài nguyên, trao đổi thông tin.</td><td>Đầu cuối - Kết nối</td></tr>
+<tr><td><b>Bài 5. Internet</b></td><td>Mạng toàn cầu, không thuộc sở hữu riêng; cần ISP; tính tương tác, đa dạng thông tin.</td><td>Internet = toàn cầu</td></tr>
+<tr><td><b>Bài 6. Mạng thông tin toàn cầu</b></td><td>WWW, website, trang web, địa chỉ website, trang chủ, trình duyệt web, siêu liên kết.</td><td>WWW - Website - Trình duyệt</td></tr>
+<tr><td><b>Bài 7. Tìm kiếm thông tin</b></td><td>Máy tìm kiếm, từ khóa, kết quả là danh sách liên kết; ngoặc kép thu hẹp phạm vi.</td><td>Từ khóa đúng, kết quả đúng</td></tr>
+<tr><td><b>Bài 8. Thư điện tử</b></td><td>Tài khoản email, hộp thư đến, soạn, gửi, nhận, đăng xuất; phòng thư rác và virus.</td><td>Email - Hộp thư đến</td></tr>
+<tr><td><b>Bài 9. An toàn thông tin</b></td><td>Nguy cơ lộ thông tin, virus, lừa đảo, nghiện Internet; giữ an toàn, không gặp gỡ, đừng chấp nhận, kiểm tra, hãy nói ra.</td><td>An toàn - Kiểm tra - Nói ra</td></tr>
+</tbody>
+            </table>
+        </div>
+
+        <!-- QUỐC HIỆU & TIÊU ĐỀ TRƯỜNG -->
+        <table class="exam-header-table">
+            <tr>
+                <td class="header-left">
+                    <div>UBND TỈNH/THÀNH PHỐ ...</div>
+                    <div class="underline-short"><b>SỞ GIÁO DỤC VÀ ĐÀO TẠO</b></div>
+                </td>
+                <td class="header-right">
+                    <div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b></div>
+                    <div class="underline-short"><b>Độc lập - Tự do - Hạnh phúc</b></div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="exam-main-title">
+            <h1>ĐỀ KIỂM TRA ĐỊNH KÌ GIỮA HỌC KỲ I</h1>
+            <h2>MÔN: TIN HỌC LỚP 6 - NĂM HỌC 2026 - 2027</h2>
+            <p><b>Mã đề: <span id="examCodeDisplay">101</span></b></p>
+            <p>Thời gian làm bài: 45 phút (Không kể thời gian phát đề)</p>
+        </div>
+
+        <!-- BẢNG THÔNG TIN -->
+        <table class="exam-info-frame">
+            <colgroup>
+                <col class="info-left-col">
+                <col class="info-right-col">
+            </colgroup>
+            <tr>
+                <td>
+                    <div class="info-line">
+                        <span class="info-label">Họ và tên học sinh:&nbsp;</span>
+                        <input type="text" id="studentName" class="dotted-input" placeholder="">
+                    </div>
+                    <div class="info-line-split">
+                        <div class="class-group">
+                            <span class="info-label">Lớp: 6</span>
+                            <input type="text" id="studentClass" class="dotted-input" placeholder="">
+                        </div>
+                        <div class="sbd-group">
+                            <span class="info-label">Số báo danh:&nbsp;</span>
+                            <input type="text" id="studentSBD" class="dotted-input" placeholder="">
+                        </div>
+                    </div>
+                    <div class="comment-section">
+                        <div class="comment-title">Lời phê của thầy/cô giáo:</div>
+                        <div id="teacherComment" class="comment-dotted-line"></div>
+                    </div>
+                </td>
+
+                <td>
+                    <div class="right-col-wrap">
+                        <div class="score-area">
+                            <div>Điểm số:</div>
+                            <div id="scoreDisplay" class="score-value"></div>
+                            <div id="scoreDetailDisplay" class="score-sub"></div>
+                        </div>
+                        <div class="proctor-area">
+                            <div>Chữ ký giám thị:</div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <!-- PHẦN I: TRẮC NGHIỆM NHIỀU LỰA CHỌN -->
+        <div class="section-heading">PHẦN I. CÂU HỎI NHIỀU LỰA CHỌN (3,0 điểm)</div>
+        <p class="section-desc">Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi chỉ chọn một phương án trả lời đúng (Mỗi câu đúng được 0,25 điểm).</p>
+        <div id="mcqContainer"></div>
+
+        <!-- PHẦN II: TRẮC NGHIỆM ĐÚNG - SAI -->
+        <div class="section-heading">PHẦN II. CÂU HỎI TRẮC NGHIỆM ĐÚNG - SAI (2,0 điểm)</div>
+        <p class="section-desc">Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn Đúng (Đ) hoặc Sai (S).</p>
+        <div id="tfContainer"></div>
+
+        <!-- PHẦN III: TRẮC NGHIỆM TRẢ LỜI NGẮN -->
+        <div class="section-heading">PHẦN III. CÂU HỎI TRẢ LỜI NGẮN (2,0 điểm)</div>
+        <p class="section-desc">Mỗi câu trả lời đúng được 0,5 điểm:</p>
+        <div id="saContainer"></div>
+
+        <!-- PHẦN IV: TỰ LUẬN -->
+        <div class="section-heading">PHẦN IV. CÂU HỎI TỰ LUẬN (3,0 điểm)</div>
+        <div id="essayContainer"></div>
+
+        <!-- CHỮ KÝ CUỐI ĐỀ -->
+        <table class="footer-sign">
+            <tr>
+                <td style="width:50%;">
+                    DUYỆT CỦA BAN GIÁM HIỆU<br>
+                    <span style="font-weight:normal; font-style:italic; font-size:11pt;">(Ký, ghi rõ họ tên và đóng dấu)</span>
+                    <div style="margin-top:45px;"></div>
+                </td>
+                <td style="width:50%;">
+                    GIÁO VIÊN RA ĐỀ KIỂM TRA<br>
+                    <span style="font-weight:normal; font-style:italic; font-size:11pt;">(Ký và ghi rõ họ tên)</span>
+                    <div style="margin-top:45px;">............................................</div>
+                </td>
+            </tr>
+        </table>
+
+    </div>
+
+    <script>
+        // ================= DỮ LIỆU TIN HỌC LỚP 6 - CÓ 5 BONG BÓNG =================
+        const EXAMS = [
+ {
+  "code": 101,
+  "mcq": [
+   {
+    "id": 1,
+    "question": "Vật mang tin là gì?",
+    "options": [
+     {
+      "text": "Những gì đem lại hiểu biết cho con người về thế giới xung quanh.",
+      "isCorrect": false
+     },
+     {
+      "text": "Phương tiện được dùng để lưu trữ và truyền tải thông tin.",
+      "isCorrect": true
+     },
+     {
+      "text": "Các con số, văn bản, hình ảnh và âm thanh do con người ghi lại.",
+      "isCorrect": false
+     },
+     {
+      "text": "Những hiểu biết mà con người thu nhận được qua các giác quan.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 1 (tr. 6).",
+    "ref": "Bài 1 (tr. 6)",
+    "bubbles": {
+     "book": "Xem SGK Bài 1 (tr. 6)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Phương tiện được dùng để lưu trữ và truyền tải thông tin.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Phương tiện được dùng để lưu trữ và truyền tải thông tin.</b><br>Căn cứ: Bài 1 (tr. 6)."
+    }
+   },
+   {
+    "id": 2,
+    "question": "Quá trình xử lí thông tin gồm bốn hoạt động cơ bản nào sau đây?",
+    "options": [
+     {
+      "text": "Thu nhận thông tin, lưu trữ thông tin, xử lí thông tin, truyền thông tin.",
+      "isCorrect": true
+     },
+     {
+      "text": "Quan sát thông tin, ghi chép thông tin, tính toán thông tin, chia sẻ thông tin.",
+      "isCorrect": false
+     },
+     {
+      "text": "Nhập dữ liệu, kiểm tra dữ liệu, sao chép dữ liệu, hiển thị dữ liệu.",
+      "isCorrect": false
+     },
+     {
+      "text": "Nghe thông tin, nhìn thông tin, ghi nhớ thông tin, thực hiện hành động.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án A. Căn cứ: Bài 2 (tr. 9).",
+    "ref": "Bài 2 (tr. 9)",
+    "bubbles": {
+     "book": "Xem SGK Bài 2 (tr. 9)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Thu nhận thông tin, lưu trữ thông tin, xử lí thông tin, truyền thông tin.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án A: Thu nhận thông tin, lưu trữ thông tin, xử lí thông tin, truyền thông tin.</b><br>Căn cứ: Bài 2 (tr. 9)."
+    }
+   },
+   {
+    "id": 3,
+    "question": "Đơn vị nhỏ nhất trong lưu trữ thông tin là gì?",
+    "options": [
+     {
+      "text": "Byte.",
+      "isCorrect": false
+     },
+     {
+      "text": "Kilobyte.",
+      "isCorrect": false
+     },
+     {
+      "text": "Bit.",
+      "isCorrect": true
+     },
+     {
+      "text": "Megabyte.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án C. Căn cứ: Bài 3 (tr. 12, 14).",
+    "ref": "Bài 3 (tr. 12, 14)",
+    "bubbles": {
+     "book": "Xem SGK Bài 3 (tr. 12, 14)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Bit.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án C: Bit.</b><br>Căn cứ: Bài 3 (tr. 12, 14)."
+    }
+   },
+   {
+    "id": 4,
+    "question": "Một mạng máy tính gồm những thành phần chính nào?",
+    "options": [
+     {
+      "text": "Máy chủ, máy in, bộ chia, dây cáp mạng.",
+      "isCorrect": false
+     },
+     {
+      "text": "Các thiết bị đầu cuối, các thiết bị kết nối, phần mềm mạng.",
+      "isCorrect": true
+     },
+     {
+      "text": "Máy tính để bàn, máy tính xách tay, điện thoại thông minh.",
+      "isCorrect": false
+     },
+     {
+      "text": "Đường truyền dữ liệu, bộ chuyển mạch, bộ định tuyến.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 4 (tr. 18).",
+    "ref": "Bài 4 (tr. 18)",
+    "bubbles": {
+     "book": "Xem SGK Bài 4 (tr. 18)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Các thiết bị đầu cuối, các thiết bị kết nối, phần mềm mạng.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Các thiết bị đầu cuối, các thiết bị kết nối, phần mềm mạng.</b><br>Căn cứ: Bài 4 (tr. 18)."
+    }
+   },
+   {
+    "id": 5,
+    "question": "Để máy tính có thể kết nối được với Internet, người sử dụng cần thực hiện việc nào sau đây?",
+    "options": [
+     {
+      "text": "Cài đặt sẵn phần mềm soạn thảo văn bản trên máy tính.",
+      "isCorrect": false
+     },
+     {
+      "text": "Mua thêm một chiếc máy in để kết nối với máy tính.",
+      "isCorrect": false
+     },
+     {
+      "text": "Đăng kí với nhà cung cấp dịch vụ Internet (ISP) để được hỗ trợ cài đặt và cấp quyền truy cập.",
+      "isCorrect": true
+     },
+     {
+      "text": "Kết nối hai máy tính với nhau bằng dây cáp trong cùng một phòng.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án C. Căn cứ: Bài 5 (tr. 20).",
+    "ref": "Bài 5 (tr. 20)",
+    "bubbles": {
+     "book": "Xem SGK Bài 5 (tr. 20)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Đăng kí với nhà cung cấp dịch vụ Internet (ISP) để được hỗ trợ cài đặt và cấp quyền truy cập.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án C: Đăng kí với nhà cung cấp dịch vụ Internet (ISP) để được hỗ trợ cài đặt và cấp quyền truy cập.</b><br>Căn cứ: Bài 5 (tr. 20)."
+    }
+   },
+   {
+    "id": 6,
+    "question": "Phần mềm ứng dụng giúp người sử dụng truy cập các website trên Internet được gọi là gì?",
+    "options": [
+     {
+      "text": "Trang siêu văn bản.",
+      "isCorrect": false
+     },
+     {
+      "text": "Máy tìm kiếm.",
+      "isCorrect": false
+     },
+     {
+      "text": "Trình duyệt web.",
+      "isCorrect": true
+     },
+     {
+      "text": "Địa chỉ trang chủ.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án C. Căn cứ: Bài 6 (tr. 24).",
+    "ref": "Bài 6 (tr. 24)",
+    "bubbles": {
+     "book": "Xem SGK Bài 6 (tr. 24)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Trình duyệt web.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án C: Trình duyệt web.</b><br>Căn cứ: Bài 6 (tr. 24)."
+    }
+   },
+   {
+    "id": 7,
+    "question": "Kết quả trả về của máy tìm kiếm khi người dùng nhập từ khoá là gì?",
+    "options": [
+     {
+      "text": "Danh sách các liên kết trỏ đến các trang web có chứa từ khoá đó.",
+      "isCorrect": true
+     },
+     {
+      "text": "Toàn bộ nội dung chi tiết của một trang web duy nhất.",
+      "isCorrect": false
+     },
+     {
+      "text": "Danh sách các địa chỉ thư điện tử có liên quan đến từ khoá.",
+      "isCorrect": false
+     },
+     {
+      "text": "Một tệp văn bản tổng hợp sẵn kiến thức về từ khoá cần tìm.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án A. Căn cứ: Bài 7 (tr. 28, 29).",
+    "ref": "Bài 7 (tr. 28, 29)",
+    "bubbles": {
+     "book": "Xem SGK Bài 7 (tr. 28, 29)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Danh sách các liên kết trỏ đến các trang web có chứa từ khoá đó.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án A: Danh sách các liên kết trỏ đến các trang web có chứa từ khoá đó.</b><br>Căn cứ: Bài 7 (tr. 28, 29)."
+    }
+   },
+   {
+    "id": 8,
+    "question": "Dịch vụ thư điện tử có hạn chế nào sau đây so với một số hình thức liên lạc khác?",
+    "options": [
+     {
+      "text": "Chi phí sử dụng dịch vụ cao.",
+      "isCorrect": false
+     },
+     {
+      "text": "Thời gian gửi và nhận thư kéo dài nhiều ngày.",
+      "isCorrect": false
+     },
+     {
+      "text": "Không thể gửi cùng lúc một bức thư cho nhiều người.",
+      "isCorrect": false
+     },
+     {
+      "text": "Cần phải phòng tránh virus và thư rác.",
+      "isCorrect": true
+     }
+    ],
+    "explanation": "Đáp án D. Căn cứ: Bài 8 (tr. 33, 36).",
+    "ref": "Bài 8 (tr. 33, 36)",
+    "bubbles": {
+     "book": "Xem SGK Bài 8 (tr. 33, 36)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Cần phải phòng tránh virus và thư rác.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án D: Cần phải phòng tránh virus và thư rác.</b><br>Căn cứ: Bài 8 (tr. 33, 36)."
+    }
+   },
+   {
+    "id": 9,
+    "question": "Dòng chữ \"16:00\" và \"0123456789\" đứng riêng lẻ được gọi là gì?",
+    "options": [
+     {
+      "text": "Thông tin, vì nó cho biết thời gian và số điện thoại cụ thể.",
+      "isCorrect": false
+     },
+     {
+      "text": "Vật mang tin, vì nó chứa các con số để con người đọc.",
+      "isCorrect": false
+     },
+     {
+      "text": "Dữ liệu, vì đó mới là các con số được ghi lại chưa đem lại hiểu biết đầy đủ.",
+      "isCorrect": true
+     },
+     {
+      "text": "Kết quả xử lí thông tin của bộ não con người.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án C. Căn cứ: Bài 1 (tr. 6).",
+    "ref": "Bài 1 (tr. 6)",
+    "bubbles": {
+     "book": "Xem SGK Bài 1 (tr. 6)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Dữ liệu, vì đó mới là các con số được ghi lại chưa đem lại hiểu biết đầy đủ.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án C: Dữ liệu, vì đó mới là các con số được ghi lại chưa đem lại hiểu biết đầy đủ.</b><br>Căn cứ: Bài 1 (tr. 6)."
+    }
+   },
+   {
+    "id": 10,
+    "question": "Theo ước lượng trong tài liệu học tập, một gigabyte (GB) xấp xỉ bao nhiêu byte?",
+    "options": [
+     {
+      "text": "Một nghìn byte.",
+      "isCorrect": false
+     },
+     {
+      "text": "Một triệu byte.",
+      "isCorrect": false
+     },
+     {
+      "text": "Một tỉ byte.",
+      "isCorrect": true
+     },
+     {
+      "text": "Một nghìn tỉ byte.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án C. Căn cứ: Bài 3 (tr. 14, 15).",
+    "ref": "Bài 3 (tr. 14, 15)",
+    "bubbles": {
+     "book": "Xem SGK Bài 3 (tr. 14, 15)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Một tỉ byte.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án C: Một tỉ byte.</b><br>Căn cứ: Bài 3 (tr. 14, 15)."
+    }
+   },
+   {
+    "id": 11,
+    "question": "Đặc điểm nào sau đây là một trong những đặc điểm chính của Internet?",
+    "options": [
+     {
+      "text": "Thuộc quyền sở hữu và điều hành riêng của một tổ chức quốc tế.",
+      "isCorrect": false
+     },
+     {
+      "text": "Tính tương tác, cho phép người dùng tức thời nhận và gửi thông tin.",
+      "isCorrect": true
+     },
+     {
+      "text": "Chỉ truyền tải được thông tin dưới dạng văn bản và con số.",
+      "isCorrect": false
+     },
+     {
+      "text": "Chỉ cho phép kết nối các máy tính trong phạm vi một quốc gia.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 5 (tr. 21).",
+    "ref": "Bài 5 (tr. 21)",
+    "bubbles": {
+     "book": "Xem SGK Bài 5 (tr. 21)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Tính tương tác, cho phép người dùng tức thời nhận và gửi thông tin.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Tính tương tác, cho phép người dùng tức thời nhận và gửi thông tin.</b><br>Căn cứ: Bài 5 (tr. 21)."
+    }
+   },
+   {
+    "id": 12,
+    "question": "Lời khuyên nào sau đây sai khi em muốn bảo vệ máy tính và thông tin cá nhân trên Internet?",
+    "options": [
+     {
+      "text": "Cài đặt và cập nhật phần mềm chống virus.",
+      "isCorrect": false
+     },
+     {
+      "text": "Không cần cài đặt biện pháp bảo vệ nào vì máy tính đã được bảo vệ sẵn từ nhà sản xuất.",
+      "isCorrect": true
+     },
+     {
+      "text": "Luôn nhớ đăng xuất các tài khoản khi đã dùng xong.",
+      "isCorrect": false
+     },
+     {
+      "text": "Không mở thư điện tử và tệp đính kèm gửi từ những người không quen biết.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 9 (tr. 41).",
+    "ref": "Bài 9 (tr. 41)",
+    "bubbles": {
+     "book": "Xem SGK Bài 9 (tr. 41)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Không cần cài đặt biện pháp bảo vệ nào vì máy tính đã được bảo vệ sẵn từ nhà sản xuất.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Không cần cài đặt biện pháp bảo vệ nào vì máy tính đã được bảo vệ sẵn từ nhà sản xuất.</b><br>Căn cứ: Bài 9 (tr. 41)."
+    }
+   }
+  ],
+  "tf": [
+   {
+    "id": 13,
+    "stem": "Trong giờ thực hành Tin học, bạn Nam mở phần mềm Google Chrome để truy cập trang web https://vi.wikipedia.org và sử dụng máy tìm kiếm www.google.com để tìm tài liệu học tập về \"vai trò của tầng ozon\".",
+    "items": [
+     {
+      "text": "Google Chrome là một trình duyệt web dùng để truy cập các website trên Internet.",
+      "correct": true,
+      "explain": "Bài 6 (tr. 24): Google Chrome là trình duyệt phổ biến."
+     },
+     {
+      "text": "Địa chỉ https://vi.wikipedia.org là địa chỉ trang chủ của website Bách khoa toàn thư mở tiếng Việt.",
+      "correct": true,
+      "explain": "Bài 6 (tr. 24): Ví dụ địa chỉ trang chủ Wikipedia tiếng Việt."
+     },
+     {
+      "text": "Máy tìm kiếm là một website đặc biệt giúp người sử dụng tìm kiếm thông tin trên Internet thông qua các từ khoá.",
+      "correct": true,
+      "explain": "Bài 7 (tr. 28, 29): Định nghĩa máy tìm kiếm."
+     },
+     {
+      "text": "Việc đặt cụm từ \"vai trò của tầng ozon\" trong dấu ngoặc kép nhằm mở rộng phạm vi tìm kiếm để thu được số lượng liên kết nhiều hơn.",
+      "correct": false,
+      "explain": "Bài 7 (tr. 29): Đặt từ khoá trong dấu ngoặc kép để thu hẹp phạm vi tìm kiếm."
+     }
+    ],
+    "bubbles": {
+     "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
+     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
+     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
+     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Đúng, c) Đúng, d) Sai"
+    }
+   },
+   {
+    "id": 14,
+    "stem": "Bạn Minh đăng kí một tài khoản thư điện tử để trao đổi bài tập nhóm với các bạn. Một buổi tối, Minh nhận được thư từ người lạ có tiêu đề \"Quà tặng miễn phí, hãy nháy chuột nhanh\" kèm theo một đường liên kết lạ.",
+    "items": [
+     {
+      "text": "Thư điện tử (email) là thư được gửi và nhận bằng phương tiện điện tử.",
+      "correct": true,
+      "explain": "Bài 8 (tr. 32): Khái niệm thư điện tử."
+     },
+     {
+      "text": "Khi tạo tài khoản thư điện tử, người sử dụng bắt buộc phải khai báo chính xác địa chỉ nhà riêng.",
+      "correct": false,
+      "explain": "Bài 8 (tr. 36): Không cần khai báo địa chỉ nhà."
+     },
+     {
+      "text": "Một trong những tác hại và nguy cơ khi sử dụng Internet là thông tin cá nhân có thể bị lộ hoặc bị kẻ xấu đánh cắp.",
+      "correct": true,
+      "explain": "Bài 9 (tr. 37, 38): Tác hại, nguy cơ khi dùng Internet."
+     },
+     {
+      "text": "Bức thư có tiêu đề \"Quà tặng miễn phí, hãy nháy chuột nhanh\" có dấu hiệu là thư rác/lừa đảo; Minh không nên nháy vào liên kết lạ và cần báo cho người lớn biết.",
+      "correct": true,
+      "explain": "Bài 8 (tr. 36) & Bài 9 (tr. 39, 41): Nhận diện thư rác và quy tắc an toàn."
+     }
+    ],
+    "bubbles": {
+     "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
+     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
+     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
+     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Sai, c) Đúng, d) Đúng"
+    }
+   }
+  ],
+  "sa": [
+   {
+    "id": 15,
+    "question": "Dựa vào thành phần chính của mạng máy tính, thiết bị dùng để nối các thiết bị đầu cuối lại với nhau như bộ chia (Hub), bộ chuyển mạch (Switch), bộ định tuyến (Router) được gọi chung là gì?",
+    "acceptedKeywords": [
+     "cac thiet bi ket noi",
+     "các thiết bị kết nối"
+    ],
+    "sampleAnswer": "Các thiết bị kết nối (hoặc thiết bị kết nối)",
+    "explanation": "Căn cứ: Bài 4 (tr. 18).",
+    "ref": "Bài 4 (tr. 18)",
+    "bubbles": {
+     "book": "Xem SGK Bài 4 (tr. 18)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: Các thiết bị kết nối (hoặc thiết bị kết nối)",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: Các thiết bị kết nối (hoặc thiết bị kết nối)</b><br>Căn cứ: Bài 4 (tr. 18)."
+    }
+   },
+   {
+    "id": 16,
+    "question": "Để bảo mật cho tài khoản thư điện tử khi đăng kí sử dụng, người dùng cần đặt yếu tố gì?",
+    "acceptedKeywords": [
+     "mat khau",
+     "mật khẩu"
+    ],
+    "sampleAnswer": "Mật khẩu (hoặc mật khẩu mạnh)",
+    "explanation": "Căn cứ: Bài 8 (tr. 33, 36).",
+    "ref": "Bài 8 (tr. 33, 36)",
+    "bubbles": {
+     "book": "Xem SGK Bài 8 (tr. 33, 36)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: Mật khẩu (hoặc mật khẩu mạnh)",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: Mật khẩu (hoặc mật khẩu mạnh)</b><br>Căn cứ: Bài 8 (tr. 33, 36)."
+    }
+   },
+   {
+    "id": 17,
+    "question": "Việc \"Em chép bài trên bảng vào vở\" thuộc hoạt động nào trong bốn hoạt động cơ bản của quá trình xử lí thông tin?",
+    "acceptedKeywords": [
+     "luu tru thong tin",
+     "lưu trữ thông tin"
+    ],
+    "sampleAnswer": "Lưu trữ thông tin",
+    "explanation": "Căn cứ: Bài 2 (tr. 9).",
+    "ref": "Bài 2 (tr. 9)",
+    "bubbles": {
+     "book": "Xem SGK Bài 2 (tr. 9)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: Lưu trữ thông tin",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: Lưu trữ thông tin</b><br>Căn cứ: Bài 2 (tr. 9)."
+    }
+   },
+   {
+    "id": 18,
+    "question": "Giả sử một bức ảnh được chụp bằng máy ảnh chuyên nghiệp có dung lượng khoảng 12 MB. Với quy ước ước lượng 1 GB ≈ 1000 MB (hoặc 1024 MB), một thẻ nhớ 16 GB có thể chứa được khoảng bao nhiêu bức ảnh như vậy?",
+    "acceptedKeywords": [
+     "1000",
+     "1024",
+     "12",
+     "1333",
+     "1333 buc anh  hoac 1365 buc anh",
+     "1365",
+     "16",
+     "khoang 1333 buc anh",
+     "khoang 1333 buc anh  hoac khoang 1365 buc anh",
+     "khoang 1365 buc anh",
+     "khoảng 1333 bức ảnh",
+     "khoảng 1333 bức ảnh  hoặc khoảng 1365 bức ảnh",
+     "khoảng 1365 bức ảnh"
+    ],
+    "sampleAnswer": "Khoảng 1333 bức ảnh (16×1000 : 12) hoặc khoảng 1365 bức ảnh (16×1024 : 12)",
+    "explanation": "Căn cứ: Bài 3 (tr. 15 – Luyện tập 2).",
+    "ref": "Bài 3 (tr. 15 – Luyện tập 2)",
+    "bubbles": {
+     "book": "Xem SGK Bài 3 (tr. 15 – Luyện tập 2)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: Khoảng 1333 bức ảnh (16×1000 : 12) hoặc khoảng 1365 bức ảnh (16×1024 : 12)",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: Khoảng 1333 bức ảnh (16×1000 : 12) hoặc khoảng 1365 bức ảnh (16×1024 : 12)</b><br>Căn cứ: Bài 3 (tr. 15 – Luyện tập 2)."
+    }
+   }
+  ],
+  "essay": [
+   {
+    "id": 19,
+    "question": "Quan sát số liệu trích từ Bảng 1.1 (lượng mưa trung bình hằng tháng, đơn vị mm): Hà Nội có Tháng 1 là 43,8; Tháng 2 là 11,2; Tháng 6 là 200,7. Đà Nẵng có Tháng 1 là 78,9; Tháng 2 là 36,1; Tháng 6 là 92,2.<br>a) Các con số trong bảng trên là thông tin hay dữ liệu? Vì sao?<br>b) Phát biểu \"Tháng 6, Đà Nẵng ít mưa hơn Hà Nội\" là thông tin hay dữ liệu? Câu trả lời này có ý nghĩa gì đối với việc lựa chọn thời gian du lịch?",
+    "rubric": "<b>Hướng dẫn chấm:</b><br>a) - Các con số trong bảng là dữ liệu. Giải thích: Vì đây là các con số được ghi chép lại trong bảng (chưa qua xử lí để đem lại hiểu biết cụ thể).<br>0,50<br>b) - Phát biểu trên là thông tin (vì đem lại hiểu biết cho con người). Ý nghĩa: Giúp con người lựa chọn thời gian và địa điểm du lịch phù hợp (ví dụ chọn Đà Nẵng vào tháng 6 để ít gặp mưa hơn).<br>0,50",
+    "bubbles": {
+     "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
+     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
+     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
+     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Các con số trong bảng là dữ liệu. Giải thích: Vì đây là các con số được ghi chép lại trong bảng (chưa qua xử lí để đem lại hiểu biết cụ thể).<br>0,50<br>b) - Phát biểu trên là thông tin (vì đem lại hiểu biết cho con người). Ý nghĩa: Giúp con người lựa chọn thời gian và địa điểm du lịch phù hợp (ví dụ chọn Đà Nẵng vào tháng 6 để ít gặp mưa hơn).<br>0,50"
+    }
+   },
+   {
+    "id": 20,
+    "question": "Tối qua, bạn An tải một phần mềm trò chơi miễn phí không rõ nguồn gốc trên mạng và cài đặt, sau đó máy tính khởi động lại rồi bị treo, một số tệp ảnh gia đình có nguy cơ bị mất.<br>a) Theo em, máy tính của bạn An có thể đã gặp phải nguy cơ gì khi sử dụng Internet?<br>b) Hãy nêu 4 biện pháp phòng ngừa để bảo vệ máy tính, thông tin và tài khoản cá nhân khi sử dụng Internet.",
+    "rubric": "<b>Hướng dẫn chấm:</b><br>a) Máy tính của An có thể đã bị nhiễm virus hoặc mã độc do tải và cài đặt phần mềm miễn phí không rõ nguồn gốc trên mạng.<br>0,50<br>b) Nêu đúng 4 biện pháp (mỗi ý 0,375đ hoặc 0,5đ + 0,5đ + 0,25đ + 0,25đ): (1) Cài đặt và cập nhật phần mềm chống virus; (2) Đặt mật khẩu mạnh, bảo vệ mật khẩu và đăng xuất tài khoản khi dùng xong; (3) Không truy cập liên kết lạ, không tải phần mềm không kiểm duyệt, không mở thư/tệp đính kèm từ người lạ; (4) Tránh dùng mạng công cộng, không chia sẻ thông tin cá nhân và thông tin chưa kiểm chứng.<br>1,50",
+    "bubbles": {
+     "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
+     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
+     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
+     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) Máy tính của An có thể đã bị nhiễm virus hoặc mã độc do tải và cài đặt phần mềm miễn phí không rõ nguồn gốc trên mạng.<br>0,50<br>b) Nêu đúng 4 biện pháp (mỗi ý 0,375đ hoặc 0,5đ + 0,5đ + 0,25đ + 0,25đ): (1) Cài đặt và cập nhật phần mềm chống virus; (2) Đặt mật khẩu mạnh, bảo vệ mật khẩu và đăng xuất tài khoản khi dùng xong; (3) Không truy cập liên kết lạ, không tải phần mềm không kiểm duyệt, không mở thư/tệp đính kèm từ người lạ; (4) Tránh dùng mạng công cộng, không chia sẻ thông tin cá nhân và thông tin chưa kiểm chứng.<br>1,50"
+    }
+   }
+  ]
+ },
+ {
+  "code": 102,
+  "mcq": [
+   {
+    "id": 1,
+    "question": "Thông tin là gì?",
+    "options": [
+     {
+      "text": "Những gì đem lại hiểu biết cho con người về thế giới xung quanh và về chính bản thân mình.",
+      "isCorrect": true
+     },
+     {
+      "text": "Các con số và chữ cái được viết trên tấm bảng gỗ.",
+      "isCorrect": false
+     },
+     {
+      "text": "Những thiết bị như thẻ nhớ, đĩa CD, giấy viết.",
+      "isCorrect": false
+     },
+     {
+      "text": "Dãy các kí hiệu 0 và 1 được lưu trong bộ nhớ máy tính.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án A. Căn cứ: Bài 1 (tr. 6).",
+    "ref": "Bài 1 (tr. 6)",
+    "bubbles": {
+     "book": "Xem SGK Bài 1 (tr. 6)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Những gì đem lại hiểu biết cho con người về thế giới xung quanh và về chính bản thân mình.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án A: Những gì đem lại hiểu biết cho con người về thế giới xung quanh và về chính bản thân mình.</b><br>Căn cứ: Bài 1 (tr. 6)."
+    }
+   },
+   {
+    "id": 2,
+    "question": "Trong máy tính, thành phần nào thực hiện hoạt động thu nhận thông tin?",
+    "options": [
+     {
+      "text": "Thiết bị ra (màn hình, máy in).",
+      "isCorrect": false
+     },
+     {
+      "text": "Thiết bị vào (bàn phím, chuột, máy quét).",
+      "isCorrect": true
+     },
+     {
+      "text": "Bộ nhớ (đĩa quang, đĩa từ, thẻ nhớ).",
+      "isCorrect": false
+     },
+     {
+      "text": "Bộ xử lí (CPU).",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 2 (tr. 10).",
+    "ref": "Bài 2 (tr. 10)",
+    "bubbles": {
+     "book": "Xem SGK Bài 2 (tr. 10)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Thiết bị vào (bàn phím, chuột, máy quét).",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Thiết bị vào (bàn phím, chuột, máy quét).</b><br>Căn cứ: Bài 2 (tr. 10)."
+    }
+   },
+   {
+    "id": 3,
+    "question": "Một byte gồm bao nhiêu bit liên tục?",
+    "options": [
+     {
+      "text": "2 bit.",
+      "isCorrect": false
+     },
+     {
+      "text": "4 bit.",
+      "isCorrect": false
+     },
+     {
+      "text": "8 bit.",
+      "isCorrect": true
+     },
+     {
+      "text": "16 bit.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án C. Căn cứ: Bài 3 (tr. 14).",
+    "ref": "Bài 3 (tr. 14)",
+    "bubbles": {
+     "book": "Xem SGK Bài 3 (tr. 14)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: 8 bit.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án C: 8 bit.</b><br>Căn cứ: Bài 3 (tr. 14)."
+    }
+   },
+   {
+    "id": 4,
+    "question": "Hai hay nhiều máy tính và các thiết bị được kết nối để truyền thông tin cho nhau tạo thành gì?",
+    "options": [
+     {
+      "text": "Trình duyệt web.",
+      "isCorrect": false
+     },
+     {
+      "text": "Một mạng máy tính.",
+      "isCorrect": true
+     },
+     {
+      "text": "Máy tìm kiếm.",
+      "isCorrect": false
+     },
+     {
+      "text": "Hộp thư điện tử.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 4 (tr. 17).",
+    "ref": "Bài 4 (tr. 17)",
+    "bubbles": {
+     "book": "Xem SGK Bài 4 (tr. 17)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Một mạng máy tính.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Một mạng máy tính.</b><br>Căn cứ: Bài 4 (tr. 17)."
+    }
+   },
+   {
+    "id": 5,
+    "question": "Phát biểu nào sau đây đúng về khái niệm Internet?",
+    "options": [
+     {
+      "text": "Internet là kết nối hai máy tính với nhau trong một phòng.",
+      "isCorrect": false
+     },
+     {
+      "text": "Internet là mạng liên kết các mạng máy tính trên khắp thế giới.",
+      "isCorrect": true
+     },
+     {
+      "text": "Internet là mạng chỉ kết nối các máy tính trong một thành phố.",
+      "isCorrect": false
+     },
+     {
+      "text": "Internet là mạng dùng riêng cho một trường học.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 5 (tr. 20, 22).",
+    "ref": "Bài 5 (tr. 20, 22)",
+    "bubbles": {
+     "book": "Xem SGK Bài 5 (tr. 20, 22)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Internet là mạng liên kết các mạng máy tính trên khắp thế giới.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Internet là mạng liên kết các mạng máy tính trên khắp thế giới.</b><br>Căn cứ: Bài 5 (tr. 20, 22)."
+    }
+   },
+   {
+    "id": 6,
+    "question": "Trang siêu văn bản (Hypertext) là gì?",
+    "options": [
+     {
+      "text": "Trang văn bản thông thường chỉ chứa chữ viết và không chứa liên kết.",
+      "isCorrect": false
+     },
+     {
+      "text": "Trang văn bản đặc biệt tích hợp nhiều dạng dữ liệu khác nhau và chứa các liên kết.",
+      "isCorrect": true
+     },
+     {
+      "text": "Trang văn bản tích hợp nhiều dạng dữ liệu khác nhau nhưng không chứa liên kết.",
+      "isCorrect": false
+     },
+     {
+      "text": "Phần mềm giúp người dùng nhập địa chỉ trang web để xem tin tức.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 6 (tr. 23, 24).",
+    "ref": "Bài 6 (tr. 23, 24)",
+    "bubbles": {
+     "book": "Xem SGK Bài 6 (tr. 23, 24)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Trang văn bản đặc biệt tích hợp nhiều dạng dữ liệu khác nhau và chứa các liên kết.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Trang văn bản đặc biệt tích hợp nhiều dạng dữ liệu khác nhau và chứa các liên kết.</b><br>Căn cứ: Bài 6 (tr. 23, 24)."
+    }
+   },
+   {
+    "id": 7,
+    "question": "Khi tìm kiếm thông tin trên Internet bằng máy tìm kiếm, kết quả hiển thị có thể là danh sách liên kết dưới dạng nào?",
+    "options": [
+     {
+      "text": "Chỉ có dạng văn bản thuần tuý.",
+      "isCorrect": false
+     },
+     {
+      "text": "Chỉ có dạng hình ảnh tĩnh.",
+      "isCorrect": false
+     },
+     {
+      "text": "Chỉ có dạng video phát trực tiếp.",
+      "isCorrect": false
+     },
+     {
+      "text": "Văn bản, hình ảnh, video.",
+      "isCorrect": true
+     }
+    ],
+    "explanation": "Đáp án D. Căn cứ: Bài 7 (tr. 29, 31).",
+    "ref": "Bài 7 (tr. 29, 31)",
+    "bubbles": {
+     "book": "Xem SGK Bài 7 (tr. 29, 31)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Văn bản, hình ảnh, video.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án D: Văn bản, hình ảnh, video.</b><br>Căn cứ: Bài 7 (tr. 29, 31)."
+    }
+   },
+   {
+    "id": 8,
+    "question": "Địa chỉ thư điện tử nào sau đây viết đúng quy tắc cấu trúc?",
+    "options": [
+     {
+      "text": "minhtuan.gmail.com",
+      "isCorrect": false
+     },
+     {
+      "text": "khoa123@gmail.com",
+      "isCorrect": true
+     },
+     {
+      "text": "thuyk39yahoo.com",
+      "isCorrect": false
+     },
+     {
+      "text": "haiha1704200.gmail",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 8 (tr. 33).",
+    "ref": "Bài 8 (tr. 33)",
+    "bubbles": {
+     "book": "Xem SGK Bài 8 (tr. 33)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: khoa123@gmail.com",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: khoa123@gmail.com</b><br>Căn cứ: Bài 8 (tr. 33)."
+    }
+   },
+   {
+    "id": 9,
+    "question": "Khi đọc tin dự báo thời tiết trên ti vi \"hôm nay trời nắng\", điều em biết được là thông tin; còn chiếc ti vi đóng vai trò gì?",
+    "options": [
+     {
+      "text": "Dữ liệu.",
+      "isCorrect": false
+     },
+     {
+      "text": "Vật mang tin.",
+      "isCorrect": true
+     },
+     {
+      "text": "Thiết bị nhập dữ liệu.",
+      "isCorrect": false
+     },
+     {
+      "text": "Kết quả xử lí thông tin.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 1 (tr. 5).",
+    "ref": "Bài 1 (tr. 5)",
+    "bubbles": {
+     "book": "Xem SGK Bài 1 (tr. 5)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Vật mang tin.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Vật mang tin.</b><br>Căn cứ: Bài 1 (tr. 5)."
+    }
+   },
+   {
+    "id": 10,
+    "question": "Với đĩa quang loại compact (CD), dung lượng lưu trữ khoảng bao nhiêu?",
+    "options": [
+     {
+      "text": "Khoảng 700 MB.",
+      "isCorrect": true
+     },
+     {
+      "text": "Khoảng 1024 B.",
+      "isCorrect": false
+     },
+     {
+      "text": "Từ 4,7 GB đến 17 GB.",
+      "isCorrect": false
+     },
+     {
+      "text": "Từ vài trăm GB đến vài TB.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án A. Căn cứ: Bài 3 (tr. 15).",
+    "ref": "Bài 3 (tr. 15)",
+    "bubbles": {
+     "book": "Xem SGK Bài 3 (tr. 15)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Khoảng 700 MB.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án A: Khoảng 700 MB.</b><br>Căn cứ: Bài 3 (tr. 15)."
+    }
+   },
+   {
+    "id": 11,
+    "question": "Việc làm nào sau đây thể hiện lợi ích của Internet đối với đời sống và học tập?",
+    "options": [
+     {
+      "text": "Chơi đá bóng ngoài sân để nâng cao sức khoẻ.",
+      "isCorrect": false
+     },
+     {
+      "text": "Học ngoại ngữ trực tuyến và tìm kiếm tài liệu học tập.",
+      "isCorrect": true
+     },
+     {
+      "text": "Đi xe đạp từ nhà đến trường cùng các bạn.",
+      "isCorrect": false
+     },
+     {
+      "text": "Dùng thước kẻ để vẽ hình học trên giấy.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 5 (tr. 22).",
+    "ref": "Bài 5 (tr. 22)",
+    "bubbles": {
+     "book": "Xem SGK Bài 5 (tr. 22)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Học ngoại ngữ trực tuyến và tìm kiếm tài liệu học tập.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Học ngoại ngữ trực tuyến và tìm kiếm tài liệu học tập.</b><br>Căn cứ: Bài 5 (tr. 22)."
+    }
+   },
+   {
+    "id": 12,
+    "question": "Trong các việc làm sau khi sử dụng Internet, việc làm nào được khuyến khích thực hiện?",
+    "options": [
+     {
+      "text": "Mở thư điện tử từ người lạ gửi tới.",
+      "isCorrect": false
+     },
+     {
+      "text": "Tải các phần mềm miễn phí trên Internet không có kiểm duyệt.",
+      "isCorrect": false
+     },
+     {
+      "text": "Vào trang web tìm kiếm để tìm tư liệu làm bài tập về nhà.",
+      "isCorrect": true
+     },
+     {
+      "text": "Liên tục vào các trang mạng xã hội suốt nhiều giờ để cập nhật tin đồn.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án C. Căn cứ: Bài 9 (tr. 38).",
+    "ref": "Bài 9 (tr. 38)",
+    "bubbles": {
+     "book": "Xem SGK Bài 9 (tr. 38)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Vào trang web tìm kiếm để tìm tư liệu làm bài tập về nhà.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án C: Vào trang web tìm kiếm để tìm tư liệu làm bài tập về nhà.</b><br>Căn cứ: Bài 9 (tr. 38)."
+    }
+   }
+  ],
+  "tf": [
+   {
+    "id": 13,
+    "stem": "Để chuẩn bị bài thuyết trình môn Địa lí, bạn Lan mở trình duyệt Cốc Cốc, truy cập trang https://thieunien.vn và dùng máy tìm kiếm www.bing.com để tìm hiểu về \"lớp vỏ Trái Đất\".",
+    "items": [
+     {
+      "text": "Cốc Cốc là một trong những trình duyệt web phổ biến hiện nay.",
+      "correct": true,
+      "explain": "Bài 6 (tr. 24): Kể tên trình duyệt phổ biến."
+     },
+     {
+      "text": "Trong một website, trang chủ là trang được mở ra đầu tiên khi truy cập website đó.",
+      "correct": true,
+      "explain": "Bài 6 (tr. 24): Khái niệm trang chủ."
+     },
+     {
+      "text": "Từ khoá tìm kiếm là từ hoặc cụm từ liên quan đến nội dung cần tìm do người sử dụng cung cấp.",
+      "correct": true,
+      "explain": "Bài 7 (tr. 29): Khái niệm từ khoá."
+     },
+     {
+      "text": "Nếu Lan nhập từ khoá \"lớp vỏ Trái Đất\" (có dấu ngoặc kép) thì số lượng kết quả trả về sẽ nhiều hơn khi nhập lớp vỏ Trái Đất (không có dấu ngoặc kép).",
+      "correct": false,
+      "explain": "Bài 7 (tr. 29, 31): Dấu ngoặc kép giúp thu hẹp phạm vi, kết quả ít hơn và chính xác hơn."
+     }
+    ],
+    "bubbles": {
+     "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
+     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
+     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
+     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Đúng, c) Đúng, d) Sai"
+    }
+   },
+   {
+    "id": 14,
+    "stem": "Cô giáo chủ nhiệm tạo nhóm liên lạc qua thư điện tử để gửi thông báo lịch học cho phụ huynh và học sinh. Bạn Hùng sử dụng máy tính ở phòng thực hành để kiểm tra hộp thư của mình.",
+    "items": [
+     {
+      "text": "Dịch vụ thư điện tử cho phép người dùng gửi thư cùng lúc cho nhiều người và gửi kèm tệp văn bản, hình ảnh.",
+      "correct": true,
+      "explain": "Bài 8 (tr. 33): Ưu điểm của dịch vụ thư điện tử."
+     },
+     {
+      "text": "Sau khi xem xong thư ở máy tính phòng thực hành, Hùng có thể đóng trình duyệt ngay mà không cần nhấn nút Đăng xuất vì hệ thống tự xoá tài khoản.",
+      "correct": false,
+      "explain": "Bài 8 (tr. 35) & Bài 9 (tr. 39, 41): Cần đăng xuất khi không dùng để tránh người khác sử dụng."
+     },
+     {
+      "text": "Việc đặt mật khẩu mạnh (đủ dài, gồm chữ cái viết hoa, viết thường, chữ số, kí tự đặc biệt) giúp bảo vệ tài khoản cá nhân.",
+      "correct": true,
+      "explain": "Bài 9 (tr. 40): Biện pháp đặt mật khẩu mạnh."
+     },
+     {
+      "text": "Nếu nhận được tin nhắn từ tài khoản người quen hỏi mượn thông tin cá nhân qua mạng, Hùng nên gọi điện thoại hoặc gặp trực tiếp để xác nhận lại trước khi chia sẻ.",
+      "correct": true,
+      "explain": "Bài 9 (tr. 40): Quy tắc xác nhận lại khi chia sẻ thông tin cá nhân."
+     }
+    ],
+    "bubbles": {
+     "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
+     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
+     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
+     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Sai, c) Đúng, d) Đúng"
+    }
+   }
+  ],
+  "sa": [
+   {
+    "id": 15,
+    "question": "Các thiết bị như máy tính để bàn, máy tính xách tay, điện thoại thông minh, máy in, máy quét trong mạng máy tính được gọi chung là nhóm thiết bị nào?",
+    "acceptedKeywords": [
+     "cac thiet bi dau cuoi",
+     "các thiết bị đầu cuối"
+    ],
+    "sampleAnswer": "Các thiết bị đầu cuối (hoặc thiết bị đầu cuối)",
+    "explanation": "Căn cứ: Bài 4 (tr. 18).",
+    "ref": "Bài 4 (tr. 18)",
+    "bubbles": {
+     "book": "Xem SGK Bài 4 (tr. 18)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: Các thiết bị đầu cuối (hoặc thiết bị đầu cuối)",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: Các thiết bị đầu cuối (hoặc thiết bị đầu cuối)</b><br>Căn cứ: Bài 4 (tr. 18)."
+    }
+   },
+   {
+    "id": 16,
+    "question": "Trong địa chỉ thư điện tử có dạng <tên đăng nhập>@<địa chỉ máy chủ thư điện tử>, kí tự bắt buộc nằm ở giữa hai thành phần này là kí tự nào?",
+    "acceptedKeywords": [
+     "ki tu @",
+     "kí tự @"
+    ],
+    "sampleAnswer": "Kí tự @ (a còng)",
+    "explanation": "Căn cứ: Bài 8 (tr. 33).",
+    "ref": "Bài 8 (tr. 33)",
+    "bubbles": {
+     "book": "Xem SGK Bài 8 (tr. 33)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: Kí tự @ (a còng)",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: Kí tự @ (a còng)</b><br>Căn cứ: Bài 8 (tr. 33)."
+    }
+   },
+   {
+    "id": 17,
+    "question": "Việc \"Em thực hiện một phép tính nhẩm\" thuộc hoạt động nào trong quá trình xử lí thông tin?",
+    "acceptedKeywords": [
+     "xu li thong tin",
+     "xử lí thông tin"
+    ],
+    "sampleAnswer": "Xử lí thông tin",
+    "explanation": "Căn cứ: Bài 2 (tr. 9).",
+    "ref": "Bài 2 (tr. 9)",
+    "bubbles": {
+     "book": "Xem SGK Bài 2 (tr. 9)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: Xử lí thông tin",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: Xử lí thông tin</b><br>Căn cứ: Bài 2 (tr. 9)."
+    }
+   },
+   {
+    "id": 18,
+    "question": "Một tệp video có dung lượng khoảng 2 GB. Một đĩa quang kĩ thuật số (DVD) có dung lượng 4,7 GB có thể lưu trữ tối đa bao nhiêu tệp video có dung lượng như vậy?",
+    "acceptedKeywords": [
+     "2",
+     "2 tep video",
+     "2 tệp video",
+     "4",
+     "4,7"
+    ],
+    "sampleAnswer": "2 tệp video (vì 2 × 2 GB = 4 GB < 4,7 GB)",
+    "explanation": "Căn cứ: Bài 3 (tr. 15).",
+    "ref": "Bài 3 (tr. 15)",
+    "bubbles": {
+     "book": "Xem SGK Bài 3 (tr. 15)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: 2 tệp video (vì 2 × 2 GB = 4 GB < 4,7 GB)",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: 2 tệp video (vì 2 × 2 GB = 4 GB &lt; 4,7 GB)</b><br>Căn cứ: Bài 3 (tr. 15)."
+    }
+   }
+  ],
+  "essay": [
+   {
+    "id": 19,
+    "question": "Một trung tâm dịch vụ du lịch muốn truyền đạt thông tin đến khách du lịch nên đã viết lên tấm bảng gỗ dòng chữ: \"Đảo Cò, xuồng máy, 40 000đ, 35 phút\".<br>a) Hãy chỉ ra đâu là dữ liệu và đâu là vật mang tin trong tình huống trên.<br>b) Nếu một du khách nước ngoài không biết tiếng Việt nhìn vào tấm bảng đó thì tấm bảng có đem lại thông tin cho họ không? Vì sao?",
+    "rubric": "<b>Hướng dẫn chấm:</b><br>a) - Dữ liệu: Những số và chữ viết trên bảng (&quot;Đảo Cò, xuồng máy, 40 000đ, 35 phút&quot;). Vật mang tin: Tấm bảng.<br>0,50<br>b) - Không đem lại thông tin đầy đủ. Vì sự hiểu biết mà thông tin đem lại phụ thuộc vào người tiếp nhận thông tin đó (nếu không hiểu ngôn ngữ thì dữ liệu không đem lại thông tin).<br>0,50",
+    "bubbles": {
+     "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
+     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
+     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
+     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Dữ liệu: Những số và chữ viết trên bảng (&quot;Đảo Cò, xuồng máy, 40 000đ, 35 phút&quot;). Vật mang tin: Tấm bảng.<br>0,50<br>b) - Không đem lại thông tin đầy đủ. Vì sự hiểu biết mà thông tin đem lại phụ thuộc vào người tiếp nhận thông tin đó (nếu không hiểu ngôn ngữ thì dữ liệu không đem lại thông tin).<br>0,50"
+    }
+   },
+   {
+    "id": 20,
+    "question": "Trong giờ thực hành, bạn Bình quên đăng xuất tài khoản thư điện tử của mình trên máy tính dùng chung và một người khác đã dùng tài khoản đó để gửi nội dung không hay cho các bạn.<br>a) Tình huống trên cho thấy nguy cơ gì khi sử dụng Internet và điều gì có thể xảy ra với cá nhân/tập thể?<br>b) Hãy nêu 4 trong 5 quy tắc an toàn khi sử dụng Internet (Giữ an toàn, Không gặp gỡ, Đừng chấp nhận, Kiểm tra độ tin cậy, Hãy nói ra) và giải thích ngắn gọn.",
+    "rubric": "<b>Hướng dẫn chấm:</b><br>a) Nguy cơ thông tin và tài khoản cá nhân bị người khác lợi dụng sử dụng với mục đích xấu, gây ảnh hưởng đến uy tín, danh dự và an toàn của cá nhân/tập thể.<br>0,50<br>b) Nêu đúng 4 quy tắc và giải thích đúng trọng tâm (0,375đ/quy tắc): (1) Giữ an toàn: bảo mật thông tin cá nhân, gia đình; (2) Không gặp gỡ: không tự ý gặp người chỉ quen qua mạng; (3) Đừng chấp nhận: chỉ mở thư/tin nhắn từ người quen biết; (4) Kiểm tra độ tin cậy: tìm nguồn uy tín, kiểm duyệt; (5) Hãy nói ra: chia sẻ với thầy cô, bố mẹ khi bị đe doạ/lừa đảo.<br>1,50",
+    "bubbles": {
+     "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
+     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
+     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
+     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) Nguy cơ thông tin và tài khoản cá nhân bị người khác lợi dụng sử dụng với mục đích xấu, gây ảnh hưởng đến uy tín, danh dự và an toàn của cá nhân/tập thể.<br>0,50<br>b) Nêu đúng 4 quy tắc và giải thích đúng trọng tâm (0,375đ/quy tắc): (1) Giữ an toàn: bảo mật thông tin cá nhân, gia đình; (2) Không gặp gỡ: không tự ý gặp người chỉ quen qua mạng; (3) Đừng chấp nhận: chỉ mở thư/tin nhắn từ người quen biết; (4) Kiểm tra độ tin cậy: tìm nguồn uy tín, kiểm duyệt; (5) Hãy nói ra: chia sẻ với thầy cô, bố mẹ khi bị đe doạ/lừa đảo.<br>1,50"
+    }
+   }
+  ]
+ },
+ {
+  "code": 103,
+  "mcq": [
+   {
+    "id": 1,
+    "question": "Dữ liệu được thể hiện dưới những dạng nào sau đây?",
+    "options": [
+     {
+      "text": "Chỉ dưới dạng các con số nguyên và số thập phân.",
+      "isCorrect": false
+     },
+     {
+      "text": "Dưới dạng các con số, văn bản, hình ảnh và âm thanh.",
+      "isCorrect": true
+     },
+     {
+      "text": "Chỉ dưới dạng các tín hiệu đèn giao thông.",
+      "isCorrect": false
+     },
+     {
+      "text": "Chỉ dưới dạng tiếng nói của con người.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 1 (tr. 6).",
+    "ref": "Bài 1 (tr. 6)",
+    "bubbles": {
+     "book": "Xem SGK Bài 1 (tr. 6)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Dưới dạng các con số, văn bản, hình ảnh và âm thanh.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Dưới dạng các con số, văn bản, hình ảnh và âm thanh.</b><br>Căn cứ: Bài 1 (tr. 6)."
+    }
+   },
+   {
+    "id": 2,
+    "question": "Trong máy tính, bộ phận nào có chức năng lưu trữ thông tin?",
+    "options": [
+     {
+      "text": "Thiết bị vào.",
+      "isCorrect": false
+     },
+     {
+      "text": "Bộ xử lí.",
+      "isCorrect": false
+     },
+     {
+      "text": "Bộ nhớ.",
+      "isCorrect": true
+     },
+     {
+      "text": "Thiết bị ra.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án C. Căn cứ: Bài 2 (tr. 10).",
+    "ref": "Bài 2 (tr. 10)",
+    "bubbles": {
+     "book": "Xem SGK Bài 2 (tr. 10)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Bộ nhớ.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án C: Bộ nhớ.</b><br>Căn cứ: Bài 2 (tr. 10)."
+    }
+   },
+   {
+    "id": 3,
+    "question": "Để mã hoá một số hoặc kí tự trong máy tính thông dụng hiện nay, máy tính sử dụng những kí hiệu nào?",
+    "options": [
+     {
+      "text": "Hai kí hiệu 0 và 1.",
+      "isCorrect": true
+     },
+     {
+      "text": "Các chữ số từ 0 đến 9.",
+      "isCorrect": false
+     },
+     {
+      "text": "Các chữ cái từ A đến Z.",
+      "isCorrect": false
+     },
+     {
+      "text": "Hai kí hiệu A và B.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án A. Căn cứ: Bài 3 (tr. 12, 14).",
+    "ref": "Bài 3 (tr. 12, 14)",
+    "bubbles": {
+     "book": "Xem SGK Bài 3 (tr. 12, 14)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Hai kí hiệu 0 và 1.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án A: Hai kí hiệu 0 và 1.</b><br>Căn cứ: Bài 3 (tr. 12, 14)."
+    }
+   },
+   {
+    "id": 4,
+    "question": "Lợi ích nào sau đây là lợi ích của mạng máy tính?",
+    "options": [
+     {
+      "text": "Giúp tăng tốc độ tính toán của từng CPU riêng lẻ.",
+      "isCorrect": false
+     },
+     {
+      "text": "Giúp trao đổi thông tin, chia sẻ dữ liệu và dùng chung các thiết bị trên mạng.",
+      "isCorrect": true
+     },
+     {
+      "text": "Giúp máy tính hoạt động không cần đến nguồn điện.",
+      "isCorrect": false
+     },
+     {
+      "text": "Tự động sửa chữa các hỏng hóc phần cứng của máy tính.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 4 (tr. 17).",
+    "ref": "Bài 4 (tr. 17)",
+    "bubbles": {
+     "book": "Xem SGK Bài 4 (tr. 17)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Giúp trao đổi thông tin, chia sẻ dữ liệu và dùng chung các thiết bị trên mạng.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Giúp trao đổi thông tin, chia sẻ dữ liệu và dùng chung các thiết bị trên mạng.</b><br>Căn cứ: Bài 4 (tr. 17)."
+    }
+   },
+   {
+    "id": 5,
+    "question": "Viết tắt của \"Nhà cung cấp dịch vụ Internet\" là cụm từ nào?",
+    "options": [
+     {
+      "text": "WWW.",
+      "isCorrect": false
+     },
+     {
+      "text": "CPU.",
+      "isCorrect": false
+     },
+     {
+      "text": "ISP.",
+      "isCorrect": true
+     },
+     {
+      "text": "DVD.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án C. Căn cứ: Bài 5 (tr. 20).",
+    "ref": "Bài 5 (tr. 20)",
+    "bubbles": {
+     "book": "Xem SGK Bài 5 (tr. 20)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: ISP.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án C: ISP.</b><br>Căn cứ: Bài 5 (tr. 20)."
+    }
+   },
+   {
+    "id": 6,
+    "question": "Khi di chuyển con trỏ chuột vào một liên kết trên trang web, biểu tượng con trỏ chuột chuyển thành hình gì?",
+    "options": [
+     {
+      "text": "Hình mũi tên hai chiều.",
+      "isCorrect": false
+     },
+     {
+      "text": "Hình đồng hồ cát.",
+      "isCorrect": false
+     },
+     {
+      "text": "Hình bàn tay.",
+      "isCorrect": true
+     },
+     {
+      "text": "Hình dấu cộng.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án C. Căn cứ: Bài 6 (tr. 24).",
+    "ref": "Bài 6 (tr. 24)",
+    "bubbles": {
+     "book": "Xem SGK Bài 6 (tr. 24)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Hình bàn tay.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án C: Hình bàn tay.</b><br>Căn cứ: Bài 6 (tr. 24)."
+    }
+   },
+   {
+    "id": 7,
+    "question": "Website nào sau đây là một máy tìm kiếm phổ biến?",
+    "options": [
+     {
+      "text": "www.google.com",
+      "isCorrect": true
+     },
+     {
+      "text": "vtvgo.vn",
+      "isCorrect": false
+     },
+     {
+      "text": "khituongvietnam.gov.vn",
+      "isCorrect": false
+     },
+     {
+      "text": "vi.wikipedia.org",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án A. Căn cứ: Bài 7 (tr. 28).",
+    "ref": "Bài 7 (tr. 28)",
+    "bubbles": {
+     "book": "Xem SGK Bài 7 (tr. 28)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: www.google.com",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án A: www.google.com</b><br>Căn cứ: Bài 7 (tr. 28)."
+    }
+   },
+   {
+    "id": 8,
+    "question": "Thành phần nào sau đây KHÔNG phải là ưu điểm của dịch vụ thư điện tử?",
+    "options": [
+     {
+      "text": "Thời gian gửi và nhận nhanh, kịp thời.",
+      "isCorrect": false
+     },
+     {
+      "text": "Chi phí thấp, có nhiều dịch vụ miễn phí.",
+      "isCorrect": false
+     },
+     {
+      "text": "Có thể gửi kèm tệp văn bản, âm thanh, hình ảnh.",
+      "isCorrect": false
+     },
+     {
+      "text": "Phải có kết nối mạng mới sử dụng được.",
+      "isCorrect": true
+     }
+    ],
+    "explanation": "Đáp án D. Căn cứ: Bài 8 (tr. 33).",
+    "ref": "Bài 8 (tr. 33)",
+    "bubbles": {
+     "book": "Xem SGK Bài 8 (tr. 33)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Phải có kết nối mạng mới sử dụng được.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án D: Phải có kết nối mạng mới sử dụng được.</b><br>Căn cứ: Bài 8 (tr. 33)."
+    }
+   },
+   {
+    "id": 9,
+    "question": "An nghe mẹ nói: \"Trời sắp mưa đấy nhé!\" nên quay vào nhà cầm theo chiếc ô. Tình huống này minh hoạ điều gì về tầm quan trọng của thông tin?",
+    "options": [
+     {
+      "text": "Thông tin có khả năng làm thay đổi hành động của con người.",
+      "isCorrect": true
+     },
+     {
+      "text": "Thông tin chỉ dùng để ghi nhớ trong sách vở.",
+      "isCorrect": false
+     },
+     {
+      "text": "Thông tin không ảnh hưởng đến quyết định hằng ngày.",
+      "isCorrect": false
+     },
+     {
+      "text": "Thông tin chỉ tồn tại dưới dạng hình ảnh.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án A. Căn cứ: Bài 1 (tr. 6).",
+    "ref": "Bài 1 (tr. 6)",
+    "bubbles": {
+     "book": "Xem SGK Bài 1 (tr. 6)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Thông tin có khả năng làm thay đổi hành động của con người.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án A: Thông tin có khả năng làm thay đổi hành động của con người.</b><br>Căn cứ: Bài 1 (tr. 6)."
+    }
+   },
+   {
+    "id": 10,
+    "question": "Trong bảng đơn vị cơ bản đo dung lượng thông tin, 1 terabyte (TB) bằng bao nhiêu gigabyte (GB)?",
+    "options": [
+     {
+      "text": "100 GB.",
+      "isCorrect": false
+     },
+     {
+      "text": "1000 GB.",
+      "isCorrect": false
+     },
+     {
+      "text": "1024 GB.",
+      "isCorrect": true
+     },
+     {
+      "text": "1024 MB.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án C. Căn cứ: Bài 3 (tr. 14).",
+    "ref": "Bài 3 (tr. 14)",
+    "bubbles": {
+     "book": "Xem SGK Bài 3 (tr. 14)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: 1024 GB.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án C: 1024 GB.</b><br>Căn cứ: Bài 3 (tr. 14)."
+    }
+   },
+   {
+    "id": 11,
+    "question": "Đặc điểm \"Tính không chủ sở hữu\" của Internet có nghĩa là gì?",
+    "options": [
+     {
+      "text": "Mọi thông tin trên Internet đều thuộc quyền sở hữu của một công ty duy nhất.",
+      "isCorrect": false
+     },
+     {
+      "text": "Internet là mạng máy tính công cộng toàn cầu, không thuộc sở hữu hay do bất kì một tổ chức hoặc cá nhân nào điều hành.",
+      "isCorrect": true
+     },
+     {
+      "text": "Người dùng không thể tạo lập bất kì tài khoản cá nhân nào trên Internet.",
+      "isCorrect": false
+     },
+     {
+      "text": "Mọi người dùng đều phải trả phí bản quyền cho chủ sở hữu chung của Internet.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 5 (tr. 21).",
+    "ref": "Bài 5 (tr. 21)",
+    "bubbles": {
+     "book": "Xem SGK Bài 5 (tr. 21)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Internet là mạng máy tính công cộng toàn cầu, không thuộc sở hữu hay do bất kì một tổ chức hoặc cá nhân nào điều hành.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Internet là mạng máy tính công cộng toàn cầu, không thuộc sở hữu hay do bất kì một tổ chức hoặc cá nhân nào điều hành.</b><br>Căn cứ: Bài 5 (tr. 21)."
+    }
+   },
+   {
+    "id": 12,
+    "question": "Hành vi nào sau đây là hành vi chia sẻ thông tin KHÔNG an toàn trên Internet?",
+    "options": [
+     {
+      "text": "Chia sẻ bài viết từ trang web chính thống của cơ quan nhà nước.",
+      "isCorrect": false
+     },
+     {
+      "text": "Đăng tải công khai số điện thoại và địa chỉ nhà riêng lên mạng xã hội cho người lạ biết.",
+      "isCorrect": true
+     },
+     {
+      "text": "Gửi bài tập nhóm qua thư điện tử cho các bạn trong lớp.",
+      "isCorrect": false
+     },
+     {
+      "text": "Tìm kiếm hình ảnh minh hoạ cho bài thuyết trình trên lớp.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 9 (tr. 39, 40, 41).",
+    "ref": "Bài 9 (tr. 39, 40, 41)",
+    "bubbles": {
+     "book": "Xem SGK Bài 9 (tr. 39, 40, 41)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Đăng tải công khai số điện thoại và địa chỉ nhà riêng lên mạng xã hội cho người lạ biết.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Đăng tải công khai số điện thoại và địa chỉ nhà riêng lên mạng xã hội cho người lạ biết.</b><br>Căn cứ: Bài 9 (tr. 39, 40, 41)."
+    }
+   }
+  ],
+  "tf": [
+   {
+    "id": 13,
+    "stem": "Bạn Hoa muốn tìm hiểu thông tin thời tiết trong ngày và tìm bài hát thiếu nhi trên Internet. Hoa mở trình duyệt Mozilla Firefox và nhập địa chỉ khituongvietnam.gov.vn, sau đó mở trang www.coccoc.com để tìm kiếm.",
+    "items": [
+     {
+      "text": "Mozilla Firefox là một trình duyệt web dùng để truy cập các trang web.",
+      "correct": true,
+      "explain": "Bài 6 (tr. 24): Kể tên các trình duyệt phổ biến."
+     },
+     {
+      "text": "Trên trình duyệt web, nút có biểu tượng ngôi sao (Bookmark) dùng để lưu địa chỉ trang web vào thanh đánh dấu.",
+      "correct": true,
+      "explain": "Bài 6 (tr. 26, 27): Nút đánh dấu trang."
+     },
+     {
+      "text": "Trang www.coccoc.com là một máy tìm kiếm hỗ trợ tìm thông tin theo từ khoá.",
+      "correct": true,
+      "explain": "Bài 7 (tr. 28): Kể tên máy tìm kiếm."
+     },
+     {
+      "text": "Để lọc kết quả tìm kiếm chỉ hiển thị hình ảnh trên máy tìm kiếm Google, Hoa bắt buộc phải nhập thêm chữ \"ảnh\" vào sau dấu ngoặc kép chứ không có nút lọc riêng.",
+      "correct": false,
+      "explain": "Bài 7 (tr. 30): Có các thẻ lọc Hình ảnh, Tin tức, Video ngay dưới ô tìm kiếm."
+     }
+    ],
+    "bubbles": {
+     "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
+     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
+     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
+     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Đúng, c) Đúng, d) Sai"
+    }
+   },
+   {
+    "id": 14,
+    "stem": "Bạn Tuấn vừa lập một hộp thư điện tử có địa chỉ tuanlop6a@gmail.com. Khi mở hộp thư đến, Tuấn thấy một thư có tiêu đề \"Bạn đã trúng một chuyến đi miễn phí đến Mĩ\" từ người không quen biết.",
+    "items": [
+     {
+      "text": "Trong địa chỉ tuanlop6a@gmail.com, phần \"tuanlop6a\" là tên đăng nhập do người sử dụng tự chọn.",
+      "correct": true,
+      "explain": "Bài 8 (tr. 33): Thành phần địa chỉ thư điện tử."
+     },
+     {
+      "text": "Mỗi địa chỉ thư điện tử không cần duy nhất, nhiều người có thể dùng chung một địa chỉ hoàn toàn giống nhau.",
+      "correct": false,
+      "explain": "Bài 8 (tr. 33): Mỗi địa chỉ thư điện tử là duy nhất trên toàn cầu."
+     },
+     {
+      "text": "Khi dùng Internet, người dùng có thể bị lừa đảo, dụ dỗ, đe doạ hoặc tiếp nhận thông tin không chính xác.",
+      "correct": true,
+      "explain": "Bài 9 (tr. 38): Tác hại, nguy cơ."
+     },
+     {
+      "text": "Bức thư có tiêu đề \"Bạn đã trúng một chuyến đi miễn phí đến Mĩ\" có thể là thư rác hoặc lừa đảo, Tuấn không nên tin theo hay cung cấp thông tin cá nhân.",
+      "correct": true,
+      "explain": "Bài 8 (tr. 36) & Bài 9 (tr. 40): Nhận diện thư rác, lừa đảo."
+     }
+    ],
+    "bubbles": {
+     "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
+     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
+     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
+     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Sai, c) Đúng, d) Đúng"
+    }
+   }
+  ],
+  "sa": [
+   {
+    "id": 15,
+    "question": "Đường truyền dữ liệu không nhìn thấy trong mạng máy tính sử dụng sóng vô tuyến như những công nghệ phổ biến nào (kể tên 1 loại)?",
+    "acceptedKeywords": [
+     "wifi"
+    ],
+    "sampleAnswer": "Wifi (hoặc Bluetooth)",
+    "explanation": "Căn cứ: Bài 4 (tr. 19).",
+    "ref": "Bài 4 (tr. 19)",
+    "bubbles": {
+     "book": "Xem SGK Bài 4 (tr. 19)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: Wifi (hoặc Bluetooth)",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: Wifi (hoặc Bluetooth)</b><br>Căn cứ: Bài 4 (tr. 19)."
+    }
+   },
+   {
+    "id": 16,
+    "question": "Khi soạn một bức thư điện tử mới, nếu muốn gửi kèm tệp ảnh hoặc tệp văn bản, ta nháy chuột vào nút có biểu tượng gì?",
+    "acceptedKeywords": [
+     "bieu tuong chiec kep giay",
+     "biểu tượng chiếc kẹp giấy"
+    ],
+    "sampleAnswer": "Biểu tượng chiếc kẹp giấy (Đính kèm)",
+    "explanation": "Căn cứ: Bài 8 (tr. 35, 36).",
+    "ref": "Bài 8 (tr. 35, 36)",
+    "bubbles": {
+     "book": "Xem SGK Bài 8 (tr. 35, 36)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: Biểu tượng chiếc kẹp giấy (Đính kèm)",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: Biểu tượng chiếc kẹp giấy (Đính kèm)</b><br>Căn cứ: Bài 8 (tr. 35, 36)."
+    }
+   },
+   {
+    "id": 17,
+    "question": "Việc \"Em đang nghe chương trình ca nhạc trên Đài tiếng nói Việt Nam\" thuộc hoạt động nào trong quá trình xử lí thông tin?",
+    "acceptedKeywords": [
+     "thu nhan thong tin",
+     "thu nhận thông tin"
+    ],
+    "sampleAnswer": "Thu nhận thông tin",
+    "explanation": "Căn cứ: Bài 2 (tr. 9).",
+    "ref": "Bài 2 (tr. 9)",
+    "bubbles": {
+     "book": "Xem SGK Bài 2 (tr. 9)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: Thu nhận thông tin",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: Thu nhận thông tin</b><br>Căn cứ: Bài 2 (tr. 9)."
+    }
+   },
+   {
+    "id": 18,
+    "question": "Một thẻ nhớ dung lượng 8 GB (ước lượng 1 GB ≈ 1000 MB) có thể lưu trữ được tối đa bao nhiêu tệp tài liệu, biết mỗi tệp có dung lượng 4 MB?",
+    "acceptedKeywords": [
+     "1000",
+     "1024",
+     "2000",
+     "2000 tep  hoac 2048 tep",
+     "2048",
+     "2048 tep",
+     "2048 tệp",
+     "4",
+     "8",
+     "khoang 2000 tep",
+     "khoang 2000 tep  hoac 2048 tep",
+     "khoảng 2000 tệp",
+     "khoảng 2000 tệp  hoặc 2048 tệp"
+    ],
+    "sampleAnswer": "Khoảng 2000 tệp (8×1000 : 4) hoặc 2048 tệp (8×1024 : 4)",
+    "explanation": "Căn cứ: Bài 3 (tr. 14, 15).",
+    "ref": "Bài 3 (tr. 14, 15)",
+    "bubbles": {
+     "book": "Xem SGK Bài 3 (tr. 14, 15)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: Khoảng 2000 tệp (8×1000 : 4) hoặc 2048 tệp (8×1024 : 4)",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: Khoảng 2000 tệp (8×1000 : 4) hoặc 2048 tệp (8×1024 : 4)</b><br>Căn cứ: Bài 3 (tr. 14, 15)."
+    }
+   }
+  ],
+  "essay": [
+   {
+    "id": 19,
+    "question": "Quan sát Bảng 1.1 (lượng mưa trung bình hằng tháng, mm): Huế có Tháng 3 là 34,1; Tháng 8 là 78,2; Tháng 11 là 484,5; Tháng 12 là 560,5.<br>a) Hãy trả lời câu hỏi: \"Trong 4 tháng trên, Huế ít mưa nhất vào tháng nào?\". Câu trả lời đó là thông tin hay dữ liệu?<br>b) Câu trả lời ở ý a có ảnh hưởng đến việc lựa chọn thời gian và địa điểm du lịch không? Giải thích ngắn gọn.",
+    "rubric": "<b>Hướng dẫn chấm:</b><br>a) - Trong 4 tháng trên, Huế ít mưa nhất vào tháng 3 (34,1 mm). Câu trả lời này là thông tin (vì đem lại hiểu biết cho con người).<br>0,50<br>b) - Có ảnh hưởng. Vì thông tin đúng giúp con người đưa ra lựa chọn tốt nhất (nên chọn đi du lịch Huế vào tháng ít mưa như tháng 3 để thuận lợi di chuyển, tham quan).<br>0,50",
+    "bubbles": {
+     "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
+     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
+     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
+     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Trong 4 tháng trên, Huế ít mưa nhất vào tháng 3 (34,1 mm). Câu trả lời này là thông tin (vì đem lại hiểu biết cho con người).<br>0,50<br>b) - Có ảnh hưởng. Vì thông tin đúng giúp con người đưa ra lựa chọn tốt nhất (nên chọn đi du lịch Huế vào tháng ít mưa như tháng 3 để thuận lợi di chuyển, tham quan).<br>0,50"
+    }
+   },
+   {
+    "id": 20,
+    "question": "Một người bạn mới quen trên mạng nhắn tin xin số điện thoại và địa chỉ nhà của em để hẹn gặp mặt nói chuyện riêng.<br>a) Em có nên cho số điện thoại, địa chỉ và tự đi gặp người đó không? Vì sao?<br>b) Hãy nêu 4 biện pháp để bảo vệ thông tin, tài khoản cá nhân và chia sẻ thông tin an toàn trên Internet.",
+    "rubric": "<b>Hướng dẫn chấm:</b><br>a) Không nên cho thông tin cá nhân và không được tự ý một mình đi gặp người chỉ quen qua mạng. Vì đặc điểm của Internet là tính ẩn danh, có thể gặp phải kẻ xấu lừa đảo, dụ dỗ hoặc gây nguy hiểm.<br>0,50<br>b) Nêu đúng 4 biện pháp (0,375đ/ý): (1) Chỉ chia sẻ thông tin cá nhân cho người biết rõ và tin tưởng ở thế giới thực khi cần thiết; (2) Không kết bạn, nhắn tin với người lạ và từ chối lời mời vào hội nhóm không rõ nguồn gốc; (3) Đặt mật khẩu mạnh và đăng xuất tài khoản sau khi sử dụng; (4) Cài đặt phần mềm chống virus, tránh dùng mạng công cộng, thông báo cho người lớn khi bị đe doạ.<br>1,50",
+    "bubbles": {
+     "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
+     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
+     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
+     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) Không nên cho thông tin cá nhân và không được tự ý một mình đi gặp người chỉ quen qua mạng. Vì đặc điểm của Internet là tính ẩn danh, có thể gặp phải kẻ xấu lừa đảo, dụ dỗ hoặc gây nguy hiểm.<br>0,50<br>b) Nêu đúng 4 biện pháp (0,375đ/ý): (1) Chỉ chia sẻ thông tin cá nhân cho người biết rõ và tin tưởng ở thế giới thực khi cần thiết; (2) Không kết bạn, nhắn tin với người lạ và từ chối lời mời vào hội nhóm không rõ nguồn gốc; (3) Đặt mật khẩu mạnh và đăng xuất tài khoản sau khi sử dụng; (4) Cài đặt phần mềm chống virus, tránh dùng mạng công cộng, thông báo cho người lớn khi bị đe doạ.<br>1,50"
+    }
+   }
+  ]
+ },
+ {
+  "code": 104,
+  "mcq": [
+   {
+    "id": 1,
+    "question": "Trong tình huống bạn Minh qua đường khi thấy đèn giao thông chuyển sang màu xanh, vật mang tin là gì?",
+    "options": [
+     {
+      "text": "Đèn giao thông.",
+      "isCorrect": true
+     },
+     {
+      "text": "Ý định qua đường của Minh.",
+      "isCorrect": false
+     },
+     {
+      "text": "Bước chân đi qua đường của Minh.",
+      "isCorrect": false
+     },
+     {
+      "text": "Thời gian đi từ nhà đến trường.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án A. Căn cứ: Bài 1 (tr. 5).",
+    "ref": "Bài 1 (tr. 5)",
+    "bubbles": {
+     "book": "Xem SGK Bài 1 (tr. 5)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Đèn giao thông.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án A: Đèn giao thông.</b><br>Căn cứ: Bài 1 (tr. 5)."
+    }
+   },
+   {
+    "id": 2,
+    "question": "Trong máy tính, thiết bị ra có chức năng gì?",
+    "options": [
+     {
+      "text": "Thu nhận thông tin từ bên ngoài.",
+      "isCorrect": false
+     },
+     {
+      "text": "Lưu trữ dữ liệu lâu dài.",
+      "isCorrect": false
+     },
+     {
+      "text": "Truyền hoặc chia sẻ thông tin ra bên ngoài (như màn hình, máy in).",
+      "isCorrect": true
+     },
+     {
+      "text": "Thực hiện các phép tính toán số học.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án C. Căn cứ: Bài 2 (tr. 10).",
+    "ref": "Bài 2 (tr. 10)",
+    "bubbles": {
+     "book": "Xem SGK Bài 2 (tr. 10)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Truyền hoặc chia sẻ thông tin ra bên ngoài (như màn hình, máy in).",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án C: Truyền hoặc chia sẻ thông tin ra bên ngoài (như màn hình, máy in).</b><br>Căn cứ: Bài 2 (tr. 10)."
+    }
+   },
+   {
+    "id": 3,
+    "question": "Để biểu diễn một hình ảnh đen trắng trong máy tính, mỗi điểm ảnh (pixel) màu đen và màu trắng được quy ước thành gì?",
+    "options": [
+     {
+      "text": "Màu đen là 1 và màu trắng là 0 (mỗi pixel là một bit).",
+      "isCorrect": true
+     },
+     {
+      "text": "Mỗi pixel biểu diễn bằng một chữ cái từ A đến Z.",
+      "isCorrect": false
+     },
+     {
+      "text": "Mỗi pixel biểu diễn bằng một con số từ 0 đến 9.",
+      "isCorrect": false
+     },
+     {
+      "text": "Mỗi pixel là một trang siêu văn bản.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án A. Căn cứ: Bài 3 (tr. 13).",
+    "ref": "Bài 3 (tr. 13)",
+    "bubbles": {
+     "book": "Xem SGK Bài 3 (tr. 13)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Màu đen là 1 và màu trắng là 0 (mỗi pixel là một bit).",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án A: Màu đen là 1 và màu trắng là 0 (mỗi pixel là một bit).</b><br>Căn cứ: Bài 3 (tr. 13)."
+    }
+   },
+   {
+    "id": 4,
+    "question": "Trong mạng máy tính, thành phần nào có vai trò như hệ thống duy trì luật lệ giao thông để các phương tiện đi đến nơi cần đến?",
+    "options": [
+     {
+      "text": "Các thiết bị đầu cuối.",
+      "isCorrect": false
+     },
+     {
+      "text": "Bộ chuyển mạch.",
+      "isCorrect": false
+     },
+     {
+      "text": "Phần mềm mạng.",
+      "isCorrect": true
+     },
+     {
+      "text": "Dây cáp mạng.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án C. Căn cứ: Bài 4 (tr. 18).",
+    "ref": "Bài 4 (tr. 18)",
+    "bubbles": {
+     "book": "Xem SGK Bài 4 (tr. 18)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Phần mềm mạng.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án C: Phần mềm mạng.</b><br>Căn cứ: Bài 4 (tr. 18)."
+    }
+   },
+   {
+    "id": 5,
+    "question": "Dịch vụ nào sau đây KHÔNG phải là dịch vụ thông tin phổ biến trên Internet được nêu trong bài học?",
+    "options": [
+     {
+      "text": "Mạng thông tin toàn cầu (WWW).",
+      "isCorrect": false
+     },
+     {
+      "text": "Thư điện tử.",
+      "isCorrect": false
+     },
+     {
+      "text": "Tìm kiếm thông tin.",
+      "isCorrect": false
+     },
+     {
+      "text": "Vận chuyển hàng hoá bằng tàu thuỷ.",
+      "isCorrect": true
+     }
+    ],
+    "explanation": "Đáp án D. Căn cứ: Bài 5 (tr. 20).",
+    "ref": "Bài 5 (tr. 20)",
+    "bubbles": {
+     "book": "Xem SGK Bài 5 (tr. 20)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Vận chuyển hàng hoá bằng tàu thuỷ.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án D: Vận chuyển hàng hoá bằng tàu thuỷ.</b><br>Căn cứ: Bài 5 (tr. 20)."
+    }
+   },
+   {
+    "id": 6,
+    "question": "Hoạt động di chuyển theo các liên kết từ trang web này sang trang web khác để xem và lấy thông tin được gọi là gì?",
+    "options": [
+     {
+      "text": "Gửi thư điện tử.",
+      "isCorrect": false
+     },
+     {
+      "text": "Duyệt web.",
+      "isCorrect": true
+     },
+     {
+      "text": "Mã hoá thông tin.",
+      "isCorrect": false
+     },
+     {
+      "text": "Kết nối mạng.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 6 (tr. 24).",
+    "ref": "Bài 6 (tr. 24)",
+    "bubbles": {
+     "book": "Xem SGK Bài 6 (tr. 24)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Duyệt web.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Duyệt web.</b><br>Căn cứ: Bài 6 (tr. 24)."
+    }
+   },
+   {
+    "id": 7,
+    "question": "Để thêm hoặc bớt từ khoá (gia tăng hoặc thu hẹp phạm vi tìm kiếm) trên máy tìm kiếm, ta có thể dùng cặp dấu nào?",
+    "options": [
+     {
+      "text": "Dấu cộng (+) hoặc dấu trừ (-).",
+      "isCorrect": true
+     },
+     {
+      "text": "Dấu hỏi chấm (?) hoặc dấu chấm than (!).",
+      "isCorrect": false
+     },
+     {
+      "text": "Dấu phẩy (,) hoặc dấu chấm phẩy (;).",
+      "isCorrect": false
+     },
+     {
+      "text": "Dấu gạch chéo (/) hoặc dấu sao (*).",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án A. Căn cứ: Bài 7 (tr. 29).",
+    "ref": "Bài 7 (tr. 29)",
+    "bubbles": {
+     "book": "Xem SGK Bài 7 (tr. 29)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Dấu cộng (+) hoặc dấu trừ (-).",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án A: Dấu cộng (+) hoặc dấu trừ (-).</b><br>Căn cứ: Bài 7 (tr. 29)."
+    }
+   },
+   {
+    "id": 8,
+    "question": "Khi đăng kí tài khoản thư điện tử mới (ví dụ trên Google), trẻ vị thành niên cần lưu ý điều gì?",
+    "options": [
+     {
+      "text": "Phải tự mình tạo tài khoản bí mật không cho ai biết.",
+      "isCorrect": false
+     },
+     {
+      "text": "Cần có sự đồng ý, trợ giúp và quản lí của phụ huynh.",
+      "isCorrect": true
+     },
+     {
+      "text": "Phải đóng một khoản phí bắt buộc cho nhà cung cấp dịch vụ.",
+      "isCorrect": false
+     },
+     {
+      "text": "Không cần đặt mật khẩu bảo vệ tài khoản.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 8 (tr. 34).",
+    "ref": "Bài 8 (tr. 34)",
+    "bubbles": {
+     "book": "Xem SGK Bài 8 (tr. 34)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Cần có sự đồng ý, trợ giúp và quản lí của phụ huynh.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Cần có sự đồng ý, trợ giúp và quản lí của phụ huynh.</b><br>Căn cứ: Bài 8 (tr. 34)."
+    }
+   },
+   {
+    "id": 9,
+    "question": "Cụm từ \"Hãy gọi cho tôi lúc 16 giờ theo số điện thoại 0123456789\" là gì?",
+    "options": [
+     {
+      "text": "Dữ liệu rời rạc chưa có ý nghĩa.",
+      "isCorrect": false
+     },
+     {
+      "text": "Thông tin, vì nó đem lại hiểu biết đầy đủ cho người nghe/đọc.",
+      "isCorrect": true
+     },
+     {
+      "text": "Vật mang tin.",
+      "isCorrect": false
+     },
+     {
+      "text": "Một dãy bit nhị phân.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 1 (tr. 6).",
+    "ref": "Bài 1 (tr. 6)",
+    "bubbles": {
+     "book": "Xem SGK Bài 1 (tr. 6)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Thông tin, vì nó đem lại hiểu biết đầy đủ cho người nghe/đọc.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Thông tin, vì nó đem lại hiểu biết đầy đủ cho người nghe/đọc.</b><br>Căn cứ: Bài 1 (tr. 6)."
+    }
+   },
+   {
+    "id": 10,
+    "question": "Một ổ đĩa cứng máy tính cá nhân hiện nay thường có dung lượng khoảng bao nhiêu?",
+    "options": [
+     {
+      "text": "Khoảng vài trăm B đến vài KB.",
+      "isCorrect": false
+     },
+     {
+      "text": "Khoảng 700 MB.",
+      "isCorrect": false
+     },
+     {
+      "text": "Từ vài trăm GB đến vài TB.",
+      "isCorrect": true
+     },
+     {
+      "text": "Tối đa 16 MB.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án C. Căn cứ: Bài 3 (tr. 15).",
+    "ref": "Bài 3 (tr. 15)",
+    "bubbles": {
+     "book": "Xem SGK Bài 3 (tr. 15)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Từ vài trăm GB đến vài TB.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án C: Từ vài trăm GB đến vài TB.</b><br>Căn cứ: Bài 3 (tr. 15)."
+    }
+   },
+   {
+    "id": 11,
+    "question": "Đặc điểm \"Tính tương tác\" của Internet khác với báo in, phát thanh, truyền hình truyền thống ở điểm nào?",
+    "options": [
+     {
+      "text": "Người sử dụng có thể tức thời nhận và gửi thông tin hai chiều.",
+      "isCorrect": true
+     },
+     {
+      "text": "Chỉ truyền tải được thông tin một chiều từ người phát đến người xem.",
+      "isCorrect": false
+     },
+     {
+      "text": "Chỉ đọc được thông tin vào ban ngày.",
+      "isCorrect": false
+     },
+     {
+      "text": "Không cho phép người dùng chia sẻ lại thông tin.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án A. Căn cứ: Bài 5 (tr. 21).",
+    "ref": "Bài 5 (tr. 21)",
+    "bubbles": {
+     "book": "Xem SGK Bài 5 (tr. 21)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Người sử dụng có thể tức thời nhận và gửi thông tin hai chiều.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án A: Người sử dụng có thể tức thời nhận và gửi thông tin hai chiều.</b><br>Căn cứ: Bài 5 (tr. 21)."
+    }
+   },
+   {
+    "id": 12,
+    "question": "Vì sao thông tin cá nhân của người quen nhắn qua mạng hỏi mượn tài khoản vẫn cần phải kiểm tra lại?",
+    "options": [
+     {
+      "text": "Vì mạng Internet có tính ẩn danh, không ai biết chắc người đứng sau tài khoản đó có đúng là người quen hay đã bị kẻ xấu giả mạo.",
+      "isCorrect": true
+     },
+     {
+      "text": "Vì thư điện tử không cho phép gửi chữ viết tiếng Việt.",
+      "isCorrect": false
+     },
+     {
+      "text": "Vì máy tính sẽ tự động xoá mọi tin nhắn sau 5 phút.",
+      "isCorrect": false
+     },
+     {
+      "text": "Vì chỉ có trình duyệt web mới đọc được tin nhắn.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án A. Căn cứ: Bài 9 (tr. 40).",
+    "ref": "Bài 9 (tr. 40)",
+    "bubbles": {
+     "book": "Xem SGK Bài 9 (tr. 40)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Vì mạng Internet có tính ẩn danh, không ai biết chắc người đứng sau tài khoản đó có đúng là người quen hay đã bị kẻ xấu giả mạo.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án A: Vì mạng Internet có tính ẩn danh, không ai biết chắc người đứng sau tài khoản đó có đúng là người quen hay đã bị kẻ xấu giả mạo.</b><br>Căn cứ: Bài 9 (tr. 40)."
+    }
+   }
+  ],
+  "tf": [
+   {
+    "id": 13,
+    "stem": "Bạn Mai sử dụng trình duyệt Safari để truy cập trang web Đài Truyền hình Việt Nam (vtvgo.vn) xem bản tin Thời sự và sau đó vào www.yahoo.com để tìm hiểu về Văn Miếu – Quốc Tử Giám.",
+    "items": [
+     {
+      "text": "Safari là một trình duyệt web phổ biến.",
+      "correct": true,
+      "explain": "Bài 6 (tr. 24): Safari là trình duyệt phổ biến."
+     },
+     {
+      "text": "Mỗi website là tập hợp các trang web liên quan và được truy cập thông qua một địa chỉ.",
+      "correct": true,
+      "explain": "Bài 6 (tr. 23, 24): Định nghĩa website."
+     },
+     {
+      "text": "Trang web có nội dung liên quan nhất đến từ khoá thường xuất hiện ở cuối cùng của danh sách kết quả tìm kiếm.",
+      "correct": false,
+      "explain": "Bài 7 (tr. 31): Trang có nội dung liên quan nhất thường xuất hiện ở đầu danh sách kết quả."
+     },
+     {
+      "text": "Khi tìm được hình ảnh phù hợp trên trang web, Mai có thể nháy nút phải chuột vào hình ảnh và chọn \"Lưu hình ảnh thành...\" để lưu về máy tính.",
+      "correct": true,
+      "explain": "Bài 7 (tr. 31): Thao tác lưu hình ảnh."
+     }
+    ],
+    "bubbles": {
+     "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
+     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
+     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
+     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Đúng, c) Sai, d) Đúng"
+    }
+   },
+   {
+    "id": 14,
+    "stem": "Thầy giáo hướng dẫn học sinh lớp 6A đăng nhập hộp thư trên mail.google.com để nhận bài tập và nhắc nhở các em về an toàn thông tin.",
+    "items": [
+     {
+      "text": "Google, Yahoo, Microsoft là một số nhà cung cấp dịch vụ thư điện tử miễn phí.",
+      "correct": true,
+      "explain": "Bài 8 (tr. 32): Nhà cung cấp dịch vụ miễn phí."
+     },
+     {
+      "text": "Trong giao diện soạn thư mới của Gmail, ô \"Chủ đề\" dùng để nhập nội dung chính dài nhiều trang của bức thư.",
+      "correct": false,
+      "explain": "Bài 8 (tr. 35): Ô Chủ đề dùng để nhập tiêu đề thư."
+     },
+     {
+      "text": "Nghiện Internet, nghiện trò chơi trên mạng là một trong những tác hại dẫn đến căng thẳng, lo lắng, bỏ bê việc học tập.",
+      "correct": true,
+      "explain": "Bài 9 (tr. 38): Tác hại nghiện Internet."
+     },
+     {
+      "text": "Khi thấy có kẻ đe doạ hoặc bắt nạt mình trên mạng, học sinh không nên im lặng mà phải chia sẻ ngay với bố mẹ hoặc thầy cô giáo.",
+      "correct": true,
+      "explain": "Bài 9 (tr. 39, 41): Quy tắc Hãy nói ra."
+     }
+    ],
+    "bubbles": {
+     "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
+     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
+     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
+     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Sai, c) Đúng, d) Đúng"
+    }
+   }
+  ],
+  "sa": [
+   {
+    "id": 15,
+    "question": "Thiết bị nào trong hình minh hoạ mạng máy tính có tên tiếng Anh là Access Point?",
+    "acceptedKeywords": [
+     "diem truy cap khong day",
+     "điểm truy cập không dây"
+    ],
+    "sampleAnswer": "Điểm truy cập không dây",
+    "explanation": "Căn cứ: Bài 4 (tr. 18).",
+    "ref": "Bài 4 (tr. 18)",
+    "bubbles": {
+     "book": "Xem SGK Bài 4 (tr. 18)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: Điểm truy cập không dây",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: Điểm truy cập không dây</b><br>Căn cứ: Bài 4 (tr. 18)."
+    }
+   },
+   {
+    "id": 16,
+    "question": "Để thoát khỏi hộp thư điện tử sau khi sử dụng xong nhằm tránh bị người khác dùng trái phép, ta nháy chuột vào nút nào?",
+    "acceptedKeywords": [
+     "nut dang xuat",
+     "nút đăng xuất"
+    ],
+    "sampleAnswer": "Nút Đăng xuất",
+    "explanation": "Căn cứ: Bài 8 (tr. 35).",
+    "ref": "Bài 8 (tr. 35)",
+    "bubbles": {
+     "book": "Xem SGK Bài 8 (tr. 35)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: Nút Đăng xuất",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: Nút Đăng xuất</b><br>Căn cứ: Bài 8 (tr. 35)."
+    }
+   },
+   {
+    "id": 17,
+    "question": "Việc \"Thuyết trình chủ đề tình bạn trước lớp\" thuộc hoạt động nào trong bốn hoạt động của quá trình xử lí thông tin?",
+    "acceptedKeywords": [
+     "truyen thong tin",
+     "truyền thông tin"
+    ],
+    "sampleAnswer": "Truyền thông tin",
+    "explanation": "Căn cứ: Bài 2 (tr. 9, 11).",
+    "ref": "Bài 2 (tr. 9, 11)",
+    "bubbles": {
+     "book": "Xem SGK Bài 2 (tr. 9, 11)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: Truyền thông tin",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: Truyền thông tin</b><br>Căn cứ: Bài 2 (tr. 9, 11)."
+    }
+   },
+   {
+    "id": 18,
+    "question": "Quan sát danh sách tệp ảnh: IMG_0013.jpg (372 KB), IMG_0014.jpg (408 KB), IMG_0023.jpg (482 KB). Tổng dung lượng của 3 tệp ảnh này là bao nhiêu KB?",
+    "acceptedKeywords": [
+     "1262",
+     "1262 kb",
+     "372",
+     "408",
+     "482"
+    ],
+    "sampleAnswer": "1262 KB (372 + 408 + 482 = 1262 KB)",
+    "explanation": "Căn cứ: Bài 3 (tr. 15).",
+    "ref": "Bài 3 (tr. 15)",
+    "bubbles": {
+     "book": "Xem SGK Bài 3 (tr. 15)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: 1262 KB (372 + 408 + 482 = 1262 KB)",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: 1262 KB (372 + 408 + 482 = 1262 KB)</b><br>Căn cứ: Bài 3 (tr. 15)."
+    }
+   }
+  ],
+  "essay": [
+   {
+    "id": 19,
+    "question": "Trong Bài 1, bảng số liệu lượng mưa trung bình hằng tháng của Vũng Tàu ghi nhận: Tháng 2 là 0,4 mm; Tháng 3 là 1,2 mm; Tháng 6 là 287,7 mm; Tháng 10 là 297,1 mm.<br>a) Các con số (0,4; 1,2; 287,7; 297,1) khi đứng riêng lẻ là thông tin hay dữ liệu? Vì sao?<br>b) Từ bảng trên, em rút ra thông tin gì về mùa ít mưa và mùa mưa nhiều ở Vũng Tàu? Thông tin đó giúp ích gì cho người đi du lịch?",
+    "rubric": "<b>Hướng dẫn chấm:</b><br>a) - Là dữ liệu. Vì đây mới là các con số được thu thập, ghi chép lại (chưa tự thân đem lại hiểu biết nếu không gắn với ngữ cảnh xử lí).<br>0,50<br>b) - Thông tin: Vũng Tàu ít mưa nhất vào tháng 2 (0,4 mm) và tháng 3 (1,2 mm); mưa nhiều vào tháng 6 và tháng 10. Giúp du khách chọn thời điểm thích hợp (ví dụ tháng 2, tháng 3) để du lịch thuận lợi.<br>0,50",
+    "bubbles": {
+     "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
+     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
+     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
+     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Là dữ liệu. Vì đây mới là các con số được thu thập, ghi chép lại (chưa tự thân đem lại hiểu biết nếu không gắn với ngữ cảnh xử lí).<br>0,50<br>b) - Thông tin: Vũng Tàu ít mưa nhất vào tháng 2 (0,4 mm) và tháng 3 (1,2 mm); mưa nhiều vào tháng 6 và tháng 10. Giúp du khách chọn thời điểm thích hợp (ví dụ tháng 2, tháng 3) để du lịch thuận lợi.<br>0,50"
+    }
+   },
+   {
+    "id": 20,
+    "question": "Bạn Lan nhận được một tin nhắn trên mạng xã hội từ tài khoản lạ có nội dung: \"Chúc mừng bạn đã nhận được phần thưởng, hãy gửi họ tên, số điện thoại và mật khẩu tài khoản để nhận quà\". Đồng thời bạn ấy cũng hay sử dụng mạng công cộng miễn phí ở quán cà phê để đăng nhập tài khoản học tập.<br>a) Hãy chỉ ra 2 nguy cơ mất an toàn thông tin mà bạn Lan đang đối mặt.<br>b) Em hãy đề xuất 4 lời khuyên cụ thể giúp bạn Lan bảo vệ thông tin và tài khoản cá nhân.",
+    "rubric": "<b>Hướng dẫn chấm:</b><br>a) - Nguy cơ 1: Bị lừa đảo đánh cắp thông tin cá nhân, tài khoản và mật khẩu qua thông điệp giả mạo (0,25đ). Nguy cơ 2: Dùng mạng công cộng thường bảo mật không tốt, dễ bị lộ mật khẩu/thông tin tài khoản (0,25đ).<br>0,50<br>b) Nêu đúng 4 lời khuyên (0,375đ/ý): (1) Không tin, không trả lời và chặn tài khoản lừa đảo; báo cho bố mẹ/thầy cô; (2) Không chia sẻ thông tin cá nhân, mật khẩu cho người lạ; (3) Tránh sử dụng mạng công cộng để đăng nhập tài khoản quan trọng; (4) Đặt mật khẩu mạnh và luôn đăng xuất tài khoản khi dùng xong.<br>1,50",
+    "bubbles": {
+     "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
+     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
+     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
+     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Nguy cơ 1: Bị lừa đảo đánh cắp thông tin cá nhân, tài khoản và mật khẩu qua thông điệp giả mạo (0,25đ). Nguy cơ 2: Dùng mạng công cộng thường bảo mật không tốt, dễ bị lộ mật khẩu/thông tin tài khoản (0,25đ).<br>0,50<br>b) Nêu đúng 4 lời khuyên (0,375đ/ý): (1) Không tin, không trả lời và chặn tài khoản lừa đảo; báo cho bố mẹ/thầy cô; (2) Không chia sẻ thông tin cá nhân, mật khẩu cho người lạ; (3) Tránh sử dụng mạng công cộng để đăng nhập tài khoản quan trọng; (4) Đặt mật khẩu mạnh và luôn đăng xuất tài khoản khi dùng xong.<br>1,50"
+    }
+   }
+  ]
+ },
+ {
+  "code": 105,
+  "mcq": [
+   {
+    "id": 1,
+    "question": "Phát biểu nào sau đây đúng về mối quan hệ giữa thông tin và dữ liệu?",
+    "options": [
+     {
+      "text": "Dữ liệu và thông tin là hai khái niệm giống hệt nhau trong mọi trường hợp.",
+      "isCorrect": false
+     },
+     {
+      "text": "Sự hiểu biết mà thông tin đem lại phụ thuộc vào người tiếp nhận thông tin đó.",
+      "isCorrect": true
+     },
+     {
+      "text": "Dữ liệu không thể ghi lên vật mang tin.",
+      "isCorrect": false
+     },
+     {
+      "text": "Chỉ có máy tính mới tạo ra được thông tin cho con người.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 1 (tr. 5).",
+    "ref": "Bài 1 (tr. 5)",
+    "bubbles": {
+     "book": "Xem SGK Bài 1 (tr. 5)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Sự hiểu biết mà thông tin đem lại phụ thuộc vào người tiếp nhận thông tin đó.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Sự hiểu biết mà thông tin đem lại phụ thuộc vào người tiếp nhận thông tin đó.</b><br>Căn cứ: Bài 1 (tr. 5)."
+    }
+   },
+   {
+    "id": 2,
+    "question": "Máy tính giúp con người nâng cao hiệu quả trong những hoạt động nào của quá trình xử lí thông tin?",
+    "options": [
+     {
+      "text": "Chỉ trong hoạt động thu nhận thông tin.",
+      "isCorrect": false
+     },
+     {
+      "text": "Chỉ trong hoạt động tính toán số học.",
+      "isCorrect": false
+     },
+     {
+      "text": "Cả bốn hoạt động: thu nhận, lưu trữ, xử lí và truyền thông tin.",
+      "isCorrect": true
+     },
+     {
+      "text": "Chỉ trong hoạt động lưu trữ và in ấn.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án C. Căn cứ: Bài 2 (tr. 10, 11).",
+    "ref": "Bài 2 (tr. 10, 11)",
+    "bubbles": {
+     "book": "Xem SGK Bài 2 (tr. 10, 11)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Cả bốn hoạt động: thu nhận, lưu trữ, xử lí và truyền thông tin.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án C: Cả bốn hoạt động: thu nhận, lưu trữ, xử lí và truyền thông tin.</b><br>Căn cứ: Bài 2 (tr. 10, 11)."
+    }
+   },
+   {
+    "id": 3,
+    "question": "Để biểu diễn âm thanh (ví dụ tiếng đàn) trong máy tính, dữ liệu âm thanh cần được chuyển đổi thành gì?",
+    "options": [
+     {
+      "text": "Dãy các bit (kí hiệu 0 và 1).",
+      "isCorrect": true
+     },
+     {
+      "text": "Các dòng văn bản chữ cái.",
+      "isCorrect": false
+     },
+     {
+      "text": "Các ô lưới hình vuông đen trắng.",
+      "isCorrect": false
+     },
+     {
+      "text": "Địa chỉ trang web.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án A. Căn cứ: Bài 3 (tr. 13, 14).",
+    "ref": "Bài 3 (tr. 13, 14)",
+    "bubbles": {
+     "book": "Xem SGK Bài 3 (tr. 13, 14)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Dãy các bit (kí hiệu 0 và 1).",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án A: Dãy các bit (kí hiệu 0 và 1).</b><br>Căn cứ: Bài 3 (tr. 13, 14)."
+    }
+   },
+   {
+    "id": 4,
+    "question": "Vì sao mạng không dây được sử dụng rộng rãi cho các thiết bị di động như điện thoại thông minh, máy tính xách tay?",
+    "options": [
+     {
+      "text": "Vì mạng không dây không cần thiết bị kết nối trung gian.",
+      "isCorrect": false
+     },
+     {
+      "text": "Vì các thiết bị có thể linh hoạt thay đổi vị trí mà vẫn duy trì kết nối mạng, lắp đặt thuận tiện.",
+      "isCorrect": true
+     },
+     {
+      "text": "Vì mạng không dây không bao giờ cần đến phần mềm mạng.",
+      "isCorrect": false
+     },
+     {
+      "text": "Vì mạng không dây chỉ hoạt động khi có dây cáp đồng trục.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 4 (tr. 19).",
+    "ref": "Bài 4 (tr. 19)",
+    "bubbles": {
+     "book": "Xem SGK Bài 4 (tr. 19)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Vì các thiết bị có thể linh hoạt thay đổi vị trí mà vẫn duy trì kết nối mạng, lắp đặt thuận tiện.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Vì các thiết bị có thể linh hoạt thay đổi vị trí mà vẫn duy trì kết nối mạng, lắp đặt thuận tiện.</b><br>Căn cứ: Bài 4 (tr. 19)."
+    }
+   },
+   {
+    "id": 5,
+    "question": "Để thực hiện giao dịch đặt vé máy bay trực tuyến trên Internet như tình huống đầu Bài 5, điều kiện cần thiết là gì?",
+    "options": [
+     {
+      "text": "Phải trực tiếp đến phòng vé máy bay.",
+      "isCorrect": false
+     },
+     {
+      "text": "Máy tính hoặc thiết bị cần có kết nối với Internet.",
+      "isCorrect": true
+     },
+     {
+      "text": "Chỉ cần cài đặt phần mềm vẽ tranh trên máy tính.",
+      "isCorrect": false
+     },
+     {
+      "text": "Kết nối máy tính với một chiếc máy quét.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 5 (tr. 20).",
+    "ref": "Bài 5 (tr. 20)",
+    "bubbles": {
+     "book": "Xem SGK Bài 5 (tr. 20)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Máy tính hoặc thiết bị cần có kết nối với Internet.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Máy tính hoặc thiết bị cần có kết nối với Internet.</b><br>Căn cứ: Bài 5 (tr. 20)."
+    }
+   },
+   {
+    "id": 6,
+    "question": "Hệ thống các website liên kết với nhau trên Internet tạo thành gì?",
+    "options": [
+     {
+      "text": "Mạng thông tin toàn cầu (World Wide Web).",
+      "isCorrect": true
+     },
+     {
+      "text": "Trình duyệt web.",
+      "isCorrect": false
+     },
+     {
+      "text": "Hộp thư điện tử.",
+      "isCorrect": false
+     },
+     {
+      "text": "Bộ nhớ ngoài của máy tính.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án A. Căn cứ: Bài 6 (tr. 23, 24).",
+    "ref": "Bài 6 (tr. 23, 24)",
+    "bubbles": {
+     "book": "Xem SGK Bài 6 (tr. 23, 24)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Mạng thông tin toàn cầu (World Wide Web).",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án A: Mạng thông tin toàn cầu (World Wide Web).</b><br>Căn cứ: Bài 6 (tr. 23, 24)."
+    }
+   },
+   {
+    "id": 7,
+    "question": "Khi tìm kiếm thông tin trên mạng, vì sao cần lựa chọn từ khoá phù hợp?",
+    "options": [
+     {
+      "text": "Để trình duyệt web tự động lưu mật khẩu.",
+      "isCorrect": false
+     },
+     {
+      "text": "Để giúp việc tìm kiếm thông tin nhanh chóng và chính xác hơn.",
+      "isCorrect": true
+     },
+     {
+      "text": "Để tăng dung lượng lưu trữ của ổ đĩa cứng.",
+      "isCorrect": false
+     },
+     {
+      "text": "Để biến trang web thành thư điện tử.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 7 (tr. 29).",
+    "ref": "Bài 7 (tr. 29)",
+    "bubbles": {
+     "book": "Xem SGK Bài 7 (tr. 29)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Để giúp việc tìm kiếm thông tin nhanh chóng và chính xác hơn.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Để giúp việc tìm kiếm thông tin nhanh chóng và chính xác hơn.</b><br>Căn cứ: Bài 7 (tr. 29)."
+    }
+   },
+   {
+    "id": 8,
+    "question": "Để truy cập vào hộp thư điện tử sau khi đã có tài khoản, người sử dụng cần thực hiện thao tác gì?",
+    "options": [
+     {
+      "text": "Đăng nhập bằng tên đăng nhập (địa chỉ thư) và mật khẩu.",
+      "isCorrect": true
+     },
+     {
+      "text": "Chỉ cần nhập địa chỉ nhà riêng.",
+      "isCorrect": false
+     },
+     {
+      "text": "Gửi một bức thư giấy đến nhà cung cấp dịch vụ.",
+      "isCorrect": false
+     },
+     {
+      "text": "Nhấn nút Đăng xuất trên màn hình.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án A. Căn cứ: Bài 8 (tr. 34).",
+    "ref": "Bài 8 (tr. 34)",
+    "bubbles": {
+     "book": "Xem SGK Bài 8 (tr. 34)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Đăng nhập bằng tên đăng nhập (địa chỉ thư) và mật khẩu.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án A: Đăng nhập bằng tên đăng nhập (địa chỉ thư) và mật khẩu.</b><br>Căn cứ: Bài 8 (tr. 34)."
+    }
+   },
+   {
+    "id": 9,
+    "question": "Thẻ nhớ, đĩa CD, giấy viết đều có điểm chung là gì?",
+    "options": [
+     {
+      "text": "Đều là dữ liệu âm thanh.",
+      "isCorrect": false
+     },
+     {
+      "text": "Đều là vật mang tin dùng để lưu trữ và truyền tải thông tin.",
+      "isCorrect": true
+     },
+     {
+      "text": "Đều là thiết bị kết nối mạng Internet.",
+      "isCorrect": false
+     },
+     {
+      "text": "Đều là phần mềm xử lí thông tin.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 1 (tr. 6).",
+    "ref": "Bài 1 (tr. 6)",
+    "bubbles": {
+     "book": "Xem SGK Bài 1 (tr. 6)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Đều là vật mang tin dùng để lưu trữ và truyền tải thông tin.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Đều là vật mang tin dùng để lưu trữ và truyền tải thông tin.</b><br>Căn cứ: Bài 1 (tr. 6)."
+    }
+   },
+   {
+    "id": 10,
+    "question": "Theo Bảng 1.2 (một phần bảng mã kí tự), chữ \"A\" được biểu diễn là 01000001, chữ \"B\" là 01000010, chữ \"C\" là 01000011. Mỗi kí tự này chiếm dung lượng bao nhiêu?",
+    "options": [
+     {
+      "text": "1 bit.",
+      "isCorrect": false
+     },
+     {
+      "text": "4 bit.",
+      "isCorrect": false
+     },
+     {
+      "text": "8 bit (tức 1 byte).",
+      "isCorrect": true
+     },
+     {
+      "text": "16 byte.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án C. Căn cứ: Bài 3 (tr. 13, 14).",
+    "ref": "Bài 3 (tr. 13, 14)",
+    "bubbles": {
+     "book": "Xem SGK Bài 3 (tr. 13, 14)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: 8 bit (tức 1 byte).",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án C: 8 bit (tức 1 byte).</b><br>Căn cứ: Bài 3 (tr. 13, 14)."
+    }
+   },
+   {
+    "id": 11,
+    "question": "Đặc điểm \"Tính dễ tiếp cận\" của Internet thể hiện ở nội dung nào sau đây?",
+    "options": [
+     {
+      "text": "Người sử dụng có thể tìm kiếm, lưu trữ, trao đổi và chia sẻ thông tin thuận lợi, nhanh chóng ở mọi lúc, mọi nơi.",
+      "isCorrect": true
+     },
+     {
+      "text": "Thông tin chỉ được phép truy cập tại thư viện trường học.",
+      "isCorrect": false
+     },
+     {
+      "text": "Chỉ những người biết lập trình mới có thể đọc tin tức.",
+      "isCorrect": false
+     },
+     {
+      "text": "Mỗi năm chỉ cập nhật thông tin một lần.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án A. Căn cứ: Bài 5 (tr. 21).",
+    "ref": "Bài 5 (tr. 21)",
+    "bubbles": {
+     "book": "Xem SGK Bài 5 (tr. 21)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Người sử dụng có thể tìm kiếm, lưu trữ, trao đổi và chia sẻ thông tin thuận lợi, nhanh chóng ở mọi lúc, mọi nơi.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án A: Người sử dụng có thể tìm kiếm, lưu trữ, trao đổi và chia sẻ thông tin thuận lợi, nhanh chóng ở mọi lúc, mọi nơi.</b><br>Căn cứ: Bài 5 (tr. 21)."
+    }
+   },
+   {
+    "id": 12,
+    "question": "Khi gặp thông tin chưa được kiểm chứng hoặc tin giả trên Internet có nội dung làm tổn thương người khác, em nên làm gì?",
+    "options": [
+     {
+      "text": "Chia sẻ ngay lên trang cá nhân để nhiều người cùng xem.",
+      "isCorrect": false
+     },
+     {
+      "text": "Không chia sẻ và không lan truyền tin giả, thông tin chưa được kiểm chứng.",
+      "isCorrect": true
+     },
+     {
+      "text": "Bình luận thêm những lời lẽ xúc phạm người trong bài viết.",
+      "isCorrect": false
+     },
+     {
+      "text": "Sao chép và gửi qua thư điện tử cho toàn bộ danh bạ.",
+      "isCorrect": false
+     }
+    ],
+    "explanation": "Đáp án B. Căn cứ: Bài 9 (tr. 40, 41).",
+    "ref": "Bài 9 (tr. 40, 41)",
+    "bubbles": {
+     "book": "Xem SGK Bài 9 (tr. 40, 41)",
+     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
+     "logic": "Đáp án đúng: Không chia sẻ và không lan truyền tin giả, thông tin chưa được kiểm chứng.",
+     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
+     "answer": "<b>Đáp án B: Không chia sẻ và không lan truyền tin giả, thông tin chưa được kiểm chứng.</b><br>Căn cứ: Bài 9 (tr. 40, 41)."
+    }
+   }
+  ],
+  "tf": [
+   {
+    "id": 13,
+    "stem": "Bạn Dũng muốn tra cứu thông tin về \"bảo vệ môi trường biển\" nên mở trình duyệt Microsoft Edge, truy cập https://vi.wikipedia.org và thực hiện tìm kiếm trên www.google.com.",
+    "items": [
+     {
+      "text": "Microsoft Edge là một trình duyệt web phổ biến.",
+      "correct": true,
+      "explain": "Bài 6 (tr. 24): Kể tên trình duyệt."
+     },
+     {
+      "text": "Trên trang web, nút mũi tên quay lại (Back) giúp quay về trang web đã xem trước đó.",
+      "correct": true,
+      "explain": "Bài 6 (tr. 26): Chức năng nút quay về trang trước."
+     },
+     {
+      "text": "Khi sao chép một đoạn văn bản từ trang web sang tệp văn bản, ta có thể dùng tổ hợp phím Ctrl + C để sao chép và Ctrl + V để dán.",
+      "correct": true,
+      "explain": "Bài 7 (tr. 31): Hướng dẫn sao chép văn bản."
+     },
+     {
+      "text": "Đặt từ khoá trong dấu ngoặc kép sẽ luôn cho ra nhiều kết quả hơn so với khi không dùng dấu ngoặc kép.",
+      "correct": false,
+      "explain": "Bài 7 (tr. 29): Dấu ngoặc kép giúp thu hẹp phạm vi tìm kiếm nên số kết quả ít hơn."
+     }
+    ],
+    "bubbles": {
+     "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
+     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
+     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
+     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Đúng, c) Đúng, d) Sai"
+    }
+   },
+   {
+    "id": 14,
+    "stem": "Bạn Hà nhận được thư điện tử của cô giáo gửi tệp bài tập ôn tập cuối tuần. Cùng lúc đó, hộp thư đến của Hà cũng có một thư khác tiêu đề \"Cơ hội đầu tư kiếm được nhiều tiền hơn\".",
+    "items": [
+     {
+      "text": "Dịch vụ thư điện tử cung cấp các chức năng soạn thảo, gửi, nhận, chuyển tiếp, lưu trữ và quản lí thư điện tử.",
+      "correct": true,
+      "explain": "Bài 8 (tr. 32): Khái niệm dịch vụ thư điện tử."
+     },
+     {
+      "text": "Một người chỉ được phép mở duy nhất một tài khoản thư điện tử trong suốt cuộc đời.",
+      "correct": false,
+      "explain": "Bài 8 (tr. 36): Một người có thể mở nhiều tài khoản thư điện tử."
+     },
+     {
+      "text": "Cài đặt và thường xuyên cập nhật phần mềm chống virus là biện pháp bảo vệ máy tính hiệu quả.",
+      "correct": true,
+      "explain": "Bài 9 (tr. 41): Biện pháp bảo vệ máy tính."
+     },
+     {
+      "text": "Thư có tiêu đề \"Cơ hội đầu tư kiếm được nhiều tiền hơn\" có dấu hiệu là thư rác; Hà không nên mở hoặc nháy vào liên kết bên trong.",
+      "correct": true,
+      "explain": "Bài 8 (tr. 36) & Bài 9 (tr. 39, 41): Nhận diện thư rác và phòng tránh."
+     }
+    ],
+    "bubbles": {
+     "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
+     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
+     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
+     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Sai, c) Đúng, d) Đúng"
+    }
+   }
+  ],
+  "sa": [
+   {
+    "id": 15,
+    "question": "Trong mạng máy tính, thiết bị kết nối có tên tiếng Anh là Switch được gọi là gì trong tiếng Việt?",
+    "acceptedKeywords": [
+     "bo chuyen mach",
+     "bộ chuyển mạch"
+    ],
+    "sampleAnswer": "Bộ chuyển mạch",
+    "explanation": "Căn cứ: Bài 4 (tr. 18).",
+    "ref": "Bài 4 (tr. 18)",
+    "bubbles": {
+     "book": "Xem SGK Bài 4 (tr. 18)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: Bộ chuyển mạch",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: Bộ chuyển mạch</b><br>Căn cứ: Bài 4 (tr. 18)."
+    }
+   },
+   {
+    "id": 16,
+    "question": "Trong giao diện hộp thư điện tử Gmail, thư mục chứa các thư người khác gửi đến cho mình có tên là gì?",
+    "acceptedKeywords": [
+     "hop thu den",
+     "hộp thư đến"
+    ],
+    "sampleAnswer": "Hộp thư đến",
+    "explanation": "Căn cứ: Bài 8 (tr. 34, 35).",
+    "ref": "Bài 8 (tr. 34, 35)",
+    "bubbles": {
+     "book": "Xem SGK Bài 8 (tr. 34, 35)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: Hộp thư đến",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: Hộp thư đến</b><br>Căn cứ: Bài 8 (tr. 34, 35)."
+    }
+   },
+   {
+    "id": 17,
+    "question": "Việc \"Ghi chép các sự kiện của một chuyến tham quan\" thuộc hoạt động nào trong bốn hoạt động cơ bản của quá trình xử lí thông tin?",
+    "acceptedKeywords": [
+     "luu tru thong tin",
+     "lưu trữ thông tin"
+    ],
+    "sampleAnswer": "Lưu trữ thông tin",
+    "explanation": "Căn cứ: Bài 2 (tr. 11 – Luyện tập 2).",
+    "ref": "Bài 2 (tr. 11 – Luyện tập 2)",
+    "bubbles": {
+     "book": "Xem SGK Bài 2 (tr. 11 – Luyện tập 2)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: Lưu trữ thông tin",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: Lưu trữ thông tin</b><br>Căn cứ: Bài 2 (tr. 11 – Luyện tập 2)."
+    }
+   },
+   {
+    "id": 18,
+    "question": "Quan sát dung lượng ổ đĩa: Local Disk (C:) có tổng dung lượng 109 GB, còn trống 37,9 GB. Vậy phần dữ liệu đã sử dụng trên ổ đĩa (C:) là bao nhiêu GB?",
+    "acceptedKeywords": [
+     "1 gb",
+     "109",
+     "37,9",
+     "71",
+     "71,1",
+     "71,1 gb"
+    ],
+    "sampleAnswer": "71,1 GB (109 - 37,9 = 71,1 GB)",
+    "explanation": "Căn cứ: Bài 3 (tr. 15).",
+    "ref": "Bài 3 (tr. 15)",
+    "bubbles": {
+     "book": "Xem SGK Bài 3 (tr. 15)",
+     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
+     "logic": "Đáp án chuẩn: 71,1 GB (109 - 37,9 = 71,1 GB)",
+     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
+     "answer": "<b>Đáp án: 71,1 GB (109 - 37,9 = 71,1 GB)</b><br>Căn cứ: Bài 3 (tr. 15)."
+    }
+   }
+  ],
+  "essay": [
+   {
+    "id": 19,
+    "question": "Trong Bài 1, trước khi tổ chức buổi dã ngoại cho lớp, các bạn học sinh thảo luận tìm thông tin: Dung tìm thông tin thời tiết, Bình tìm thông tin phong cảnh, An tìm thông tin món ăn nhẹ.<br>a) Vì sao bạn Dung lại cần tìm thông tin về thời tiết trước khi đi dã ngoại?<br>b) Em hãy nêu một ví dụ khác cho thấy thông tin đúng giúp em đảm bảo an toàn khi tham gia giao thông.",
+    "rubric": "<b>Hướng dẫn chấm:</b><br>a) - Dung tìm thông tin thời tiết để biết nên chuẩn bị trang phục như thế nào cho phù hợp (ví dụ trời nắng mang mũ/nón, trời mưa mang áo mưa/ô).<br>0,50<br>b) - Ví dụ hợp lí (như quan sát đèn tín hiệu giao thông màu xanh/đỏ, biển báo giao thông, nghe còi xe...) giúp quyết định dừng lại hoặc qua đường an toàn.<br>0,50",
+    "bubbles": {
+     "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
+     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
+     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
+     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Dung tìm thông tin thời tiết để biết nên chuẩn bị trang phục như thế nào cho phù hợp (ví dụ trời nắng mang mũ/nón, trời mưa mang áo mưa/ô).<br>0,50<br>b) - Ví dụ hợp lí (như quan sát đèn tín hiệu giao thông màu xanh/đỏ, biển báo giao thông, nghe còi xe...) giúp quyết định dừng lại hoặc qua đường an toàn.<br>0,50"
+    }
+   },
+   {
+    "id": 20,
+    "question": "Một số bạn học sinh thường xuyên thức khuya để chơi trò chơi trực tuyến và truy cập mạng xã hội liên tục nhiều giờ liền, dẫn đến mệt mỏi và kết quả học tập giảm sút.<br>a) Tình trạng trên thể hiện tác hại, nguy cơ nào khi sử dụng Internet và gây ảnh hưởng gì đến học sinh?<br>b) Em hãy đề xuất 4 biện pháp sử dụng Internet an toàn, lành mạnh và bảo vệ thông tin cá nhân.",
+    "rubric": "<b>Hướng dẫn chấm:</b><br>a) Tình trạng trên là tác hại &quot;Nghiện Internet, nghiện trò chơi trên mạng&quot;. Gây ảnh hưởng xấu đến tâm lí, sức khoẻ và hành vi dẫn đến căng thẳng, lo lắng, trầm cảm, bỏ bê việc học tập.<br>0,50<br>b) Nêu đúng 4 biện pháp (0,375đ/ý): (1) Không truy cập Internet liên tục trong nhiều giờ, sắp xếp thời gian học tập và nghỉ ngơi hợp lí; (2) Chỉ tìm kiếm thông tin từ nguồn uy tín, có kiểm duyệt để phục vụ học tập; (3) Bảo mật thông tin cá nhân, đặt mật khẩu mạnh và đăng xuất tài khoản khi dùng xong; (4) Không kết bạn với người lạ, không mở liên kết lạ và báo cho người lớn khi gặp nguy cơ.<br>1,50",
+    "bubbles": {
+     "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
+     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
+     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
+     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) Tình trạng trên là tác hại &quot;Nghiện Internet, nghiện trò chơi trên mạng&quot;. Gây ảnh hưởng xấu đến tâm lí, sức khoẻ và hành vi dẫn đến căng thẳng, lo lắng, trầm cảm, bỏ bê việc học tập.<br>0,50<br>b) Nêu đúng 4 biện pháp (0,375đ/ý): (1) Không truy cập Internet liên tục trong nhiều giờ, sắp xếp thời gian học tập và nghỉ ngơi hợp lí; (2) Chỉ tìm kiếm thông tin từ nguồn uy tín, có kiểm duyệt để phục vụ học tập; (3) Bảo mật thông tin cá nhân, đặt mật khẩu mạnh và đăng xuất tài khoản khi dùng xong; (4) Không kết bạn với người lạ, không mở liên kết lạ và báo cho người lớn khi gặp nguy cơ.<br>1,50"
+    }
+   }
+  ]
+ }
+];
+        let currentExamCode = 101;
+        let ORIGINAL_MCQ = EXAMS[0].mcq;
+        let ORIGINAL_TF = EXAMS[0].tf;
+        let ORIGINAL_SA = EXAMS[0].sa;
+        let ORIGINAL_ESSAY = EXAMS[0].essay;
+        function selectExam(code) {
+            const exam = EXAMS.find(e => e.code === code);
+            if (!exam) return;
+            currentExamCode = code;
+            ORIGINAL_MCQ = exam.mcq; ORIGINAL_TF = exam.tf; ORIGINAL_SA = exam.sa; ORIGINAL_ESSAY = exam.essay;
+            document.getElementById('examCodeDisplay').textContent = code;
+            document.querySelectorAll('.exam-code-btn').forEach(b => b.style.outline = Number(b.dataset.code) === code ? '3px solid #facc15' : 'none');
+            shuffleCount = 1; updateCounterBadge(); buildExamData(); renderPaperExam();
+            window.scrollTo({top:0, behavior:'smooth'});
+        }
+        function showAnswers() { gradeExam(); }
+        function normalizeAnswer(v) { return v.toLowerCase().replace(/đ/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/,/g,'.').trim(); }
+
+        let isShuffleEnabled = false;
+        let isInstantExplain = true;
+        let shuffleCount = 1;
+        let activeBubble = null; 
+
+        let currentMCQ = [];
+        let currentTF = [];
+        let currentSA = [];
+        let userMCQAnswers = {};
+        let userTFAnswers = {};
+
+        function fisherYatesShuffle(arr) {
+            const copy = JSON.parse(JSON.stringify(arr));
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildExamData() {
+            userMCQAnswers = {}; userTFAnswers = {};
+            const clone = x => JSON.parse(JSON.stringify(x));
+            if (isShuffleEnabled) {
+                currentMCQ = fisherYatesShuffle(clone(ORIGINAL_MCQ)).map(q => { q.options = fisherYatesShuffle(q.options); return q; });
+                currentTF = fisherYatesShuffle(clone(ORIGINAL_TF)).map(q => { q.items = fisherYatesShuffle(q.items); return q; });
+                currentSA = fisherYatesShuffle(clone(ORIGINAL_SA));
+            } else {
+                currentMCQ = clone(ORIGINAL_MCQ); currentTF = clone(ORIGINAL_TF); currentSA = clone(ORIGINAL_SA);
+            }
+        }
+
+        // ================= HÀM RENDER 5 BONG BÓNG ĐẨY RA LỀ NGOÀI =================
+        function buildBubblesHTML(bubbleData, qID) {
+            if(!bubbleData) return "";
+            return `
+                <div class="bubble-sidebar">
+                    <div class="bubble-btn book" title="Trang SGK" onclick="toggleBubble(event, 'bubble-book-${qID}')">📖
+                        <div class="bubble-tooltip book" id="bubble-book-${qID}"><strong>📖 Gợi ý Trang SGK</strong>${bubbleData.book}</div>
+                    </div>
+                    <div class="bubble-btn memory" title="Mẹo Nhớ" onclick="toggleBubble(event, 'bubble-memory-${qID}')">💡
+                        <div class="bubble-tooltip memory" id="bubble-memory-${qID}"><strong>💡 Mẹo Ghi Nhớ</strong>${bubbleData.memory}</div>
+                    </div>
+                    <div class="bubble-btn logic" title="Hiểu Đúng" onclick="toggleBubble(event, 'bubble-logic-${qID}')">🧠
+                        <div class="bubble-tooltip logic" id="bubble-logic-${qID}"><strong>🧠 Góc Hiểu Sâu</strong>${bubbleData.logic}</div>
+                    </div>
+                    <div class="bubble-btn quiz" title="Câu Hỏi Khắc Sâu" onclick="toggleBubble(event, 'bubble-quiz-${qID}')">❓
+                        <div class="bubble-tooltip quiz" id="bubble-quiz-${qID}"><strong>❓ Câu Hỏi Khắc Sâu</strong>${bubbleData.quiz}</div>
+                    </div>
+                    <div class="bubble-btn answer" title="Đáp Án & Giải Thích" onclick="toggleBubble(event, 'bubble-answer-${qID}')">🔑
+                        <div class="bubble-tooltip answer" id="bubble-answer-${qID}"><strong>🔑 Đáp Án & Giải Thích</strong>${bubbleData.answer}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleBubble(e, popupId) {
+            e.stopPropagation();
+            const popup = document.getElementById(popupId);
+            
+            if (popup.classList.contains('active')) {
+                popup.classList.remove('active');
+                activeBubble = null;
+                return;
+            }
+
+            document.querySelectorAll('.bubble-tooltip').forEach(b => b.classList.remove('active'));
+            popup.classList.add('active');
+            activeBubble = popup;
+        }
+
+        document.addEventListener('click', function(event) {
+            if (activeBubble) {
+                document.querySelectorAll('.bubble-tooltip').forEach(b => b.classList.remove('active'));
+                activeBubble = null;
+            }
+        });
+
+        // ================= HÀM RENDER CHÍNH (Đã loại bỏ chữ in nghiêng phân loại câu) =================
+        function renderPaperExam() {
+            const letters = ["A", "B", "C", "D"];
+            const subLetters = ["a", "b", "c", "d"];
+
+            // 1. Render Phần I
+            const mcqContainer = document.getElementById("mcqContainer");
+            mcqContainer.innerHTML = "";
+            currentMCQ.forEach((q, qIdx) => {
+                const displayNum = qIdx + 1;
+                const block = document.createElement("div");
+                block.className = "question-block";
+
+                let optionsHTML = "";
+                q.options.forEach((opt, optIdx) => {
+                    optionsHTML += `
+                        <div class="mcq-option" id="mcq-opt-${qIdx}-${optIdx}" onclick="selectMCQ(${qIdx}, ${optIdx})">
+                            <span class="letter-circle">${letters[optIdx]}.</span>
+                            <span>${opt.text}</span>
+                        </div>
+                    `;
+                });
+
+                block.innerHTML = `
+                    ${buildBubblesHTML(q.bubbles, `mcq-${qIdx}`)}
+                    <div class="question-title">
+                        <span class="q-num">Câu ${displayNum}:</span>
+                        ${q.question}
+                    </div>
+                    <div class="mcq-grid">${optionsHTML}</div>
+                    <div class="explanation-box" id="mcq-exp-${qIdx}"></div>
+                `;
+                mcqContainer.appendChild(block);
+            });
+
+            // 2. Render Phần II
+            const tfContainer = document.getElementById("tfContainer");
+            tfContainer.innerHTML = "";
+            currentTF.forEach((q, tfIdx) => {
+                const displayNum = 13 + tfIdx;
+                const block = document.createElement("div");
+                block.className = "question-block";
+
+                let itemsHTML = "";
+                q.items.forEach((item, itemIdx) => {
+                    const key = `${tfIdx}_${itemIdx}`;
+                    itemsHTML += `
+                        <div class="tf-item" id="tf-row-${key}">
+                            <div class="tf-statement">
+                                ${subLetters[itemIdx]}) ${item.text}
+                            </div>
+                            <div class="tf-choices">
+                                <span class="tf-box-label" id="tf-true-${key}" onclick="selectTF(${tfIdx}, ${itemIdx}, true)">[ &nbsp;&nbsp; ] Đúng</span>
+                                <span class="tf-box-label" id="tf-false-${key}" onclick="selectTF(${tfIdx}, ${itemIdx}, false)">[ &nbsp;&nbsp; ] Sai</span>
+                            </div>
+                        </div>
+                        <div class="explanation-box" id="tf-exp-${key}"></div>
+                    `;
+                });
+
+                block.innerHTML = `
+                    ${buildBubblesHTML(q.bubbles, `tf-${tfIdx}`)}
+                    <div class="question-title">
+                        <span class="q-num">Câu ${displayNum}:</span>
+                        ${q.stem}
+                    </div>
+                    ${itemsHTML}
+                `;
+                tfContainer.appendChild(block);
+            });
+
+            // 3. Render Phần III
+            const saContainer = document.getElementById("saContainer");
+            saContainer.innerHTML = "";
+            currentSA.forEach((q, saIdx) => {
+                const displayNum = 15 + saIdx;
+                const block = document.createElement("div");
+                block.className = "question-block";
+                block.innerHTML = `
+                    ${buildBubblesHTML(q.bubbles, `sa-${saIdx}`)}
+                    <div class="question-title">
+                        <span class="q-num">Câu ${displayNum}:</span>
+                        ${q.question}
+                    </div>
+                    <div class="short-answer-line">
+                        <span>👉 Trả lời:</span>
+                        <input type="text" id="sa-input-${saIdx}" class="dotted-input" placeholder="">
+                    </div>
+                    <div class="explanation-box" id="sa-exp-${saIdx}"></div>
+                `;
+                saContainer.appendChild(block);
+            });
+
+            // 4. Render Phần IV
+            const essayContainer = document.getElementById("essayContainer");
+            essayContainer.innerHTML = "";
+            ORIGINAL_ESSAY.forEach((q, esIdx) => {
+                const displayNum = 19 + esIdx;
+                const block = document.createElement("div");
+                block.className = "question-block";
+                block.innerHTML = `
+                    ${buildBubblesHTML(q.bubbles, `essay-${esIdx}`)}
+                    <div class="question-title">
+                        <span class="q-num">Câu ${displayNum}:</span>
+                        ${q.question}
+                    </div>
+                    <textarea id="essay-input-${esIdx}" class="essay-lines-textarea" placeholder=""></textarea>
+                    <div class="explanation-box" id="essay-exp-${esIdx}">${q.rubric}</div>
+                `;
+                essayContainer.appendChild(block);
+            });
+
+            document.getElementById("scoreDisplay").textContent = "";
+            document.getElementById("scoreDetailDisplay").textContent = "";
+            document.getElementById("teacherComment").textContent = "";
+        }
+
+        function selectMCQ(qIdx, optIdx) {
+            userMCQAnswers[qIdx] = optIdx;
+            const q = currentMCQ[qIdx];
+
+            for (let i = 0; i < 4; i++) {
+                const el = document.getElementById(`mcq-opt-${qIdx}-${i}`);
+                el.classList.remove("selected", "correct-answer", "wrong-answer");
+            }
+
+            const chosenEl = document.getElementById(`mcq-opt-${qIdx}-${optIdx}`);
+            chosenEl.classList.add("selected");
+
+            const expEl = document.getElementById(`mcq-exp-${qIdx}`);
+            if (isInstantExplain) {
+                if (q.options[optIdx].isCorrect) {
+                    chosenEl.classList.add("correct-answer");
+                    expEl.innerHTML = `✅ <b>Chính xác!</b> ${q.explanation}`;
+                } else {
+                    chosenEl.classList.add("wrong-answer");
+                    expEl.innerHTML = `❌ <b>Chưa đúng!</b> ${q.explanation}`;
+                }
+                expEl.classList.add("show");
+            } else {
+                expEl.classList.remove("show");
+            }
+        }
+
+        function selectTF(tfIdx, itemIdx, val) {
+            const key = `${tfIdx}_${itemIdx}`;
+            userTFAnswers[key] = val;
+
+            const trueBtn = document.getElementById(`tf-true-${key}`);
+            const falseBtn = document.getElementById(`tf-false-${key}`);
+
+            if (val === true) {
+                trueBtn.innerHTML = "[ X ] Đúng";
+                trueBtn.classList.add("selected");
+                falseBtn.innerHTML = "[ &nbsp;&nbsp; ] Sai";
+                falseBtn.classList.remove("selected");
+            } else {
+                falseBtn.innerHTML = "[ X ] Sai";
+                falseBtn.classList.add("selected");
+                trueBtn.innerHTML = "[ &nbsp;&nbsp; ] Đúng";
+                trueBtn.classList.remove("selected");
+            }
+
+            const expEl = document.getElementById(`tf-exp-${key}`);
+            const item = currentTF[tfIdx].items[itemIdx];
+            if (isInstantExplain) {
+                if (val === item.correct) {
+                    expEl.innerHTML = `✅ <b>Chính xác!</b> ${item.explain}`;
+                } else {
+                    expEl.innerHTML = `❌ <b>Chưa chính xác!</b> ${item.explain}`;
+                }
+                expEl.classList.add("show");
+            } else {
+                expEl.classList.remove("show");
+            }
+        }
+
+        function gradeExam() {
+            const studentName = document.getElementById("studentName").value.trim() || "Học sinh";
+            const studentClassSuffix = document.getElementById("studentClass").value.trim();
+            const fullClass = "6" + studentClassSuffix;
+
+            let mcqScore = 0;
+            currentMCQ.forEach((q, qIdx) => {
+                const chosen = userMCQAnswers[qIdx];
+                const expEl = document.getElementById(`mcq-exp-${qIdx}`);
+                q.options.forEach((opt, optIdx) => {
+                    const el = document.getElementById(`mcq-opt-${qIdx}-${optIdx}`);
+                    el.classList.remove("correct-answer", "wrong-answer");
+                    if (opt.isCorrect) {
+                        el.classList.add("correct-answer");
+                    } else if (chosen === optIdx && !opt.isCorrect) {
+                        el.classList.add("wrong-answer");
+                    }
+                });
+
+                if (chosen !== undefined && q.options[chosen].isCorrect) {
+                    mcqScore += 0.25;
+                    expEl.innerHTML = `✅ <b>Đúng (+0,25đ):</b> ${q.explanation}`;
+                } else {
+                    expEl.innerHTML = `❌ <b>Sai (0đ):</b> ${q.explanation}`;
+                }
+                expEl.classList.add("show");
+            });
+
+            let tfScore = 0;
+            const cv7991Scale = { 0: 0, 1: 0.1, 2: 0.25, 3: 0.5, 4: 1.0 };
+
+            currentTF.forEach((q, tfIdx) => {
+                let correctSubCount = 0;
+                q.items.forEach((item, itemIdx) => {
+                    const key = `${tfIdx}_${itemIdx}`;
+                    const userVal = userTFAnswers[key];
+                    const expEl = document.getElementById(`tf-exp-${key}`);
+                    if (userVal === item.correct) {
+                        correctSubCount++;
+                        expEl.innerHTML = `✅ <b>Đúng:</b> ${item.explain}`;
+                    } else {
+                        expEl.innerHTML = `❌ <b>Sai:</b> ${item.explain}`;
+                    }
+                    expEl.classList.add("show");
+                });
+                tfScore += cv7991Scale[correctSubCount];
+            });
+
+            let saScore = 0;
+            currentSA.forEach((q, saIdx) => {
+                const rawVal = document.getElementById(`sa-input-${saIdx}`).value.trim().toLowerCase();
+                const expEl = document.getElementById(`sa-exp-${saIdx}`);
+                const matched = rawVal.length > 0 && q.acceptedKeywords.some(kw => normalizeAnswer(rawVal).includes(normalizeAnswer(kw)));
+
+                if (matched) {
+                    saScore += 0.5;
+                    expEl.innerHTML = `✅ <b>Đúng (+0,5đ)!</b> Đáp án chuẩn: <b>${q.sampleAnswer}</b>. ${q.explanation}`;
+                } else {
+                    expEl.innerHTML = `💡 <b>Đáp án chuẩn cần nhớ:</b> <span style="color:#cc0000;font-weight:bold;">${q.sampleAnswer}</span>. ${q.explanation}`;
+                }
+                expEl.classList.add("show");
+            });
+
+            ORIGINAL_ESSAY.forEach((q, esIdx) => {
+                document.getElementById(`essay-exp-${esIdx}`).classList.add("show");
+            });
+
+            const totalObjective = (mcqScore + tfScore + saScore).toFixed(2);
+            document.getElementById("scoreDisplay").textContent = `${totalObjective.replace(".",",")} / 7,0đ`;
+            document.getElementById("scoreDetailDisplay").textContent = `(TN: ${totalObjective.replace(".",",")}đ + TL: 3,0đ)`;
+
+            const numScore = parseFloat(totalObjective);
+            let comment = "";
+            if (numScore >= 6.0) {
+                comment = `Khen ngợi ${studentName} (Lớp ${fullClass})! Em nắm vững kiến thức rất tốt.`;
+            } else if (numScore >= 4.0) {
+                comment = `${studentName} (Lớp ${fullClass}) đã có cố gắng, xem kỹ lời giải các câu sai nhé!`;
+            } else {
+                comment = `${studentName} (Lớp ${fullClass}) cần xem lại Sơ đồ kiến thức và ôn tập thêm!`;
+            }
+            document.getElementById("teacherComment").textContent = comment;
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // ================= XUẤT FILE PDF =================
+        function exportToPDF() { window.print(); }
+
+        // ================= XUẤT FILE WORD =================
+        function exportToWord(includeStudentWork) {
+            const letters = ["A", "B", "C", "D"];
+            const subLetters = ["a", "b", "c", "d"];
+
+            const studentName = includeStudentWork && document.getElementById("studentName").value.trim()
+                ? document.getElementById("studentName").value.trim()
+                : "....................................................................";
+            const studentClass = includeStudentWork && document.getElementById("studentClass").value.trim()
+                ? "6" + document.getElementById("studentClass").value.trim()
+                : "6..................";
+            const studentSBD = includeStudentWork && document.getElementById("studentSBD").value.trim()
+                ? document.getElementById("studentSBD").value.trim()
+                : "......................................";
+            const teacherComment = includeStudentWork && document.getElementById("teacherComment").textContent.trim()
+                ? document.getElementById("teacherComment").textContent.trim()
+                : "........................................................................................................................";
+            const scoreVal = includeStudentWork && document.getElementById("scoreDisplay").textContent.trim()
+                ? document.getElementById("scoreDisplay").textContent.trim()
+                : "";
+
+            let wordMCQ = "";
+            let answerKeyMCQCells = "";
+            currentMCQ.forEach((q, qIdx) => {
+                const displayNum = qIdx + 1;
+                const chosen = userMCQAnswers[qIdx];
+                let correctLetter = "A";
+
+                const optFormatted = q.options.map((opt, optIdx) => {
+                    if (opt.isCorrect) correctLetter = letters[optIdx];
+                    const isSelected = includeStudentWork && chosen === optIdx;
+                    const prefix = isSelected ? `<b>[${letters[optIdx]}]</b>.` : `<b>${letters[optIdx]}.</b>`;
+                    return `${prefix} ${opt.text}`;
+                });
+
+                answerKeyMCQCells += `<td style="border:1px solid #000; padding:4pt; text-align:center;"><b>C${displayNum}: ${correctLetter}</b></td>`;
+                if (displayNum === 6) answerKeyMCQCells += `</tr><tr>`;
+
+                wordMCQ += `
+                    <p style="margin:6pt 0 3pt 0; text-align:justify;">
+                        <b>Câu ${displayNum}:</b> ${q.question}
+                    </p>
+                    <table style="width:100%; border-collapse:collapse; margin-bottom:6pt; font-size:13pt;">
+                        <tr>
+                            <td style="width:50%; padding:2pt 6pt 2pt 12pt; vertical-align:top;">${optFormatted[0]}</td>
+                            <td style="width:50%; padding:2pt 6pt 2pt 12pt; vertical-align:top;">${optFormatted[1]}</td>
+                        </tr>
+                        <tr>
+                            <td style="width:50%; padding:2pt 6pt 2pt 12pt; vertical-align:top;">${optFormatted[2]}</td>
+                            <td style="width:50%; padding:2pt 6pt 2pt 12pt; vertical-align:top;">${optFormatted[3]}</td>
+                        </tr>
+                    </table>
+                `;
+            });
+
+            let wordTF = "";
+            let answerKeyTF = "";
+            currentTF.forEach((q, tfIdx) => {
+                const displayNum = 13 + tfIdx;
+                let subLines = "";
+                let keyLine = `<b>Câu ${displayNum} (1,0 điểm):</b> `;
+
+                q.items.forEach((item, itemIdx) => {
+                    const key = `${tfIdx}_${itemIdx}`;
+                    const userVal = userTFAnswers[key];
+                    const trueMark = (includeStudentWork && userVal === true) ? "[ X ] Đúng" : "[ &nbsp;&nbsp; ] Đúng";
+                    const falseMark = (includeStudentWork && userVal === false) ? "[ X ] Sai" : "[ &nbsp;&nbsp; ] Sai";
+
+                    subLines += `
+                        <p style="margin:4pt 0 4pt 10pt; text-align:justify;">
+                            ${subLetters[itemIdx]}) ${item.text}
+                            &nbsp;&nbsp;&nbsp; <b>${trueMark} &nbsp;&nbsp; ${falseMark}</b>
+                        </p>
+                    `;
+                    keyLine += `${subLetters[itemIdx]}) <b>${item.correct ? "Đúng" : "Sai"}</b> &nbsp;&nbsp;&nbsp; `;
+                });
+
+                answerKeyTF += `<p style="margin:4pt 0;">${keyLine}</p>`;
+                wordTF += `
+                    <p style="margin:8pt 0 4pt 0; text-align:justify;">
+                        <b>Câu ${displayNum}:</b> ${q.stem}
+                    </p>
+                    ${subLines}
+                `;
+            });
+
+            let wordSA = "";
+            let answerKeySA = "";
+            currentSA.forEach((q, saIdx) => {
+                const displayNum = 15 + saIdx;
+                const val = includeStudentWork && document.getElementById(`sa-input-${saIdx}`).value.trim()
+                    ? `<b>${document.getElementById(`sa-input-${saIdx}`).value.trim()}</b>`
+                    : ".......................................................................................................................................................";
+
+                wordSA += `
+                    <p style="margin:8pt 0 3pt 0; text-align:justify;">
+                        <b>Câu ${displayNum}:</b> ${q.question}
+                    </p>
+                    <p style="margin:2pt 0 6pt 12pt;">👉 Trả lời: ${val}</p>
+                `;
+                answerKeySA += `<p style="margin:4pt 0;"><b>Câu ${displayNum}:</b> ${q.sampleAnswer}</p>`;
+            });
+
+            let wordEssay = "";
+            ORIGINAL_ESSAY.forEach((q, esIdx) => {
+                const displayNum = 19 + esIdx;
+                const val = includeStudentWork && document.getElementById(`essay-input-${esIdx}`).value.trim()
+                    ? `<p style="margin:4pt 0 8pt 12pt; color:#003399;"><b>Bài làm:</b><br>${document.getElementById(`essay-input-${esIdx}`).value.replace(/\n/g, "<br>")}</p>`
+                    : `
+                        <p style="margin:4pt 0;">..........................................................................................................................................................................</p>
+                        <p style="margin:4pt 0;">..........................................................................................................................................................................</p>
+                        <p style="margin:4pt 0;">..........................................................................................................................................................................</p>
+                    `;
+
+                wordEssay += `
+                    <p style="margin:8pt 0 4pt 0; text-align:justify;">
+                        <b>Câu ${displayNum}:</b> ${q.question}
+                    </p>
+                    ${val}
+                `;
+            });
+
+            const wordHTML = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                      xmlns:w="urn:schemas-microsoft-com:office:word"
+                      xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta charset="utf-8">
+                    <title>Đề Kiểm Tra Tin Học 6</title>
+                    <style>
+                        @page WordSection1 {
+                            size: 210mm 297mm;
+                            margin: 15mm 15mm 18mm 20mm;
+                            mso-header-margin: 10mm;
+                            mso-footer-margin: 10mm;
+                        }
+                        div.WordSection1 {
+                            page: WordSection1;
+                        }
+                        body {
+                            font-family: "Times New Roman", Times, serif;
+                            font-size: 13pt;
+                            line-height: 1.35;
+                            color: #000000;
+                        }
+                        table {
+                            border-collapse: collapse;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="WordSection1">
+                        <!-- QUỐC HIỆU & TIÊU ĐỀ -->
+                        <table style="width:100%; border-collapse:collapse; margin-bottom:8pt;">
+                            <tr>
+                                <td style="width:44%; text-align:center; vertical-align:top; font-size:11.5pt;">
+                                    <div>UBND TỈNH/THÀNH PHỐ ...</div>
+                                    <div><b><u>SỞ GIÁO DỤC VÀ ĐÀO TẠO</u></b></div>
+                                </td>
+                                <td style="width:56%; text-align:center; vertical-align:top; font-size:11.5pt;">
+                                    <div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b></div>
+                                    <div><b><u>Độc lập - Tự do - Hạnh phúc</u></b></div>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <div style="text-align:center; margin:10pt 0;">
+                            <div style="font-size:13.5pt; font-weight:bold;">ĐỀ KIỂM TRA ĐỊNH KÌ GIỮA HỌC KỲ I</div>
+                            <div style="font-size:13pt; font-weight:bold;">MÔN: TIN HỌC LỚP 6 - NĂM HỌC 2026 - 2027</div>
+                            <div style="font-size:12pt; font-style:italic;">Thời gian làm bài: 45 phút (Không kể thời gian phát đề) — Mã đề: ${currentExamCode}${isShuffleEnabled ? ` — Lượt đảo: #${shuffleCount}` : ""}</div>
+                        </div>
+
+                        <!-- KHUNG THÔNG TIN -->
+                        <table style="width:100%; border-collapse:collapse; border:1px solid #000; margin-bottom:12pt; font-size:13pt;">
+                            <tr>
+                                <td style="width:62%; border:1px solid #000; padding:6pt 10pt; vertical-align:top;">
+                                    <p style="margin:4pt 0 8pt 0;">Họ và tên học sinh: ${studentName}</p>
+                                    <p style="margin:4pt 0 18pt 0;">Lớp: ${studentClass} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Số báo danh: ${studentSBD}</p>
+                                    <p style="margin:8pt 0 6pt 0;">Lời phê của thầy/cô giáo:</p>
+                                    <p style="margin:4pt 0 6pt 0; font-style:italic; color:#cc0000;">${teacherComment}</p>
+                                </td>
+                                <td style="width:38%; border:1px solid #000; padding:6pt 10pt; vertical-align:top;">
+                                    <p style="margin:4pt 0 6pt 0;">Điểm số:</p>
+                                    <p style="margin:4pt 0 28pt 0; text-align:center; font-size:18pt; font-weight:bold; color:#cc0000;">${scoreVal}</p>
+                                    <p style="margin:14pt 0 42pt 0;">Chữ ký giám thị:</p>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <p style="font-weight:bold; margin:10pt 0 2pt 0;">PHẦN I. CÂU HỎI NHIỀU LỰA CHỌN (3,0 điểm)</p>
+                        <p style="font-style:italic; margin:0 0 6pt 0;">Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi chỉ chọn một phương án trả lời đúng (Mỗi câu đúng được 0,25 điểm).</p>
+                        ${wordMCQ}
+
+                        <p style="font-weight:bold; margin:12pt 0 2pt 0;">PHẦN II. CÂU HỎI TRẮC NGHIỆM ĐÚNG - SAI (2,0 điểm)</p>
+                        <p style="font-style:italic; margin:0 0 6pt 0;">Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn Đúng (Đ) hoặc Sai (S).</p>
+                        ${wordTF}
+
+                        <p style="font-weight:bold; margin:12pt 0 2pt 0;">PHẦN III. CÂU HỎI TRẢ LỜI NGẮN (2,0 điểm)</p>
+                        <p style="font-style:italic; margin:0 0 6pt 0;">Mỗi câu trả lời đúng được 0,5 điểm:</p>
+                        ${wordSA}
+
+                        <p style="font-weight:bold; margin:12pt 0 4pt 0;">PHẦN IV. CÂU HỎI TỰ LUẬN (3,0 điểm)</p>
+                        ${wordEssay}
+
+                        <table style="width:100%; border-collapse:collapse; margin-top:18pt; text-align:center; font-weight:bold;">
+                            <tr>
+                                <td style="width:50%; vertical-align:top;">
+                                    DUYỆT CỦA BAN GIÁM HIỆU<br>
+                                    <span style="font-weight:normal; font-style:italic; font-size:11pt;">(Ký, ghi rõ họ tên và đóng dấu)</span>
+                                    <p style="margin-top:40pt;">&nbsp;</p>
+                                </td>
+                                <td style="width:50%; vertical-align:top;">
+                                    GIÁO VIÊN RA ĐỀ KIỂM TRA<br>
+                                    <span style="font-weight:normal; font-style:italic; font-size:11pt;">(Ký và ghi rõ họ tên)</span>
+                                    <p style="margin-top:40pt;">............................................</p>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <br clear="all" style="page-break-before:always" />
+                        <div style="text-align:center; font-weight:bold; font-size:13.5pt; margin-bottom:10pt;">
+                            HƯỚNG DẪN CHẤM VÀ ĐÁP ÁN CHI TIẾT (MÃ ĐỀ ${currentExamCode}${isShuffleEnabled ? ` - LƯỢT ĐẢO #${shuffleCount}` : ""})
+                        </div>
+
+                        <p style="font-weight:bold; margin:8pt 0 4pt 0;">1. Đáp án Trắc nghiệm nhiều lựa chọn (3,0 điểm) - Mỗi câu đúng 0,25 điểm:</p>
+                        <table style="width:100%; border-collapse:collapse; border:1px solid #000; margin-bottom:10pt;">
+                            <tr>${answerKeyMCQCells}</tr>
+                        </table>
+
+                        <p style="font-weight:bold; margin:8pt 0 4pt 0;">2. Đáp án Trắc nghiệm Đúng - Sai (2,0 điểm) - Thang điểm Công văn 7991:</p>
+                        ${answerKeyTF}
+
+                        <p style="font-weight:bold; margin:8pt 0 4pt 0;">3. Đáp án Trắc nghiệm trả lời ngắn (2,0 điểm) - Mỗi câu đúng 0,5 điểm:</p>
+                        ${answerKeySA}
+
+                        <p style="font-weight:bold; margin:8pt 0 4pt 0;">4. Hướng dẫn chấm Tự luận (3,0 điểm):</p>
+                        <p style="margin:4pt 0;"><b>Câu 19 (1,0 điểm):</b> ${ORIGINAL_ESSAY[0].rubric}</p>
+                        <p style="margin:6pt 0;"><b>Câu 20 (2,0 điểm):</b> ${ORIGINAL_ESSAY[1].rubric}</p>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff', wordHTML], {
+                type: 'application/msword;charset=utf-8'
+            });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            const fileTag = includeStudentWork ? `Ma_${currentExamCode}_Bai_Lam_HS` : `Ma_De_${currentExamCode}`;
+            link.href = url;
+            link.download = `De_Kiem_Tra_Tin_6_CV7991_${fileTag}.doc`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function toggleShuffleMode() {
+            isShuffleEnabled = !isShuffleEnabled;
+            const btn = document.getElementById("btnToggleShuffle");
+            const reshuffleBtn = document.getElementById("btnReshuffle");
+
+            if (isShuffleEnabled) {
+                btn.className = "btn btn-toggle-on";
+                btn.innerHTML = "🔀 Chế độ Đảo câu & Đáp án: TẮT (Đề gốc)";
+                reshuffleBtn.style.display = "inline-flex";
+                shuffleCount++;
+            } else {
+                btn.className = "btn btn-toggle-off";
+                btn.innerHTML = "🔀 Chế độ Đảo câu & Đáp án: TẮT (Đề gốc)";
+                reshuffleBtn.style.display = "none";
+            }
+            updateCounterBadge();
+            buildExamData();
+            renderPaperExam();
+        }
+
+        function reshuffleExam() {
+            if (!isShuffleEnabled) {
+                isShuffleEnabled = true;
+                const btn = document.getElementById("btnToggleShuffle");
+                btn.className = "btn btn-toggle-on";
+                btn.innerHTML = "🔀 Chế độ Đảo câu & Đáp án: TẮT (Đề gốc)";
+            }
+            shuffleCount++;
+            updateCounterBadge();
+            buildExamData();
+            renderPaperExam();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function updateCounterBadge() {
+            const badge = document.getElementById("shuffleCounterBadge");
+            badge.textContent = isShuffleEnabled
+                ? `Lượt đảo: #${shuffleCount}`
+                : "Thứ tự: Đề gốc";
+        }
+
+        function toggleInstantExplain() {
+            isInstantExplain = !isInstantExplain;
+            const btn = document.getElementById("btnInstantExplain");
+            if (isInstantExplain) {
+                btn.className = "btn btn-toggle-on";
+                btn.innerHTML = "💡 Giải thích khi chọn: BẬT";
+            } else {
+                btn.className = "btn btn-toggle-off";
+                btn.innerHTML = "💡 Giải thích khi chọn: TẮT";
+            }
+        }
+
+        function toggleKnowledgePanel() {
+            const panel = document.getElementById("knowledgePanel");
+            panel.classList.toggle("active");
+        }
+
+        window.onload = function() {
+            document.querySelectorAll('.exam-code-btn').forEach(b => b.style.outline = Number(b.dataset.code) === currentExamCode ? '3px solid #facc15' : 'none');
+            buildExamData();
+            renderPaperExam();
+        };
+    </script>
+
+<div id="sgkViewer" role="dialog" aria-label="Sách giáo khoa Tin học 6">
+  <div class="sgk-head">
+    <div class="sgk-title" id="sgkTitle">Sách giáo khoa</div>
+    <div class="sgk-tools">
+      <select id="sgkBaiSelect" onchange="openSGK(Number(this.value), SGK_BAI[Number(this.value)].first)"></select>
+      <button onclick="sgkGo(-1)">◀ Trang trước</button>
+      <button onclick="sgkGo(1)">Trang sau ▶</button>
+      <button onclick="sgkZoom(-1)">Thu nhỏ −</button>
+      <button onclick="sgkZoom(1)">Phóng to +</button>
+      <button class="sgk-close" onclick="closeSGK()">✕ Đóng sách</button>
+    </div>
+  </div>
+  <div class="sgk-body" id="sgkBody"><div class="sgk-loading">Đang tải trang sách…</div></div>
+</div>
+<script>
+var SGK_BAI = {
+ 1:{name:"Thông tin và dữ liệu",first:5,last:7},
+ 2:{name:"Xử lí thông tin",first:8,last:11},
+ 3:{name:"Thông tin trong máy tính",first:12,last:15},
+ 4:{name:"Mạng máy tính",first:16,last:19},
+ 5:{name:"Internet",first:20,last:22},
+ 6:{name:"Mạng thông tin toàn cầu",first:23,last:27},
+ 7:{name:"Tìm kiếm thông tin trên Internet",first:28,last:31},
+ 8:{name:"Thư điện tử",first:32,last:36},
+ 9:{name:"An toàn thông tin trên Internet",first:37,last:41}
+};
+window.SGK_PAGES = window.SGK_PAGES || {};
+var sgkPage = 5, sgkZoomLevel = 100, sgkLoaded = {};
+function sgkBaiOf(page){ for (var b=1;b<=9;b++){ if(page>=SGK_BAI[b].first && page<=SGK_BAI[b].last) return b; } return 1; }
+function sgkLoadBai(bai, cb){
+  if (sgkLoaded[bai]) { cb(); return; }
+  var s = document.createElement('script');
+  s.src = 'sach-bai-' + bai + '.js';
+  s.onload = function(){ sgkLoaded[bai]=true; cb(); };
+  s.onerror = function(){ document.getElementById('sgkBody').innerHTML =
+    '<div class="sgk-loading">Không tải được dữ liệu sách Bài ' + bai + '. Thầy kiểm tra kết nối mạng rồi bấm lại.</div>'; };
+  document.head.appendChild(s);
+}
+function openSGK(bai, page){
+  sgkPage = Math.max(5, Math.min(41, page));
+  var b = sgkBaiOf(sgkPage);
+  document.getElementById('sgkViewer').classList.add('open');
+  document.getElementById('sgkTitle').textContent =
+    '📖 Bài ' + b + '. ' + SGK_BAI[b].name + ' — Trang ' + sgkPage + ' sách giáo khoa';
+  var sel = document.getElementById('sgkBaiSelect');
+  if (!sel.options.length) {
+    for (var i=1;i<=9;i++){
+      var o=document.createElement('option'); o.value=i;
+      o.textContent='Bài '+i+'. '+SGK_BAI[i].name+' (tr. '+SGK_BAI[i].first+'–'+SGK_BAI[i].last+')';
+      sel.appendChild(o);
+    }
+  }
+  sel.value = b;
+  document.getElementById('sgkBody').innerHTML = '<div class="sgk-loading">Đang tải trang ' + sgkPage + '…</div>';
+  sgkLoadBai(b, function(){
+    if (sgkBaiOf(sgkPage) !== b) return;
+    var img = document.createElement('img');
+    img.alt = 'Bài ' + b + ' trang ' + sgkPage + ' sách giáo khoa Tin học 6';
+    img.src = window.SGK_PAGES[sgkPage];
+    img.style.width = sgkZoomLevel + '%';
+    var body = document.getElementById('sgkBody');
+    body.innerHTML = ''; body.appendChild(img); body.scrollTop = 0;
+  });
+}
+function sgkGo(d){ var p = sgkPage + d; if (p>=5 && p<=41) openSGK(sgkBaiOf(p), p); }
+function sgkZoom(d){
+  sgkZoomLevel = Math.max(50, Math.min(250, sgkZoomLevel + d*25));
+  var img = document.querySelector('#sgkBody img');
+  if (img) img.style.width = sgkZoomLevel + '%';
+}
+function closeSGK(){ document.getElementById('sgkViewer').classList.remove('open'); }
+document.addEventListener('keydown', function(e){
+  if (!document.getElementById('sgkViewer').classList.contains('open')) return;
+  if (e.key === 'Escape') closeSGK();
+  if (e.key === 'ArrowRight') sgkGo(1);
+  if (e.key === 'ArrowLeft') sgkGo(-1);
+});
+// Gắn nút bấm vào mọi căn cứ "Bài X (tr. Y)" xuất hiện trên trang
+var SGK_REF_RE = /Bài ([1-9]) \(tr\. ([0-9]+)(?:, [0-9]+)*(?: – [^)]*)?\)/g;
+var sgkScanning = false;
+function sgkLinkify(root){
+  if (sgkScanning) return; sgkScanning = true;
+  try {
+    var walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(node){
+        if (!node.nodeValue || node.nodeValue.indexOf('Bài ') < 0) return NodeFilter.FILTER_REJECT;
+        var p = node.parentElement;
+        if (!p || p.closest('#sgkViewer, script, style, .sgk-ref, textarea, input, select, .control-bar'))
+          return NodeFilter.FILTER_REJECT;
+        SGK_REF_RE.lastIndex = 0;
+        return SGK_REF_RE.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function(node){
+      var text = node.nodeValue, frag = document.createDocumentFragment(), last = 0, m;
+      SGK_REF_RE.lastIndex = 0;
+      while ((m = SGK_REF_RE.exec(text))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'sgk-ref';
+        btn.textContent = '📖 ' + m[0];
+        btn.title = 'Bấm để mở sách đúng trang này';
+        (function(bai, page){ btn.onclick = function(ev){ ev.stopPropagation(); openSGK(bai, page); }; })
+          (Number(m[1]), Number(m[2]));
+        frag.appendChild(btn);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  } finally { sgkScanning = false; }
+}
+new MutationObserver(function(){ sgkLinkify(document.body); })
+  .observe(document.body, {childList:true, subtree:true});
+document.addEventListener('DOMContentLoaded', function(){ sgkLinkify(document.body); });
+</script>
+</body>
+</html>
