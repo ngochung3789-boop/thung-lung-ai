@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trích xuất Thời Khóa Biểu Cá Nhân</title>
+    <!-- SheetJS: Đọc file siêu nhanh -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <!-- ExcelJS: Xuất file giữ nguyên định dạng màu sắc -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+        }
+        .card {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+        h2 {
+            color: #1F4E78;
+            margin-top: 0;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        input[type="file"], select, button {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #1F4E78;
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        button:hover:not(:disabled) {
+            background-color: #133654;
+        }
+        button:disabled {
+            background-color: #a0b2c1;
+            cursor: not-allowed;
+        }
+        #status {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #28a745;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Xuất TKB Cá Nhân (Bản Chuẩn Nhất)</h2>
+    
+    <div class="form-group">
+        <label for="uploadFile">1. Tải lên file TKB gốc (Bản sao của TKB...):</label>
+        <input type="file" id="uploadFile" accept=".xlsx" />
+    </div>
+
+    <div class="form-group">
+        <label for="teacherSelect">2. Chọn Giáo Viên:</label>
+        <select id="teacherSelect" disabled>
+            <option value="">-- Vui lòng tải file lên trước --</option>
+        </select>
+    </div>
+
+    <button id="exportBtn" disabled>3. Xuất Thời Khóa Biểu (Excel)</button>
+    
+    <div id="status"></div>
+</div>
+
+<script>
+    let scheduleList = []; 
+    
+    // Xử lý đọc file bằng SheetJS (Siêu Tốc)
+    document.getElementById('uploadFile').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        document.getElementById('status').innerText = "Đang xử lý dữ liệu...";
+        document.getElementById('status').style.color = "#d39e00"; 
+
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            const data = new Uint8Array(event.target.result);
+            const workbook = XLSX.read(data, {type: 'array'});
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            
+            const jsonData = XLSX.utils.sheet_to_json(worksheet, {header: 1});
+            
+            scheduleList = [];
+            const uniqueNames = new Set();
+            
+            let currentBuoi = "Sáng";
+            let currentThu = "";
+            let classColumnsMap = {}; 
+            let seenThu = {}; // Bộ đếm lần lặp của "Thứ" (lần 1: Sáng, lần 2: Chiều)
+
+            jsonData.forEach((row, rowIndex) => {
+                if (!row || row.length === 0) return;
+                
+                // Nhận diện dòng chứa tên các lớp (Lớp 6A, Lớp 6B...) để lấy thứ tự cột
+                let rowText = row.join(" ").toLowerCase();
+                if (rowText.includes("lớp 6a") || rowText.includes("lớp 7a")) {
+                    classColumnsMap = {};
+                    row.forEach((cellVal, colIdx) => {
+                        let val = (cellVal || "").toString().trim();
+                        if (val.toLowerCase().includes("lớp")) {
+                            classColumnsMap[colIdx] = val;
+                        }
+                    });
+                    return;
+                }
+
+                // Lấy Thứ (Cột 0) và Tiết (Cột 1)
+                let thuVal = (row[0] || "").toString().trim();
+                let tietVal = (row[1] || "").toString().trim();
+
+                // Logic nhận diện Sáng/Chiều dựa vào sự lặp lại của cột Thứ
+                if (thuVal && !isNaN(parseInt(thuVal))) {
+                    let thuInt = parseInt(thuVal);
+                    if (!seenThu[thuInt]) {
+                        seenThu[thuInt] = 1;     // Lần 1 xuất hiện -> Sáng
+                        currentBuoi = "Sáng";
+                    } else {
+                        seenThu[thuInt]++;       // Lần 2 xuất hiện -> Chiều
+                        currentBuoi = "Chiều";
+                    }
+                    currentThu = thuVal;
+                }
+                
+                // Thu thập các tiết dạy
+                if (tietVal && !isNaN(parseInt(tietVal))) {
+                    for (let colIdx in classColumnsMap) {
+                        let cellText = (row[colIdx] || "").toString().trim();
+                        
+                        // Lọc dòng có định dạng "Môn - Giáo viên"
+                        if (cellText && cellText.includes("-")) {
+                            let parts = cellText.split(/\s+-\s*/);
+                            if (parts.length >= 2) {
+                                let mon = parts[0].trim();
+                                let gvStr = parts.slice(1).join("-").trim();
+                                
+                                // Tách 2 giáo viên dạy chung (Ví dụ: Hiền-Pàng hoặc Lệ + Hồng)
+                                let gvList = gvStr.split(/[-+,]/).map(x => x.trim()).filter(x => x.length > 0);
+                                
+                                scheduleList.push({
+                                    thu: currentThu,
+                                    buoi: currentBuoi,
+                                    tiet: tietVal,
+                                    lop: classColumnsMap[colIdx],
+                                    mon: mon,
+                                    gvList: gvList
+                                });
+
+                                gvList.forEach(gv => uniqueNames.add(gv));
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Đổ danh sách vào Dropdown
+            const select = document.getElementById('teacherSelect');
+            select.innerHTML = '<option value="">-- Chọn tên giáo viên --</option>';
+            
+            Array.from(uniqueNames).sort().forEach(name => {
+                const option = document.createElement('option');
+                option.value = name;
+                option.textContent = name;
+                select.appendChild(option);
+            });
+
+            select.disabled = false;
+            document.getElementById('exportBtn').disabled = false;
+            document.getElementById('status').style.color = "#28a745";
+            document.getElementById('status').innerText = "Đã lấy được danh sách! Vui lòng chọn giáo viên.";
+        };
+        reader.readAsArrayBuffer(file);
+    });
+
+    // Xử lý Xuất file TKB y hệt ảnh bằng ExcelJS
+    document.getElementById('exportBtn').addEventListener('click', async function() {
+        const selectedGV = document.getElementById('teacherSelect').value;
+        if (!selectedGV) return alert('Vui lòng chọn giáo viên!');
+
+        const wb = new ExcelJS.Workbook();
+        const ws = wb.addWorksheet('Thời Khóa Biểu');
+
+        ws.columns = [
+            { width: 15 }, { width: 45 }, { width: 45 }
+        ];
+
+        // Tiêu đề chính
+        const titleRow = ws.addRow([`THỜI KHÓA BIỂU GIÁO VIÊN ${selectedGV.toUpperCase()}`]);
+        ws.mergeCells('A1:C1');
+        titleRow.height = 35;
+        const titleCell = ws.getCell('A1');
+        titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1F497D' } }; // Xanh đậm
+        titleCell.font = { name: 'Arial', size: 16, bold: true, color: { argb: 'FFFFFFFF' } };
+        titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+        // Phụ đề
+        const subTitleRow = ws.addRow(['Tuần 1 - Năm học 2026-2027 (Áp dụng từ ngày 25/8/2026)']);
+        ws.mergeCells('A2:C2');
+        subTitleRow.height = 25;
+        const subTitleCell = ws.getCell('A2');
+        subTitleCell.font = { name: 'Arial', size: 11, italic: true, color: { argb: 'FF1F497D' } };
+        subTitleCell.alignment = { vertical: 'middle', horizontal: 'center' };
+
+        // Tiêu đề cột
+        const headerRow = ws.addRow(['THỨ', '☀ BUỔI SÁNG', '☾ BUỔI CHIỀU']);
+        headerRow.height = 30;
+        const colors = ['FF375667', 'FF00B0F0', 'FFE26B0A'];
+        ['A3', 'B3', 'C3'].forEach((cellRef, idx) => {
+            const cell = ws.getCell(cellRef);
+            cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: colors[idx] } };
+            cell.font = { name: 'Arial', size: 12, bold: true, color: { argb: 'FFFFFFFF' } };
+            cell.alignment = { vertical: 'middle', horizontal: 'center' };
+            cell.border = { top: {style:'thin'}, left: {style:'thin'}, bottom: {style:'thin'}, right: {style:'thin'} };
+        });
+
+        // Bảng màu cho cột THỨ
+        const thuColors = {
+            '2': 'FFDE4C4A', '3': 'FFEA811E', '4': 'FFF1C232', '5': 'FF27AE60', '6': 'FF2D89EF'
+        };
+
+        const formatSlot = (data) => {
+            if (data.length === 0) return { richText: [{ text: "Không có tiết dạy", font: { italic: true, color: { argb: "FF999999" }, size: 11, name: "Arial" } }] };
+            
+            data.sort((a,b) => parseInt(a.tiet) - parseInt(b.tiet));
+            
+            let tietCounts = {};
+            data.forEach(d => { tietCounts[d.tiet] = (tietCounts[d.tiet] || 0) + 1; });
+
+            let rt = [];
+            data.forEach((d, idx) => {
+                let isOverlap = tietCounts[d.tiet] > 1; // Tô đỏ nếu phát hiện dạy 2 lớp cùng 1 tiết
+                rt.push({
+                    text: `Tiết ${d.tiet}: ${d.lop} (${d.mon})` + (idx < data.length - 1 ? '\n' : ''),
+                    font: { bold: true, color: { argb: isOverlap ? "FFFF0000" : "FF222222" }, size: 11, name: "Arial" }
+                });
+            });
+            return { richText: rt };
+        };
+
+        // Kẻ khung các ngày trong tuần
+        for (let thu = 2; thu <= 6; thu++) {
+            let thuStr = thu.toString();
+            
+            let mData = scheduleList.filter(x => x.gvList.includes(selectedGV) && x.thu === thuStr && x.buoi === "Sáng");
+            let aData = scheduleList.filter(x => x.gvList.includes(selectedGV) && x.thu === thuStr && x.buoi === "Chiều");
+            
+            const row = ws.addRow([`THỨ ${thu}`]);
+            row.height = Math.max(mData.length, aData.length, 1) * 25 + 15; 
+            
+            const cellA = row.getCell(1);
+            cellA.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: thuColors[thuStr] } };
+            cellA.font = { name: 'Arial', size: 12, bold: true, color: { argb: (thu === 4 ? 'FF000000' : 'FFFFFFFF') } };
+            
+            const cellB = row.getCell(2);
+            cellB.value = formatSlot(mData);
+            
+            const cellC = row.getCell(3);
+            cellC.value = formatSlot(aData);
+
+            [1, 2, 3].forEach(colIdx => {
+                const cell = row.getCell(colIdx);
+                cell.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+                cell.border = { top: {style:'thin', color:{argb:'FFCCCCCC'}}, left: {style:'thin', color:{argb:'FFCCCCCC'}}, bottom: {style:'thin', color:{argb:'FFCCCCCC'}}, right: {style:'thin', color:{argb:'FFCCCCCC'}} };
+            });
+        }
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        
+        let cleanName = selectedGV.replace(/\s+/g, '');
+        link.download = `Thoi_khoa_bieu_${cleanName}_SangTao.xlsx`;
+        link.click();
+        
+        document.getElementById('status').innerText = `Đã xuất TKB của giáo viên ${selectedGV} thành công!`;
+    });
+</script>
+
+</body>
+</html>
