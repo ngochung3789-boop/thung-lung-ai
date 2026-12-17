@@ -448,6 +448,19 @@
         }
 
         .knowledge-table th { background: #dbeafe; }
+        /* Góc gợi ý dễ hiểu */
+        .hint-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
+        .hint-card{background:#fff;border:2px solid #93c5fd;border-radius:14px;padding:14px;text-align:left;box-shadow:0 2px 8px rgba(30,64,175,.12)}
+        .hint-card .hint-icon{font-size:42px;line-height:1.1}
+        .hint-card h4{margin:6px 0 8px;color:#1e40af;font-size:15pt}
+        .hint-card p{margin:6px 0;font-size:12.5pt;line-height:1.5}
+        .hint-card .hint-example{background:#fef9c3;border-left:5px solid #f59e0b;padding:8px 10px;border-radius:8px}
+        .hint-card .hint-remember{background:#dcfce7;border-left:5px solid #16a34a;padding:8px 10px;border-radius:8px;font-weight:700}
+        .hint-card button{margin-top:8px;background:#2563eb;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:12pt;font-weight:700;cursor:pointer}
+        .hint-card button:hover{background:#1d4ed8}
+        body.exam-mode .bubble-sidebar{display:none!important}
+        @media print{#knowledgePanel{display:none!important}.bubble-sidebar{display:none!important}}
+
 
         .footer-sign {
             margin-top: 24px;
@@ -561,6 +574,12 @@
 .sgk-body{flex:1;overflow:auto;text-align:center;padding:14px}
 .sgk-body img{max-width:100%;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.6)}
 .sgk-loading{color:#fff;font-size:20px;padding:40px}
+
+.sgk-page-wrap{position:relative;display:inline-block;line-height:0}
+.sgk-highlight{position:absolute;background:rgba(255,235,59,.42);border:3px solid rgba(245,158,11,.95);
+ border-radius:8px;box-shadow:0 0 0 3px rgba(255,235,59,.35);pointer-events:none;z-index:2}
+.sgk-highlight-label{position:absolute;left:0;top:-34px;background:#f59e0b;color:#111827;font:700 15px Arial;
+ padding:5px 10px;border-radius:999px;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 @media print{#sgkViewer{display:none!important}.sgk-ref{border:none;background:none;color:inherit;padding:0}}
 </style>
 </head>
@@ -589,10 +608,10 @@
         </div>
         <div class="control-group">
             <span class="badge-info" id="shuffleCounterBadge">Thứ tự: Đề gốc</span>
-            <button class="btn btn-review" onclick="toggleKnowledgePanel()">
-                📖 Sơ đồ Kiến thức
+            <button class="btn btn-review" id="btnHintCorner" onclick="toggleKnowledgePanel()" title="9 thẻ gợi ý dễ hiểu theo từng bài, có ví dụ và nút mở sách">
+                🌟 Góc gợi ý dễ hiểu
             </button>
-            <button class="btn btn-review" onclick="openSGK(1,5)" title="Mở sách giáo khoa Tin học 6 Bài 1 đến Bài 9">
+            <button class="btn btn-review" onclick="sgkHighlight=null;openSGK(1,5)" title="Mở sách giáo khoa Tin học 6 Bài 1 đến Bài 9">
                 📚 Mở sách SGK
             </button>
             <button class="btn btn-submit" onclick="gradeExam()">
@@ -618,27 +637,19 @@
 
         <!-- SƠ ĐỒ KIẾN THỨC -->
         <div id="knowledgePanel" class="knowledge-modal">
-            <h3 style="margin-top:0; color:#1e40af;">📌 TỔNG HỢP KIẾN THỨC TRỌNG TÂM TIN HỌC 6 - BÀI 1 ĐẾN BÀI 9</h3>
-            <table class="knowledge-table">
-                <thead>
-                    <tr>
-                        <th style="width:22%;">Chủ đề</th>
-                        <th style="width:53%;">Kiến thức cốt lõi cần hiểu & nhớ</th>
-                        <th style="width:25%;">Từ khóa mẹo nhớ nhanh</th>
-                    </tr>
-                </thead>
-                <tbody>
-<tr><td><b>Bài 1. Thông tin và dữ liệu</b></td><td>Thông tin là hiểu biết con người thu nhận; dữ liệu là số, chữ, hình ảnh, âm thanh ghi trên vật mang tin.</td><td>Thông tin = hiểu biết</td></tr>
-<tr><td><b>Bài 2. Xử lí thông tin</b></td><td>Bốn hoạt động: thu nhận, lưu trữ, xử lí, truyền thông tin.</td><td>Thu - Lưu - Xử - Truyền</td></tr>
-<tr><td><b>Bài 3. Thông tin trong máy tính</b></td><td>Máy tính biểu diễn thông tin bằng dãy bit 0 và 1; bit nhỏ nhất, 1 byte = 8 bit, KB, MB, GB, TB.</td><td>0 và 1; 1B = 8 bit</td></tr>
-<tr><td><b>Bài 4. Mạng máy tính</b></td><td>Thiết bị đầu cuối, thiết bị kết nối, phần mềm mạng; lợi ích chia sẻ tài nguyên, trao đổi thông tin.</td><td>Đầu cuối - Kết nối</td></tr>
-<tr><td><b>Bài 5. Internet</b></td><td>Mạng toàn cầu, không thuộc sở hữu riêng; cần ISP; tính tương tác, đa dạng thông tin.</td><td>Internet = toàn cầu</td></tr>
-<tr><td><b>Bài 6. Mạng thông tin toàn cầu</b></td><td>WWW, website, trang web, địa chỉ website, trang chủ, trình duyệt web, siêu liên kết.</td><td>WWW - Website - Trình duyệt</td></tr>
-<tr><td><b>Bài 7. Tìm kiếm thông tin</b></td><td>Máy tìm kiếm, từ khóa, kết quả là danh sách liên kết; ngoặc kép thu hẹp phạm vi.</td><td>Từ khóa đúng, kết quả đúng</td></tr>
-<tr><td><b>Bài 8. Thư điện tử</b></td><td>Tài khoản email, hộp thư đến, soạn, gửi, nhận, đăng xuất; phòng thư rác và virus.</td><td>Email - Hộp thư đến</td></tr>
-<tr><td><b>Bài 9. An toàn thông tin</b></td><td>Nguy cơ lộ thông tin, virus, lừa đảo, nghiện Internet; giữ an toàn, không gặp gỡ, đừng chấp nhận, kiểm tra, hãy nói ra.</td><td>An toàn - Kiểm tra - Nói ra</td></tr>
-</tbody>
-            </table>
+            <h3 style="margin-top:0; color:#1e40af;">🌟 GÓC GỢI Ý DỄ HIỂU - TIN HỌC 6 BÀI 1 ĐẾN BÀI 9</h3>
+            <p style="margin:4px 0 8px;">Mỗi thẻ có một hình gợi nhớ, một ví dụ đời thường, một câu nhớ nhanh và nút mở đúng trang sách của bài. Khi kiểm tra thật, thầy tắt “Giải thích khi chọn” là góc gợi ý và bong bóng gợi ý từng câu đều ẩn.</p>
+            <div class="hint-grid">
+<div class="hint-card"><div class="hint-icon">👀</div><h4>Bài 1. Thông tin và dữ liệu</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> Nghe dự báo “mai trời mưa” nên em mang ô: điều em biết được là <b>thông tin</b>. Dòng chữ, con số, hình ảnh ghi lại là <b>dữ liệu</b>. Ti vi, tờ giấy, thẻ nhớ chứa chúng là <b>vật mang tin</b>.</p><p class="hint-remember">Nhớ nhanh: Mắt tai biết điều gì = thông tin. Ghi lại thành số, chữ, hình = dữ liệu.</p><button onclick="sgkHighlight=null;openSGK(1,5)">📖 Mở sách Bài 1 trang 5</button></div>
+<div class="hint-card"><div class="hint-icon">🔄</div><h4>Bài 2. Xử lí thông tin</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> Nghe thầy giảng là <b>thu nhận</b>, ghi vào vở là <b>lưu trữ</b>, nghĩ cách giải bài là <b>xử lí</b>, kể lại cho bạn nghe là <b>truyền thông tin</b>.</p><p class="hint-remember">Nhớ nhanh: Thu – Lưu – Xử – Truyền, đúng thứ tự bốn bước.</p><button onclick="sgkHighlight=null;openSGK(2,8)">📖 Mở sách Bài 2 trang 8</button></div>
+<div class="hint-card"><div class="hint-icon">💾</div><h4>Bài 3. Thông tin trong máy tính</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> Công tắc điện chỉ có bật hoặc tắt, máy tính cũng chỉ dùng hai kí hiệu <b>0 và 1</b>. Tám bit ghép lại thành một byte, như tám hạt xâu thành một chuỗi.</p><p class="hint-remember">Nhớ nhanh: Bit là nhỏ nhất. 1 byte = 8 bit. KB, MB, GB, TB càng sau càng lớn.</p><button onclick="sgkHighlight=null;openSGK(3,12)">📖 Mở sách Bài 3 trang 12</button></div>
+<div class="hint-card"><div class="hint-icon">🕸️</div><h4>Bài 4. Mạng máy tính</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> Các máy trong phòng nối với nhau như các bạn cùng chuyền giấy cho nhau và dùng chung một máy in, không phải mỗi máy một chiếc.</p><p class="hint-remember">Nhớ nhanh: Ba thành phần: thiết bị đầu cuối – thiết bị kết nối – phần mềm mạng.</p><button onclick="sgkHighlight=null;openSGK(4,16)">📖 Mở sách Bài 4 trang 16</button></div>
+<div class="hint-card"><div class="hint-icon">🌍</div><h4>Bài 5. Internet</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> Internet là mạng nối các mạng máy tính khắp thế giới. Nhà cung cấp dịch vụ Internet, viết tắt <b>ISP</b>, là nơi nối nhà em vào mạng lớn đó.</p><p class="hint-remember">Nhớ nhanh: Internet = mạng toàn cầu, không của riêng ai, cần ISP để kết nối.</p><button onclick="sgkHighlight=null;openSGK(5,20)">📖 Mở sách Bài 5 trang 20</button></div>
+<div class="hint-card"><div class="hint-icon">🌐</div><h4>Bài 6. Mạng thông tin toàn cầu</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> Hãy tưởng tượng Internet là con đường lớn, <b>website</b> là ngôi nhà trên đường, <b>trình duyệt</b> là chiếc xe đưa em tới nhà, <b>siêu liên kết</b> là cánh cửa bước sang nhà bên cạnh.</p><p class="hint-remember">Nhớ nhanh: WWW là hệ thống website. Trình duyệt mở website, liên kết dẫn sang trang khác.</p><button onclick="sgkHighlight=null;openSGK(6,23)">📖 Mở sách Bài 6 trang 23</button></div>
+<div class="hint-card"><div class="hint-icon">🔎</div><h4>Bài 7. Tìm kiếm thông tin trên Internet</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> Máy tìm kiếm giống người thủ thư: em đưa <b>từ khóa</b> là câu hỏi, thủ thư trả lại danh sách sách liên quan. Hỏi càng rõ, sách tìm được càng đúng.</p><p class="hint-remember">Nhớ nhanh: Từ khóa đúng, kết quả đúng. Ngoặc kép giữ nguyên cả cụm từ.</p><button onclick="sgkHighlight=null;openSGK(7,28)">📖 Mở sách Bài 7 trang 28</button></div>
+<div class="hint-card"><div class="hint-icon">✉️</div><h4>Bài 8. Thư điện tử</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> Thư điện tử giống hộp thư riêng của em trên mạng, có địa chỉ dạng <b>tên đăng nhập@địa chỉ máy chủ thư</b>. Soạn thư, gửi đi, mở hộp thư đến để đọc, dùng xong đăng xuất như khóa hộp thư lại.</p><p class="hint-remember">Nhớ nhanh: Có @ mới là địa chỉ thư. Dùng xong nhớ đăng xuất.</p><button onclick="sgkHighlight=null;openSGK(8,32)">📖 Mở sách Bài 8 trang 32</button></div>
+<div class="hint-card"><div class="hint-icon">🔐</div><h4>Bài 9. An toàn thông tin trên Internet</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> Mật khẩu giống chìa khóa nhà, không đưa cho người lạ. Thấy tin trúng thưởng, link lạ, người lạ rủ gặp thì dừng lại kiểm tra và nói ngay với người lớn.</p><p class="hint-remember">Nhớ nhanh: Giữ an toàn – Không gặp gỡ – Đừng chấp nhận – Kiểm tra – Hãy nói ra.</p><button onclick="sgkHighlight=null;openSGK(9,37)">📖 Mở sách Bài 9 trang 37</button></div>
+            </div>
         </div>
 
         <!-- QUỐC HIỆU & TIÊU ĐỀ TRƯỜNG -->
@@ -773,10 +784,11 @@
     "ref": "Bài 1 (tr. 6)",
     "bubbles": {
      "book": "Xem SGK Bài 1 (tr. 6)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Phương tiện được dùng để lưu trữ và truyền tải thông tin.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Phương tiện được dùng để lưu trữ và truyền tải thông tin.</b><br>Căn cứ: Bài 1 (tr. 6)."
+     "memory": "Hãy hình dung một tấm biển báo bên đường hoặc tờ giấy ghi lời nhắn: bản thân tấm biển, tờ giấy là thứ cầm nắm được, còn điều em hiểu được nằm trong nội dung ghi trên đó. Hãy phân biệt “vật cầm được” với “ý nghĩa em rút ra”.",
+     "logic": "Gạch các phương án chỉ nói về hiểu biết trong đầu hoặc liệt kê chữ số, hình ảnh, âm thanh. Tự hỏi phương án nào nói về một vật, một phương tiện cụ thể, vì câu hỏi nhấn mạnh chữ “vật”.",
+     "quiz": "Một chiếc USB chứa ảnh gia đình và tiếng trống trường vang lên: đâu là thứ em cầm được trên tay, đâu là điều em hiểu sau khi nghe và xem?",
+     "answer": "<b>Đáp án B: Phương tiện được dùng để lưu trữ và truyền tải thông tin.</b><br>Căn cứ: Bài 1 (tr. 6).",
+     "icon": "🪧"
     }
    },
    {
@@ -804,10 +816,11 @@
     "ref": "Bài 2 (tr. 9)",
     "bubbles": {
      "book": "Xem SGK Bài 2 (tr. 9)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Thu nhận thông tin, lưu trữ thông tin, xử lí thông tin, truyền thông tin.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án A: Thu nhận thông tin, lưu trữ thông tin, xử lí thông tin, truyền thông tin.</b><br>Căn cứ: Bài 2 (tr. 9)."
+     "memory": "Nghĩ tới việc nghe thầy dặn bài tập: tai em tiếp nhận lời dặn, em ghi vào sổ, tối về nghĩ cách làm, rồi kể lại cho bạn nghỉ học. Bốn chặng ấy nối nhau thành một vòng việc khép kín.",
+     "logic": "Loại dãy chỉ kể chuyện nghe, nhìn bằng giác quan hoặc chỉ gồm thao tác hẹp trên máy tính. Hãy tìm dãy bao quát từ lúc tiếp nhận đến lúc chia sẻ, đủ bốn bước theo thứ tự hợp lí.",
+     "quiz": "Khi em xem dự báo thời tiết, ghi lại nhiệt độ, quyết định mang áo mưa rồi nhắn cho mẹ, mỗi việc ứng với chặng nào trong vòng việc ấy?",
+     "answer": "<b>Đáp án A: Thu nhận thông tin, lưu trữ thông tin, xử lí thông tin, truyền thông tin.</b><br>Căn cứ: Bài 2 (tr. 9).",
+     "icon": "🔄"
     }
    },
    {
@@ -835,10 +848,11 @@
     "ref": "Bài 3 (tr. 12, 14)",
     "bubbles": {
      "book": "Xem SGK Bài 3 (tr. 12, 14)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Bit.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án C: Bit.</b><br>Căn cứ: Bài 3 (tr. 12, 14)."
+     "memory": "Tưởng tượng một công tắc đèn chỉ có hai trạng thái tắt hoặc bật, ghi là 0 hoặc 1. Nhiều công tắc nhỏ như vậy ghép lại mới thành chữ, hình ảnh và âm thanh trong máy.",
+     "logic": "Xếp các đơn vị theo bậc thang dung lượng từ nhỏ đến lớn rồi nhìn bậc đầu tiên. Loại các đơn vị có tiền tố Ki-lô, Mê-ga vì chúng đã là những bậc lớn hơn nhiều.",
+     "quiz": "Một kí tự chữ cái thường cần một nhóm tám công tắc 0 và 1, vậy một công tắc riêng lẻ nhỏ hơn nhóm đó như thế nào?",
+     "answer": "<b>Đáp án C: Bit.</b><br>Căn cứ: Bài 3 (tr. 12, 14).",
+     "icon": "🎛️"
     }
    },
    {
@@ -866,10 +880,11 @@
     "ref": "Bài 4 (tr. 18)",
     "bubbles": {
      "book": "Xem SGK Bài 4 (tr. 18)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Các thiết bị đầu cuối, các thiết bị kết nối, phần mềm mạng.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Các thiết bị đầu cuối, các thiết bị kết nối, phần mềm mạng.</b><br>Căn cứ: Bài 4 (tr. 18)."
+     "memory": "Hình dung phòng máy: các máy của học sinh là điểm bắt đầu và kết thúc, dây cùng hộp chia ở giữa làm đường nối, còn chương trình điều khiển việc trao đổi chạy lặng lẽ bên trong. Ba nhóm ấy cùng có mặt mới thành một mạng hoàn chỉnh.",
+     "logic": "Kiểm tra phương án có đủ ba nhóm khác nhau không: nơi người dùng ngồi, thứ nối các máy lại, và phần vô hình điều hành. Loại phương án chỉ liệt kê các loại máy hoặc chỉ liệt kê các hộp nối.",
+     "quiz": "Trong phòng máy, máy của em, dây cáp cắm sau máy và chương trình chia sẻ tệp, mỗi thứ thuộc nhóm nào?",
+     "answer": "<b>Đáp án B: Các thiết bị đầu cuối, các thiết bị kết nối, phần mềm mạng.</b><br>Căn cứ: Bài 4 (tr. 18).",
+     "icon": "🔌"
     }
    },
    {
@@ -897,10 +912,11 @@
     "ref": "Bài 5 (tr. 20)",
     "bubbles": {
      "book": "Xem SGK Bài 5 (tr. 20)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Đăng kí với nhà cung cấp dịch vụ Internet (ISP) để được hỗ trợ cài đặt và cấp quyền truy cập.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án C: Đăng kí với nhà cung cấp dịch vụ Internet (ISP) để được hỗ trợ cài đặt và cấp quyền truy cập.</b><br>Căn cứ: Bài 5 (tr. 20)."
+     "memory": "Giống như nhà muốn có điện phải làm hợp đồng với công ty điện, máy tính muốn đi ra mạng toàn cầu cũng cần một đơn vị mở đường truyền và cấp quyền sử dụng. Có máy trong nhà thôi chưa đủ để ra được bên ngoài.",
+     "logic": "Loại việc chỉ thêm máy in, cài chương trình soạn thảo hay nối hai máy trong cùng một phòng, vì những việc đó không mở đường ra ngoài. Hãy tìm việc liên quan đến đơn vị cung cấp dịch vụ mạng.",
+     "quiz": "Nếu nhà em mới lắp Wi-Fi, bố mẹ phải liên hệ với ai trước khi cả nhà dùng được mạng, và việc đó khác gì với việc mua thêm một con chuột?",
+     "answer": "<b>Đáp án C: Đăng kí với nhà cung cấp dịch vụ Internet (ISP) để được hỗ trợ cài đặt và cấp quyền truy cập.</b><br>Căn cứ: Bài 5 (tr. 20).",
+     "icon": "📡"
     }
    },
    {
@@ -928,10 +944,11 @@
     "ref": "Bài 6 (tr. 24)",
     "bubbles": {
      "book": "Xem SGK Bài 6 (tr. 24)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Trình duyệt web.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án C: Trình duyệt web.</b><br>Căn cứ: Bài 6 (tr. 24)."
+     "memory": "Hãy nghĩ đến cánh cửa em mở ra để đi tới nhiều ngôi nhà khác nhau trên phố. Phần mềm này cũng là cánh cửa em mở trước, rồi mới gõ địa chỉ của ngôi nhà muốn đến.",
+     "logic": "Phân biệt công cụ em mở để đi xem trang với chính trang được xem, địa chỉ của trang và nơi giúp tìm trang. Câu hỏi đang hỏi tên của công cụ, không hỏi nơi em đến.",
+     "quiz": "Khi muốn vào trang của trường, em bấm mở phần mềm nào trước rồi mới gõ địa chỉ, và phần mềm đó khác trang của trường ra sao?",
+     "answer": "<b>Đáp án C: Trình duyệt web.</b><br>Căn cứ: Bài 6 (tr. 24).",
+     "icon": "🧭"
     }
    },
    {
@@ -959,10 +976,11 @@
     "ref": "Bài 7 (tr. 28, 29)",
     "bubbles": {
      "book": "Xem SGK Bài 7 (tr. 28, 29)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Danh sách các liên kết trỏ đến các trang web có chứa từ khoá đó.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án A: Danh sách các liên kết trỏ đến các trang web có chứa từ khoá đó.</b><br>Căn cứ: Bài 7 (tr. 28, 29)."
+     "memory": "Giống mục lục cuối sách chỉ đường tới nhiều trang có nhắc một từ, màn hình sau khi gõ từ khoá cũng bày ra nhiều lối rẽ. Em nhìn các tiêu đề rồi tự chọn lối phù hợp với điều mình cần.",
+     "logic": "Loại phương án hứa đưa ngay toàn bộ một trang duy nhất hoặc một tệp tổng hợp sẵn. Nhớ lại màn hình em từng thấy: nhiều tiêu đề xếp hàng, bấm vào từng tiêu đề mới sang được trang gốc.",
+     "quiz": "Nếu gõ “lượng mưa Hà Nội”, em sẽ thấy một bài viết hoàn chỉnh ngay hay nhiều tiêu đề để lựa chọn, và em bấm vào đâu để đọc chi tiết?",
+     "answer": "<b>Đáp án A: Danh sách các liên kết trỏ đến các trang web có chứa từ khoá đó.</b><br>Căn cứ: Bài 7 (tr. 28, 29).",
+     "icon": "🔍"
     }
    },
    {
@@ -990,10 +1008,11 @@
     "ref": "Bài 8 (tr. 33, 36)",
     "bubbles": {
      "book": "Xem SGK Bài 8 (tr. 33, 36)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Cần phải phòng tránh virus và thư rác.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án D: Cần phải phòng tránh virus và thư rác.</b><br>Căn cứ: Bài 8 (tr. 33, 36)."
+     "memory": "Hộp thư trước nhà tiện vì thư đến nhanh và gửi được cho nhiều người cùng lúc, nhưng thỉnh thoảng vẫn có tờ rơi quảng cáo và gói lạ không rõ người gửi lẫn vào. Sự tiện lợi ấy đi kèm một mặt trái phải dè chừng.",
+     "logic": "Ba phương án nói hình thức liên lạc này đắt, chậm nhiều ngày hoặc không gửi được cho nhiều người đều ngược với điều em biết. Hãy tìm mặt trái còn lại khiến em phải cảnh giác mỗi khi mở thư.",
+     "quiz": "Một thư quảng cáo trúng thưởng từ địa chỉ lạ gửi kèm tệp, em nên làm gì trước khi bấm mở và vì sao?",
+     "answer": "<b>Đáp án D: Cần phải phòng tránh virus và thư rác.</b><br>Căn cứ: Bài 8 (tr. 33, 36).",
+     "icon": "📬"
     }
    },
    {
@@ -1021,10 +1040,11 @@
     "ref": "Bài 1 (tr. 6)",
     "bubbles": {
      "book": "Xem SGK Bài 1 (tr. 6)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Dữ liệu, vì đó mới là các con số được ghi lại chưa đem lại hiểu biết đầy đủ.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án C: Dữ liệu, vì đó mới là các con số được ghi lại chưa đem lại hiểu biết đầy đủ.</b><br>Căn cứ: Bài 1 (tr. 6)."
+     "memory": "Thấy “16:00” viết trên giấy mà không biết đó là giờ tan học, giờ hẹn hay giờ xe chạy thì con số vẫn nằm im. Nó chưa kể cho em một câu chuyện rõ ràng nào.",
+     "logic": "Tự hỏi các con số đã trả lời được “điều gì, của ai, để làm gì” chưa. Nếu chưa có ngữ cảnh đi kèm, đừng vội coi chúng là điều đã hiểu, cũng đừng coi chúng là vật cầm được.",
+     "quiz": "Số “38” đứng một mình khác gì với câu “Nhiệt độ hôm nay là 38 độ C” về mức độ em hiểu được?",
+     "answer": "<b>Đáp án C: Dữ liệu, vì đó mới là các con số được ghi lại chưa đem lại hiểu biết đầy đủ.</b><br>Căn cứ: Bài 1 (tr. 6).",
+     "icon": "🔢"
     }
    },
    {
@@ -1052,10 +1072,11 @@
     "ref": "Bài 3 (tr. 14, 15)",
     "bubbles": {
      "book": "Xem SGK Bài 3 (tr. 14, 15)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Một tỉ byte.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án C: Một tỉ byte.</b><br>Căn cứ: Bài 3 (tr. 14, 15)."
+     "memory": "Nhớ bậc thang dung lượng nhảy mỗi bậc khoảng một nghìn lần: từ bai lên Ki-lô, rồi Mê-ga, rồi Gi-ga. Đếm số bậc đã nhảy sẽ cho em biết số chữ số 0 đi kèm.",
+     "logic": "Viết dãy nghìn, triệu rồi bậc tiếp theo ứng với Ki-lô, Mê-ga, Gi-ga, mỗi bậc nhân khoảng một nghìn. Dừng đúng ở bậc Gi-ga, loại số quá nhỏ và số đã nhảy thêm một bậc nữa.",
+     "quiz": "Nếu một tệp nhạc khoảng vài Mê-ga-bai, một thẻ nhớ vài Gi-ga-bai chứa được khoảng bao nhiêu tệp như vậy và vì sao em ước lượng được?",
+     "answer": "<b>Đáp án C: Một tỉ byte.</b><br>Căn cứ: Bài 3 (tr. 14, 15).",
+     "icon": "💾"
     }
    },
    {
@@ -1083,10 +1104,11 @@
     "ref": "Bài 5 (tr. 21)",
     "bubbles": {
      "book": "Xem SGK Bài 5 (tr. 21)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Tính tương tác, cho phép người dùng tức thời nhận và gửi thông tin.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Tính tương tác, cho phép người dùng tức thời nhận và gửi thông tin.</b><br>Căn cứ: Bài 5 (tr. 21)."
+     "memory": "Khi xem một buổi phát trực tiếp, em gửi một bình luận và người ở xa trả lời gần như ngay lập tức. Mạng toàn cầu không chỉ để đọc một chiều mà còn để qua lại hai chiều.",
+     "logic": "Loại các ý nói mạng bị một tổ chức giữ riêng, chỉ chạy trong một quốc gia hoặc chỉ chở chữ và số. Hãy tìm đặc điểm em cảm nhận được khi nhắn tin, gọi video và bình luận qua lại.",
+     "quiz": "Em gửi ảnh cho bạn ở tỉnh khác và bạn thả tim ngay sau đó: việc qua lại hai chiều ấy cho thấy đặc điểm nào của mạng toàn cầu?",
+     "answer": "<b>Đáp án B: Tính tương tác, cho phép người dùng tức thời nhận và gửi thông tin.</b><br>Căn cứ: Bài 5 (tr. 21).",
+     "icon": "🌐"
     }
    },
    {
@@ -1114,10 +1136,11 @@
     "ref": "Bài 9 (tr. 41)",
     "bubbles": {
      "book": "Xem SGK Bài 9 (tr. 41)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Không cần cài đặt biện pháp bảo vệ nào vì máy tính đã được bảo vệ sẵn từ nhà sản xuất.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Không cần cài đặt biện pháp bảo vệ nào vì máy tính đã được bảo vệ sẵn từ nhà sản xuất.</b><br>Căn cứ: Bài 9 (tr. 41)."
+     "memory": "Nhà có sẵn khoá cửa khi mua vẫn cần em tự khoá, kiểm tra cửa sổ và không mở cửa cho người lạ. Máy tính cũng không tự an toàn mãi nếu em bỏ mặc nó.",
+     "logic": "Câu hỏi tìm lời khuyên sai, nên ba phương án còn lại là những việc nên làm. Hãy tìm phương án bảo em không cần làm gì cả, vì đó là thái độ chủ quan nguy hiểm.",
+     "quiz": "Sau khi dùng máy ở phòng thực hành, em cần làm gì với tài khoản của mình và vì sao không nên để nguyên như vậy?",
+     "answer": "<b>Đáp án B: Không cần cài đặt biện pháp bảo vệ nào vì máy tính đã được bảo vệ sẵn từ nhà sản xuất.</b><br>Căn cứ: Bài 9 (tr. 41).",
+     "icon": "🛡️"
     }
    }
   ],
@@ -1149,10 +1172,11 @@
     ],
     "bubbles": {
      "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
-     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
-     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
-     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
-     "answer": "<b>Đáp án:</b> a) Đúng, b) Đúng, c) Đúng, d) Sai"
+     "memory": "Nhớ ba vai khác nhau trong buổi thực hành: phần mềm mở trang, địa chỉ của trang bách khoa và trang giúp tìm theo từ khoá. Riêng dấu ngoặc kép giống sợi dây buộc chặt cả cụm từ lại với nhau.",
+     "logic": "Xét từng ý độc lập, không suy ý sau từ ý trước: ba ý đầu kiểm tra em phân biệt được công cụ, địa chỉ và nơi tìm kiếm. Với ý cuối, tự hỏi buộc chặt cả cụm từ sẽ làm kết quả ít đi hay nhiều lên.",
+     "quiz": "Khi tìm “vai trò của tầng ozon” có ngoặc kép và không có ngoặc kép, cách nào cho ít kết quả lạc đề hơn và vì sao?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Đúng, c) Đúng, d) Sai",
+     "icon": "🌤️"
     }
    },
    {
@@ -1182,10 +1206,11 @@
     ],
     "bubbles": {
      "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
-     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
-     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
-     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
-     "answer": "<b>Đáp án:</b> a) Đúng, b) Sai, c) Đúng, d) Đúng"
+     "memory": "Một gói quà không rõ người gửi đặt trước cửa kèm lời giục mở ngay thường đáng ngờ hơn là đáng mừng. Trên hộp thư điện tử cũng vậy, lời hứa quá hấp dẫn đi kèm đường dẫn lạ là dấu hiệu cần dừng lại.",
+     "logic": "Xét từng ý riêng: ý về khái niệm thư, ý đòi khai địa chỉ nhà khi đăng kí, ý về nguy cơ lộ thông tin và ý xử lí thư lạ. Ý nào bắt em khai thông tin riêng không cần thiết thì cần nghi ngờ.",
+     "quiz": "Nếu nhận thư báo trúng điện thoại và giục bấm đường dẫn trong năm phút, em sẽ kiểm tra điều gì và báo cho ai trước khi làm theo?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Sai, c) Đúng, d) Đúng",
+     "icon": "🎁"
     }
    }
   ],
@@ -1202,10 +1227,11 @@
     "ref": "Bài 4 (tr. 18)",
     "bubbles": {
      "book": "Xem SGK Bài 4 (tr. 18)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: Các thiết bị kết nối (hoặc thiết bị kết nối)",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: Các thiết bị kết nối (hoặc thiết bị kết nối)</b><br>Căn cứ: Bài 4 (tr. 18)."
+     "memory": "Hình dung ngã tư và cầu nối giữa nhiều con đường: các máy của học sinh là nhà ở hai đầu, còn hộp chia, hộp chuyển mạch và hộp định tuyến đứng ở giữa để đưa dữ liệu đi đúng hướng.",
+     "logic": "Câu hỏi không hỏi tên riêng của từng hộp mà hỏi tên gọi chung của nhóm đứng ở giữa. Hãy nhớ sơ đồ ba thành phần của mạng và vị trí của nhóm này so với máy người dùng và chương trình điều hành.",
+     "quiz": "Trong phòng máy, hộp nhỏ có nhiều cổng cắm dây mạng đứng giữa các máy thuộc nhóm nào, khác gì với máy em đang ngồi?",
+     "answer": "<b>Đáp án: Các thiết bị kết nối (hoặc thiết bị kết nối)</b><br>Căn cứ: Bài 4 (tr. 18).",
+     "icon": "🔀"
     }
    },
    {
@@ -1220,10 +1246,11 @@
     "ref": "Bài 8 (tr. 33, 36)",
     "bubbles": {
      "book": "Xem SGK Bài 8 (tr. 33, 36)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: Mật khẩu (hoặc mật khẩu mạnh)",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: Mật khẩu (hoặc mật khẩu mạnh)</b><br>Căn cứ: Bài 8 (tr. 33, 36)."
+     "memory": "Tài khoản thư giống ngăn tủ riêng của em ở lớp: ai cũng biết ngăn tủ nào là của em, nhưng chỉ em mới có thứ bí mật để mở nó ra mỗi lần đăng nhập.",
+     "logic": "Phân biệt tên gọi công khai của hộp thư với thứ bí mật chỉ chủ tài khoản biết. Câu hỏi hỏi thứ em tự đặt ra để người khác không vào được hộp thư của mình.",
+     "quiz": "Vì sao không nên đặt thứ bí mật mở tài khoản bằng ngày sinh của mình hoặc chia sẻ nó cho bạn cùng lớp?",
+     "answer": "<b>Đáp án: Mật khẩu (hoặc mật khẩu mạnh)</b><br>Căn cứ: Bài 8 (tr. 33, 36).",
+     "icon": "🔐"
     }
    },
    {
@@ -1238,10 +1265,11 @@
     "ref": "Bài 2 (tr. 9)",
     "bubbles": {
      "book": "Xem SGK Bài 2 (tr. 9)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: Lưu trữ thông tin",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: Lưu trữ thông tin</b><br>Căn cứ: Bài 2 (tr. 9)."
+     "memory": "Bảng sẽ bị xoá sau tiết học, còn dòng chữ em chép vào vở vẫn nằm đó để tối về mở ra xem lại. Việc chép giúp giữ lại điều vừa nghe, vừa nhìn.",
+     "logic": "Trong bốn hoạt động, loại hoạt động chỉ là nghe và nhìn bài trên bảng, nghĩ cách giải bài hay kể lại cho bạn. Hãy tìm hoạt động làm cho nội dung còn tồn tại sau khi bảng đã xoá.",
+     "quiz": "Em chụp lại thời khoá biểu và để trong điện thoại để tuần sau xem, việc đó giống chép bài vào vở ở điểm nào?",
+     "answer": "<b>Đáp án: Lưu trữ thông tin</b><br>Căn cứ: Bài 2 (tr. 9).",
+     "icon": "📓"
     }
    },
    {
@@ -1267,10 +1295,11 @@
     "ref": "Bài 3 (tr. 15 – Luyện tập 2)",
     "bubbles": {
      "book": "Xem SGK Bài 3 (tr. 15 – Luyện tập 2)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: Khoảng 1333 bức ảnh (16×1000 : 12) hoặc khoảng 1365 bức ảnh (16×1024 : 12)",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: Khoảng 1333 bức ảnh (16×1000 : 12) hoặc khoảng 1365 bức ảnh (16×1024 : 12)</b><br>Căn cứ: Bài 3 (tr. 15 – Luyện tập 2)."
+     "memory": "Hãy hình dung thẻ nhớ như một chiếc hộp lớn, mỗi bức ảnh là một hộp nhỏ cùng cỡ. Muốn biết xếp được bao nhiêu hộp nhỏ, trước hết phải đưa cả hai về cùng một đơn vị đo.",
+     "logic": "Đổi dung lượng thẻ từ Gi-ga-bai sang Mê-ga-bai bằng cách nhân với khoảng 1000 (hoặc 1024), rồi chia cho dung lượng một bức ảnh. Kết quả chỉ là số ước lượng nên hãy dùng từ “khoảng”.",
+     "quiz": "Một thẻ 8 GB chứa các tệp nhạc 4 MB thì em đổi đơn vị và làm phép tính nào trước khi ước lượng số tệp?",
+     "answer": "<b>Đáp án: Khoảng 1333 bức ảnh (16×1000 : 12) hoặc khoảng 1365 bức ảnh (16×1024 : 12)</b><br>Căn cứ: Bài 3 (tr. 15 – Luyện tập 2).",
+     "icon": "📸"
     }
    }
   ],
@@ -1281,10 +1310,11 @@
     "rubric": "<b>Hướng dẫn chấm:</b><br>a) - Các con số trong bảng là dữ liệu. Giải thích: Vì đây là các con số được ghi chép lại trong bảng (chưa qua xử lí để đem lại hiểu biết cụ thể).<br>0,50<br>b) - Phát biểu trên là thông tin (vì đem lại hiểu biết cho con người). Ý nghĩa: Giúp con người lựa chọn thời gian và địa điểm du lịch phù hợp (ví dụ chọn Đà Nẵng vào tháng 6 để ít gặp mưa hơn).<br>0,50",
     "bubbles": {
      "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
-     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
-     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
-     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
-     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Các con số trong bảng là dữ liệu. Giải thích: Vì đây là các con số được ghi chép lại trong bảng (chưa qua xử lí để đem lại hiểu biết cụ thể).<br>0,50<br>b) - Phát biểu trên là thông tin (vì đem lại hiểu biết cho con người). Ý nghĩa: Giúp con người lựa chọn thời gian và địa điểm du lịch phù hợp (ví dụ chọn Đà Nẵng vào tháng 6 để ít gặp mưa hơn).<br>0,50"
+     "memory": "Một bảng đầy con số giống nguyên liệu chưa nấu: nhìn từng số riêng lẻ chưa thấy câu chuyện. Nhưng so sánh hai thành phố trong cùng một tháng thì bỗng rút ra được điều để quyết định đi chơi.",
+     "logic": "Ý a hỏi bản chất các con số ghi trong bảng, ý b hỏi một câu nhận xét đã so sánh xong. Hãy tách “số được ghi lại” khỏi “điều em hiểu và dùng để lựa chọn”, rồi gắn lựa chọn du lịch với đúng tháng được so sánh.",
+     "quiz": "Nếu bảng ghi nhiệt độ 18 và 32, câu “Hôm nay nóng hơn hôm qua” khác hai con số đứng riêng ở điểm nào?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Các con số trong bảng là dữ liệu. Giải thích: Vì đây là các con số được ghi chép lại trong bảng (chưa qua xử lí để đem lại hiểu biết cụ thể).<br>0,50<br>b) - Phát biểu trên là thông tin (vì đem lại hiểu biết cho con người). Ý nghĩa: Giúp con người lựa chọn thời gian và địa điểm du lịch phù hợp (ví dụ chọn Đà Nẵng vào tháng 6 để ít gặp mưa hơn).<br>0,50",
+     "icon": "🌧️"
     }
    },
    {
@@ -1293,10 +1323,11 @@
     "rubric": "<b>Hướng dẫn chấm:</b><br>a) Máy tính của An có thể đã bị nhiễm virus hoặc mã độc do tải và cài đặt phần mềm miễn phí không rõ nguồn gốc trên mạng.<br>0,50<br>b) Nêu đúng 4 biện pháp (mỗi ý 0,375đ hoặc 0,5đ + 0,5đ + 0,25đ + 0,25đ): (1) Cài đặt và cập nhật phần mềm chống virus; (2) Đặt mật khẩu mạnh, bảo vệ mật khẩu và đăng xuất tài khoản khi dùng xong; (3) Không truy cập liên kết lạ, không tải phần mềm không kiểm duyệt, không mở thư/tệp đính kèm từ người lạ; (4) Tránh dùng mạng công cộng, không chia sẻ thông tin cá nhân và thông tin chưa kiểm chứng.<br>1,50",
     "bubbles": {
      "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
-     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
-     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
-     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
-     "answer": "<b>Hướng dẫn chấm:</b><br>a) Máy tính của An có thể đã bị nhiễm virus hoặc mã độc do tải và cài đặt phần mềm miễn phí không rõ nguồn gốc trên mạng.<br>0,50<br>b) Nêu đúng 4 biện pháp (mỗi ý 0,375đ hoặc 0,5đ + 0,5đ + 0,25đ + 0,25đ): (1) Cài đặt và cập nhật phần mềm chống virus; (2) Đặt mật khẩu mạnh, bảo vệ mật khẩu và đăng xuất tài khoản khi dùng xong; (3) Không truy cập liên kết lạ, không tải phần mềm không kiểm duyệt, không mở thư/tệp đính kèm từ người lạ; (4) Tránh dùng mạng công cộng, không chia sẻ thông tin cá nhân và thông tin chưa kiểm chứng.<br>1,50"
+     "memory": "Tải trò chơi không rõ nguồn giống nhận một gói quà không tên người gửi rồi mở ngay trong nhà: bề ngoài là quà, bên trong có thể có thứ làm hỏng đồ đạc và lấy mất ảnh gia đình.",
+     "logic": "Ý a truy nguyên nhân từ dấu hiệu tải phần mềm lạ rồi máy treo, tệp có nguy cơ mất. Ý b cần bốn việc phòng ngừa khác nhau, hãy gom theo nhóm: bảo vệ máy, bảo vệ tài khoản, tránh đường dẫn và tệp lạ, giữ kín thông tin cá nhân.",
+     "quiz": "Lần tới thấy trang quảng cáo tải trò chơi miễn phí, em kiểm tra nguồn tải và làm những việc gì trước khi cài để tránh lặp lại chuyện của An?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) Máy tính của An có thể đã bị nhiễm virus hoặc mã độc do tải và cài đặt phần mềm miễn phí không rõ nguồn gốc trên mạng.<br>0,50<br>b) Nêu đúng 4 biện pháp (mỗi ý 0,375đ hoặc 0,5đ + 0,5đ + 0,25đ + 0,25đ): (1) Cài đặt và cập nhật phần mềm chống virus; (2) Đặt mật khẩu mạnh, bảo vệ mật khẩu và đăng xuất tài khoản khi dùng xong; (3) Không truy cập liên kết lạ, không tải phần mềm không kiểm duyệt, không mở thư/tệp đính kèm từ người lạ; (4) Tránh dùng mạng công cộng, không chia sẻ thông tin cá nhân và thông tin chưa kiểm chứng.<br>1,50",
+     "icon": "🦠"
     }
    }
   ]
@@ -1329,10 +1360,11 @@
     "ref": "Bài 1 (tr. 6)",
     "bubbles": {
      "book": "Xem SGK Bài 1 (tr. 6)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Những gì đem lại hiểu biết cho con người về thế giới xung quanh và về chính bản thân mình.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án A: Những gì đem lại hiểu biết cho con người về thế giới xung quanh và về chính bản thân mình.</b><br>Căn cứ: Bài 1 (tr. 6)."
+     "memory": "Nhớ cảnh nghe dự báo mưa rồi quyết định mang áo mưa: điều em hiểu thêm sau khi nghe mới là thứ câu hỏi hỏi. Đừng nhầm với tờ giấy hay thiết bị chứa dòng chữ đó.",
+     "logic": "Hãy tách ba lớp: thứ chứa đựng, kí hiệu ghi lại và điều con người hiểu được. Phương án chỉ nêu một vật cụ thể hoặc dãy kí hiệu thì chưa nói đúng khái niệm.",
+     "quiz": "Khi nhìn đèn giao thông chuyển màu và em biết phải dừng lại, điều em biết thêm đó thuộc khái niệm nào?",
+     "answer": "<b>Đáp án A: Những gì đem lại hiểu biết cho con người về thế giới xung quanh và về chính bản thân mình.</b><br>Căn cứ: Bài 1 (tr. 6).",
+     "icon": "🌤️"
     }
    },
    {
@@ -1360,10 +1392,11 @@
     "ref": "Bài 2 (tr. 10)",
     "bubbles": {
      "book": "Xem SGK Bài 2 (tr. 10)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Thiết bị vào (bàn phím, chuột, máy quét).",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Thiết bị vào (bàn phím, chuột, máy quét).</b><br>Căn cứ: Bài 2 (tr. 10)."
+     "memory": "Hình dung cửa vào của ngôi nhà: mọi thứ từ bên ngoài muốn đi vào máy đều qua những thiết bị nhận lệnh, hình ảnh hoặc chữ em đưa vào.",
+     "logic": "Xét chiều di chuyển: câu hỏi hỏi chiều đi vào máy, nên loại thiết bị đưa kết quả ra, nơi cất giữ và bộ phận tính toán ở bên trong.",
+     "quiz": "Khi em nói vào micro để máy ghi lại giọng, micro đang đảm nhiệm chiều nào trong quá trình xử lí?",
+     "answer": "<b>Đáp án B: Thiết bị vào (bàn phím, chuột, máy quét).</b><br>Căn cứ: Bài 2 (tr. 10).",
+     "icon": "⌨️"
     }
    },
    {
@@ -1391,10 +1424,11 @@
     "ref": "Bài 3 (tr. 14)",
     "bubbles": {
      "book": "Xem SGK Bài 3 (tr. 14)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: 8 bit.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án C: 8 bit.</b><br>Căn cứ: Bài 3 (tr. 14)."
+     "memory": "Nhớ hình một thanh sô-cô-la chia thành các ô nhỏ bằng nhau: bit là từng ô bé, còn byte là cả thanh gồm một số ô cố định xếp liền nhau.",
+     "logic": "Đừng chọn theo cảm giác số càng lớn càng đúng; hãy nhớ cặp đơn vị cơ bản đầu tiên trong bảng dung lượng và số bit cố định tạo nên nó.",
+     "quiz": "Nếu một kí tự thường được biểu diễn bằng một byte, em cần bao nhiêu bit để biểu diễn hai kí tự như vậy?",
+     "answer": "<b>Đáp án C: 8 bit.</b><br>Căn cứ: Bài 3 (tr. 14).",
+     "icon": "🧩"
     }
    },
    {
@@ -1422,10 +1456,11 @@
     "ref": "Bài 4 (tr. 17)",
     "bubbles": {
      "book": "Xem SGK Bài 4 (tr. 17)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Một mạng máy tính.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Một mạng máy tính.</b><br>Căn cứ: Bài 4 (tr. 17)."
+     "memory": "Hãy tưởng tượng các máy trong phòng thực hành nối dây với nhau như những ngôi nhà có đường đi chung để gửi tệp qua lại.",
+     "logic": "Câu hỏi nhấn mạnh nhiều thiết bị được nối để trao đổi với nhau, không hỏi một chương trình mở trang web hay một dịch vụ gửi thư riêng lẻ.",
+     "quiz": "Hai máy tính nối với nhau để cùng dùng chung một máy in thì chúng đang tạo thành điều gì?",
+     "answer": "<b>Đáp án B: Một mạng máy tính.</b><br>Căn cứ: Bài 4 (tr. 17).",
+     "icon": "🕸️"
     }
    },
    {
@@ -1453,10 +1488,11 @@
     "ref": "Bài 5 (tr. 20, 22)",
     "bubbles": {
      "book": "Xem SGK Bài 5 (tr. 20, 22)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Internet là mạng liên kết các mạng máy tính trên khắp thế giới.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Internet là mạng liên kết các mạng máy tính trên khắp thế giới.</b><br>Căn cứ: Bài 5 (tr. 20, 22)."
+     "memory": "Nhớ hình quả địa cầu có nhiều mạng nhỏ ở các nước được nối thành một hệ thống chung, giống nhiều khu phố được nối bằng các tuyến đường lớn.",
+     "logic": "So sánh phạm vi của từng phương án: phòng học, trường học hay một thành phố đều quá hẹp so với khái niệm được hỏi.",
+     "quiz": "Vì sao em ở Việt Nam có thể mở một trang web đặt máy chủ ở nước khác?",
+     "answer": "<b>Đáp án B: Internet là mạng liên kết các mạng máy tính trên khắp thế giới.</b><br>Căn cứ: Bài 5 (tr. 20, 22).",
+     "icon": "🌐"
     }
    },
    {
@@ -1484,10 +1520,11 @@
     "ref": "Bài 6 (tr. 23, 24)",
     "bubbles": {
      "book": "Xem SGK Bài 6 (tr. 23, 24)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Trang văn bản đặc biệt tích hợp nhiều dạng dữ liệu khác nhau và chứa các liên kết.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Trang văn bản đặc biệt tích hợp nhiều dạng dữ liệu khác nhau và chứa các liên kết.</b><br>Căn cứ: Bài 6 (tr. 23, 24)."
+     "memory": "Hình dung một trang báo điện tử vừa có chữ, ảnh, đoạn phim, lại có những dòng chữ bấm vào là nhảy sang trang khác.",
+     "logic": "Kiểm tra đủ hai dấu hiệu trong tên gọi “siêu”: nhiều dạng nội dung trên cùng một trang và có đường nối sang trang khác; thiếu một dấu hiệu là chưa đủ.",
+     "quiz": "Một trang chỉ có chữ và ảnh nhưng không bấm chuyển sang trang khác được thì còn thiếu đặc điểm nào?",
+     "answer": "<b>Đáp án B: Trang văn bản đặc biệt tích hợp nhiều dạng dữ liệu khác nhau và chứa các liên kết.</b><br>Căn cứ: Bài 6 (tr. 23, 24).",
+     "icon": "🔗"
     }
    },
    {
@@ -1515,10 +1552,11 @@
     "ref": "Bài 7 (tr. 29, 31)",
     "bubbles": {
      "book": "Xem SGK Bài 7 (tr. 29, 31)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Văn bản, hình ảnh, video.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án D: Văn bản, hình ảnh, video.</b><br>Căn cứ: Bài 7 (tr. 29, 31)."
+     "memory": "Nhớ lúc gõ tên một loài hoa vào ô tìm kiếm: màn hình hiện cả bài viết, các bức ảnh và đoạn phim giới thiệu về loài hoa đó.",
+     "logic": "Loại những phương án có chữ “chỉ” vì chúng thu hẹp kết quả vào một dạng duy nhất, trong khi máy tìm kiếm thường trả về nhiều dạng liên kết.",
+     "quiz": "Khi tìm cách gấp một con hạc giấy, em có thể gặp những dạng kết quả nào trên trang tìm kiếm?",
+     "answer": "<b>Đáp án D: Văn bản, hình ảnh, video.</b><br>Căn cứ: Bài 7 (tr. 29, 31).",
+     "icon": "🔎"
     }
    },
    {
@@ -1546,10 +1584,11 @@
     "ref": "Bài 8 (tr. 33)",
     "bubbles": {
      "book": "Xem SGK Bài 8 (tr. 33)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: khoa123@gmail.com",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: khoa123@gmail.com</b><br>Căn cứ: Bài 8 (tr. 33)."
+     "memory": "Nhớ địa chỉ thư giấy có tên người nhận và nơi nhận tách rõ ràng; địa chỉ thư điện tử cũng gồm tên đăng nhập, một dấu ngăn cách đặc biệt rồi đến địa chỉ máy chủ.",
+     "logic": "Kiểm tra từng địa chỉ theo mẫu ba phần: phần trước dấu ngăn cách, chính dấu ngăn cách và phần máy chủ phía sau; thiếu dấu ngăn cách là sai cấu trúc.",
+     "quiz": "Em hãy tự viết một địa chỉ thư điện tử giả định và chỉ ra phần tên đăng nhập nằm ở đâu.",
+     "answer": "<b>Đáp án B: khoa123@gmail.com</b><br>Căn cứ: Bài 8 (tr. 33).",
+     "icon": "✉️"
     }
    },
    {
@@ -1577,10 +1616,11 @@
     "ref": "Bài 1 (tr. 5)",
     "bubbles": {
      "book": "Xem SGK Bài 1 (tr. 5)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Vật mang tin.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Vật mang tin.</b><br>Căn cứ: Bài 1 (tr. 5)."
+     "memory": "Nhớ cảnh bản tin thời tiết: câu nói về nắng mưa là điều em hiểu, còn chiếc màn hình phát bản tin chỉ là thứ chở điều đó đến tai và mắt em.",
+     "logic": "Phân biệt nội dung được truyền đi với đồ vật dùng để chứa hoặc truyền nội dung; câu hỏi hỏi vai trò của chiếc ti vi, không hỏi điều em biết được.",
+     "quiz": "Trong một cuốn sách in bài thơ, những dòng chữ và cuốn sách lần lượt đóng vai trò gì?",
+     "answer": "<b>Đáp án B: Vật mang tin.</b><br>Căn cứ: Bài 1 (tr. 5).",
+     "icon": "📺"
     }
    },
    {
@@ -1608,10 +1648,11 @@
     "ref": "Bài 3 (tr. 15)",
     "bubbles": {
      "book": "Xem SGK Bài 3 (tr. 15)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Khoảng 700 MB.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án A: Khoảng 700 MB.</b><br>Căn cứ: Bài 3 (tr. 15)."
+     "memory": "Nhớ chiếc đĩa tròn mỏng ngày trước thường chứa một bộ phim chất lượng vừa hoặc vài trăm bài hát nén, dung lượng tính bằng MB chứ chưa tới hàng chục GB.",
+     "logic": "Xếp các mức dung lượng từ nhỏ đến lớn rồi gắn với từng loại đĩa: mức chỉ khoảng một nghìn byte là quá nhỏ, còn các mức GB lớn thuộc loại đĩa hoặc ổ lưu trữ khác.",
+     "quiz": "Một tệp nhạc khoảng 5 MB thì khoảng bao nhiêu tệp như vậy mới lấp đầy một đĩa CD?",
+     "answer": "<b>Đáp án A: Khoảng 700 MB.</b><br>Căn cứ: Bài 3 (tr. 15).",
+     "icon": "💿"
     }
    },
    {
@@ -1639,10 +1680,11 @@
     "ref": "Bài 5 (tr. 22)",
     "bubbles": {
      "book": "Xem SGK Bài 5 (tr. 22)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Học ngoại ngữ trực tuyến và tìm kiếm tài liệu học tập.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Học ngoại ngữ trực tuyến và tìm kiếm tài liệu học tập.</b><br>Căn cứ: Bài 5 (tr. 22)."
+     "memory": "Nhớ cảnh ngồi ở nhà vẫn nghe được bài giảng tiếng Anh từ xa và mở tài liệu ôn tập trên mạng mà không cần đến lớp học trực tiếp.",
+     "logic": "Chỉ chọn việc thật sự cần kết nối mạng để học hoặc tra cứu; các hoạt động vận động, đi lại hay vẽ bằng dụng cụ cầm tay không thể hiện lợi ích được hỏi.",
+     "quiz": "Ngoài học ngoại ngữ, em còn dùng mạng để hỗ trợ việc học nào khác một cách có ích?",
+     "answer": "<b>Đáp án B: Học ngoại ngữ trực tuyến và tìm kiếm tài liệu học tập.</b><br>Căn cứ: Bài 5 (tr. 22).",
+     "icon": "🎧"
     }
    },
    {
@@ -1670,10 +1712,11 @@
     "ref": "Bài 9 (tr. 38)",
     "bubbles": {
      "book": "Xem SGK Bài 9 (tr. 38)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Vào trang web tìm kiếm để tìm tư liệu làm bài tập về nhà.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án C: Vào trang web tìm kiếm để tìm tư liệu làm bài tập về nhà.</b><br>Căn cứ: Bài 9 (tr. 38)."
+     "memory": "Nhớ nguyên tắc qua đường an toàn: việc được khuyến khích là việc giúp em học tập mà không mở cửa cho người lạ, phần mềm lạ hay tin đồn chưa kiểm chứng.",
+     "logic": "Loại các việc chứa dấu hiệu rủi ro như người lạ, không kiểm duyệt hoặc sa đà nhiều giờ; giữ lại việc dùng mạng đúng mục đích học tập.",
+     "quiz": "Khi cần tư liệu cho bài tập, em sẽ chọn nguồn như thế nào để vừa hữu ích vừa an toàn?",
+     "answer": "<b>Đáp án C: Vào trang web tìm kiếm để tìm tư liệu làm bài tập về nhà.</b><br>Căn cứ: Bài 9 (tr. 38).",
+     "icon": "🛡️"
     }
    }
   ],
@@ -1705,10 +1748,11 @@
     ],
     "bubbles": {
      "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
-     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
-     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
-     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
-     "answer": "<b>Đáp án:</b> a) Đúng, b) Đúng, c) Đúng, d) Sai"
+     "memory": "Nhớ chuyến đi tìm hiểu Địa lí của Lan theo từng bước: mở chương trình duyệt web, vào một trang web, rồi gõ cụm từ cần tìm vào máy tìm kiếm. Riêng dấu ngoặc kép giống chiếc vòng khoanh chặt một cụm từ nguyên vẹn.",
+     "logic": "Xét từng ý riêng: hai ý đầu về trình duyệt và trang mở đầu, ý thứ ba về cụm từ em cung cấp, ý cuối so sánh độ rộng kết quả khi khoanh chặt cụm từ với khi để các từ rời nhau.",
+     "quiz": "Nếu em tìm đúng tên một bài hát, việc đặt cả tên bài trong dấu ngoặc kép giúp kết quả thay đổi ra sao?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Đúng, c) Đúng, d) Sai",
+     "icon": "🗺️"
     }
    },
    {
@@ -1738,10 +1782,11 @@
     ],
     "bubbles": {
      "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
-     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
-     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
-     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
-     "answer": "<b>Đáp án:</b> a) Đúng, b) Sai, c) Đúng, d) Đúng"
+     "memory": "Nhớ hộp thư lớp học như chiếc cặp có khóa: gửi được cho nhiều người và đính kèm tệp, nhưng dùng máy chung xong phải khóa lại, mật khẩu phải khó đoán và tin nhắn lạ phải kiểm chứng ngoài mạng.",
+     "logic": "Đánh giá từng ý theo thói quen an toàn: ý nào khiến tài khoản còn mở cho người sau dùng là đáng ngờ; các ý còn lại kiểm tra xem có giúp bảo vệ thư và thông tin cá nhân không.",
+     "quiz": "Sau khi kiểm tra thư trên máy tính ở thư viện, em cần làm gì trước khi rời khỏi chỗ ngồi?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Sai, c) Đúng, d) Đúng",
+     "icon": "🔐"
     }
    }
   ],
@@ -1758,10 +1803,11 @@
     "ref": "Bài 4 (tr. 18)",
     "bubbles": {
      "book": "Xem SGK Bài 4 (tr. 18)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: Các thiết bị đầu cuối (hoặc thiết bị đầu cuối)",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: Các thiết bị đầu cuối (hoặc thiết bị đầu cuối)</b><br>Căn cứ: Bài 4 (tr. 18)."
+     "memory": "Hình dung sơ đồ mạng như một cây: ở các đầu nhánh là những máy và thiết bị em trực tiếp sử dụng để gửi, nhận hoặc in thông tin.",
+     "logic": "Loại các thiết bị chỉ làm nhiệm vụ nối đường truyền ở giữa; câu hỏi hỏi tên gọi chung của nhóm thiết bị nằm ở điểm cuối nơi người dùng làm việc.",
+     "quiz": "Trong sơ đồ mạng của phòng thực hành, chiếc máy quét và máy in thuộc nhóm thiết bị nào?",
+     "answer": "<b>Đáp án: Các thiết bị đầu cuối (hoặc thiết bị đầu cuối)</b><br>Căn cứ: Bài 4 (tr. 18).",
+     "icon": "🖨️"
     }
    },
    {
@@ -1776,10 +1822,11 @@
     "ref": "Bài 8 (tr. 33)",
     "bubbles": {
      "book": "Xem SGK Bài 8 (tr. 33)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: Kí tự @ (a còng)",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: Kí tự @ (a còng)</b><br>Căn cứ: Bài 8 (tr. 33)."
+     "memory": "Nhớ địa chỉ thư điện tử như hai ô được nối bằng một dấu đặc biệt trông giống chữ a có vòng xoắn bao quanh.",
+     "logic": "Viết thử mẫu địa chỉ gồm tên đăng nhập rồi đến máy chủ; kí tự bắt buộc là dấu nằm chính giữa hai phần đó, không phải dấu chấm trong tên máy chủ.",
+     "quiz": "Nếu thiếu dấu ngăn cách đặc biệt ở giữa, địa chỉ thư điện tử có còn đúng cấu trúc không? Vì sao?",
+     "answer": "<b>Đáp án: Kí tự @ (a còng)</b><br>Căn cứ: Bài 8 (tr. 33).",
+     "icon": "📮"
     }
    },
    {
@@ -1794,10 +1841,11 @@
     "ref": "Bài 2 (tr. 9)",
     "bubbles": {
      "book": "Xem SGK Bài 2 (tr. 9)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: Xử lí thông tin",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: Xử lí thông tin</b><br>Căn cứ: Bài 2 (tr. 9)."
+     "memory": "Nhớ bốn chặng: nhận số liệu vào đầu, cất giữ, biến đổi bằng phép tính, rồi nói kết quả cho người khác. Tính nhẩm nằm ở chặng biến đổi.",
+     "logic": "Tự hỏi em đang tiếp nhận điều mới, ghi nhớ, biến đổi điều đã biết hay truyền đi; phép tính tạo ra kết quả mới từ các số đã có.",
+     "quiz": "Khi em cộng điểm ba môn để biết điểm trung bình, em đang thực hiện hoạt động nào?",
+     "answer": "<b>Đáp án: Xử lí thông tin</b><br>Căn cứ: Bài 2 (tr. 9).",
+     "icon": "🧮"
     }
    },
    {
@@ -1815,10 +1863,11 @@
     "ref": "Bài 3 (tr. 15)",
     "bubbles": {
      "book": "Xem SGK Bài 3 (tr. 15)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: 2 tệp video (vì 2 × 2 GB = 4 GB < 4,7 GB)",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: 2 tệp video (vì 2 × 2 GB = 4 GB &lt; 4,7 GB)</b><br>Căn cứ: Bài 3 (tr. 15)."
+     "memory": "Hình dung chiếc đĩa như một chiếc hộp có sức chứa cố định, còn mỗi tệp phim là một món đồ có kích thước bằng nhau đặt vào hộp.",
+     "logic": "Lấy dung lượng đĩa chia cho dung lượng một tệp, rồi chỉ lấy phần nguyên vì không thể lưu trọn thêm một tệp khi phần còn lại không đủ chỗ.",
+     "quiz": "Một thẻ nhớ 8 GB chứa được tối đa bao nhiêu tệp phim 3 GB nếu mỗi tệp phải lưu trọn vẹn?",
+     "answer": "<b>Đáp án: 2 tệp video (vì 2 × 2 GB = 4 GB &lt; 4,7 GB)</b><br>Căn cứ: Bài 3 (tr. 15).",
+     "icon": "🎬"
     }
    }
   ],
@@ -1829,10 +1878,11 @@
     "rubric": "<b>Hướng dẫn chấm:</b><br>a) - Dữ liệu: Những số và chữ viết trên bảng (&quot;Đảo Cò, xuồng máy, 40 000đ, 35 phút&quot;). Vật mang tin: Tấm bảng.<br>0,50<br>b) - Không đem lại thông tin đầy đủ. Vì sự hiểu biết mà thông tin đem lại phụ thuộc vào người tiếp nhận thông tin đó (nếu không hiểu ngôn ngữ thì dữ liệu không đem lại thông tin).<br>0,50",
     "bubbles": {
      "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
-     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
-     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
-     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
-     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Dữ liệu: Những số và chữ viết trên bảng (&quot;Đảo Cò, xuồng máy, 40 000đ, 35 phút&quot;). Vật mang tin: Tấm bảng.<br>0,50<br>b) - Không đem lại thông tin đầy đủ. Vì sự hiểu biết mà thông tin đem lại phụ thuộc vào người tiếp nhận thông tin đó (nếu không hiểu ngôn ngữ thì dữ liệu không đem lại thông tin).<br>0,50"
+     "memory": "Nhớ tấm bảng ở bến thuyền: chữ và số viết trên mặt bảng là thứ được ghi lại, còn mặt gỗ là thứ chở chúng đến mắt du khách. Người không đọc được tiếng Việt vẫn nhìn thấy kí hiệu nhưng khó hiểu trọn ý nghĩa.",
+     "logic": "Trả lời tách hai ý: ý a chỉ rõ phần ghi trên bảng và vật chứa phần ghi đó; ý b xét người nhận có hiểu ngôn ngữ hay không rồi mới kết luận về điều họ thu nhận được.",
+     "quiz": "Một biển báo chỉ vẽ hình con thuyền và đồng hồ có thể giúp du khách nước ngoài hiểu thêm điều gì so với biển toàn chữ?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Dữ liệu: Những số và chữ viết trên bảng (&quot;Đảo Cò, xuồng máy, 40 000đ, 35 phút&quot;). Vật mang tin: Tấm bảng.<br>0,50<br>b) - Không đem lại thông tin đầy đủ. Vì sự hiểu biết mà thông tin đem lại phụ thuộc vào người tiếp nhận thông tin đó (nếu không hiểu ngôn ngữ thì dữ liệu không đem lại thông tin).<br>0,50",
+     "icon": "🪧"
     }
    },
    {
@@ -1841,10 +1891,11 @@
     "rubric": "<b>Hướng dẫn chấm:</b><br>a) Nguy cơ thông tin và tài khoản cá nhân bị người khác lợi dụng sử dụng với mục đích xấu, gây ảnh hưởng đến uy tín, danh dự và an toàn của cá nhân/tập thể.<br>0,50<br>b) Nêu đúng 4 quy tắc và giải thích đúng trọng tâm (0,375đ/quy tắc): (1) Giữ an toàn: bảo mật thông tin cá nhân, gia đình; (2) Không gặp gỡ: không tự ý gặp người chỉ quen qua mạng; (3) Đừng chấp nhận: chỉ mở thư/tin nhắn từ người quen biết; (4) Kiểm tra độ tin cậy: tìm nguồn uy tín, kiểm duyệt; (5) Hãy nói ra: chia sẻ với thầy cô, bố mẹ khi bị đe doạ/lừa đảo.<br>1,50",
     "bubbles": {
      "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
-     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
-     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
-     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
-     "answer": "<b>Hướng dẫn chấm:</b><br>a) Nguy cơ thông tin và tài khoản cá nhân bị người khác lợi dụng sử dụng với mục đích xấu, gây ảnh hưởng đến uy tín, danh dự và an toàn của cá nhân/tập thể.<br>0,50<br>b) Nêu đúng 4 quy tắc và giải thích đúng trọng tâm (0,375đ/quy tắc): (1) Giữ an toàn: bảo mật thông tin cá nhân, gia đình; (2) Không gặp gỡ: không tự ý gặp người chỉ quen qua mạng; (3) Đừng chấp nhận: chỉ mở thư/tin nhắn từ người quen biết; (4) Kiểm tra độ tin cậy: tìm nguồn uy tín, kiểm duyệt; (5) Hãy nói ra: chia sẻ với thầy cô, bố mẹ khi bị đe doạ/lừa đảo.<br>1,50"
+     "memory": "Nhớ tài khoản còn đăng nhập trên máy chung giống cánh cửa nhà chưa khóa: người khác có thể bước vào và mạo danh chủ tài khoản. Năm quy tắc an toàn là năm chiếc khóa em cần nhớ tên và tác dụng.",
+     "logic": "Ý a nêu nguy cơ bị lợi dụng tài khoản và hậu quả với uy tín, an toàn của cá nhân hoặc tập thể. Ý b chọn bốn quy tắc đã cho trong đề, mỗi quy tắc viết một câu giải thích việc cần làm, không chỉ chép lại tên quy tắc.",
+     "quiz": "Nếu nhận được tin nhắn xin mật khẩu từ một tài khoản mang tên bạn cùng lớp, em sẽ kiểm tra và xử lí thế nào?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) Nguy cơ thông tin và tài khoản cá nhân bị người khác lợi dụng sử dụng với mục đích xấu, gây ảnh hưởng đến uy tín, danh dự và an toàn của cá nhân/tập thể.<br>0,50<br>b) Nêu đúng 4 quy tắc và giải thích đúng trọng tâm (0,375đ/quy tắc): (1) Giữ an toàn: bảo mật thông tin cá nhân, gia đình; (2) Không gặp gỡ: không tự ý gặp người chỉ quen qua mạng; (3) Đừng chấp nhận: chỉ mở thư/tin nhắn từ người quen biết; (4) Kiểm tra độ tin cậy: tìm nguồn uy tín, kiểm duyệt; (5) Hãy nói ra: chia sẻ với thầy cô, bố mẹ khi bị đe doạ/lừa đảo.<br>1,50",
+     "icon": "🚪"
     }
    }
   ]
@@ -1877,10 +1928,11 @@
     "ref": "Bài 1 (tr. 6)",
     "bubbles": {
      "book": "Xem SGK Bài 1 (tr. 6)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Dưới dạng các con số, văn bản, hình ảnh và âm thanh.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Dưới dạng các con số, văn bản, hình ảnh và âm thanh.</b><br>Căn cứ: Bài 1 (tr. 6)."
+     "memory": "Hãy tưởng tượng một chiếc hộp đựng những thứ em ghi lại được: một điểm số trên bảng, một dòng chữ trong vở, một bức tranh và tiếng trống trường thu âm. Dữ liệu không bị nhốt trong một kiểu duy nhất.",
+     "logic": "Để ý các phương án có chữ “chỉ”: chúng thu hẹp dữ liệu vào một dạng. Hãy chọn phương án bao quát được nhiều cách ghi lại khác nhau mà em vẫn gặp hằng ngày.",
+     "quiz": "Một tấm ảnh chụp bảng thông báo của trường và một đoạn ghi âm bài hát có cùng được xem là dữ liệu không? Vì sao?",
+     "answer": "<b>Đáp án B: Dưới dạng các con số, văn bản, hình ảnh và âm thanh.</b><br>Căn cứ: Bài 1 (tr. 6).",
+     "icon": "🗂️"
     }
    },
    {
@@ -1908,10 +1960,11 @@
     "ref": "Bài 2 (tr. 10)",
     "bubbles": {
      "book": "Xem SGK Bài 2 (tr. 10)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Bộ nhớ.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án C: Bộ nhớ.</b><br>Căn cứ: Bài 2 (tr. 10)."
+     "memory": "Hãy hình dung máy tính như một người làm việc: có bộ phận nhận việc vào, có bộ phận suy nghĩ tính toán, có bộ phận đưa kết quả ra, và còn một “ngăn tủ” để cất giữ tài liệu lâu dài.",
+     "logic": "Gạch bỏ bộ phận chuyên đưa thông tin vào, bộ phận chuyên tính toán và bộ phận chuyên đưa kết quả ra. Câu hỏi hỏi nơi cất giữ, nên hãy tìm bộ phận còn lại gắn với việc chứa đựng.",
+     "quiz": "Khi em tắt máy rồi mở lại mà bài văn hôm qua vẫn còn, phần nào trong máy đã giữ bài văn đó giúp em?",
+     "answer": "<b>Đáp án C: Bộ nhớ.</b><br>Căn cứ: Bài 2 (tr. 10).",
+     "icon": "💾"
     }
    },
    {
@@ -1939,10 +1992,11 @@
     "ref": "Bài 3 (tr. 12, 14)",
     "bubbles": {
      "book": "Xem SGK Bài 3 (tr. 12, 14)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Hai kí hiệu 0 và 1.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án A: Hai kí hiệu 0 và 1.</b><br>Căn cứ: Bài 3 (tr. 12, 14)."
+     "memory": "Máy tính giống một dãy công tắc điện rất nhỏ: mỗi công tắc chỉ ở một trong hai trạng thái, tắt hoặc bật. Xếp nhiều công tắc cạnh nhau, máy tạo được rất nhiều tổ hợp khác nhau để biểu diễn số và kí tự.",
+     "logic": "Loại các phương án dùng nhiều kí hiệu như cả dãy chữ số hay cả bảng chữ cái. Hãy tìm phương án chỉ gồm đúng hai kí hiệu đối lập nhau, ứng với hai trạng thái của công tắc.",
+     "quiz": "Nếu một bóng đèn chỉ có tắt và sáng, hai bóng đèn xếp cạnh nhau tạo được mấy tổ hợp trạng thái khác nhau?",
+     "answer": "<b>Đáp án A: Hai kí hiệu 0 và 1.</b><br>Căn cứ: Bài 3 (tr. 12, 14).",
+     "icon": "🎚️"
     }
    },
    {
@@ -1970,10 +2024,11 @@
     "ref": "Bài 4 (tr. 17)",
     "bubbles": {
      "book": "Xem SGK Bài 4 (tr. 17)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Giúp trao đổi thông tin, chia sẻ dữ liệu và dùng chung các thiết bị trên mạng.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Giúp trao đổi thông tin, chia sẻ dữ liệu và dùng chung các thiết bị trên mạng.</b><br>Căn cứ: Bài 4 (tr. 17)."
+     "memory": "Hãy nhớ cảnh phòng máy ở trường: nhiều máy cùng in được ra một máy in, bạn này gửi tệp sang máy bạn kia mà không cần chép vào USB. Đó là sức mạnh khi các máy được nối với nhau.",
+     "logic": "Loại các phương án nói máy tự mạnh lên, tự hết cần điện hoặc tự sửa hỏng hóc. Hãy tìm lợi ích chỉ xuất hiện khi nhiều máy liên lạc và dùng chung tài nguyên với nhau.",
+     "quiz": "Nếu lớp em có một máy in duy nhất nhưng 20 máy tính đều in được, điều đó nhờ vào điều gì?",
+     "answer": "<b>Đáp án B: Giúp trao đổi thông tin, chia sẻ dữ liệu và dùng chung các thiết bị trên mạng.</b><br>Căn cứ: Bài 4 (tr. 17).",
+     "icon": "🖨️"
     }
    },
    {
@@ -2001,10 +2056,11 @@
     "ref": "Bài 5 (tr. 20)",
     "bubbles": {
      "book": "Xem SGK Bài 5 (tr. 20)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: ISP.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án C: ISP.</b><br>Căn cứ: Bài 5 (tr. 20)."
+     "memory": "Muốn có Internet ở nhà, gia đình phải đăng kí với một công ty chuyên cung cấp đường truyền, giống như đăng kí điện, nước với đơn vị phụ trách. Cụm viết tắt trong câu hỏi chính là tên gọi của đơn vị đó.",
+     "logic": "Ba phương án còn lại lần lượt gợi tới trang web, bộ xử lí trong máy và đĩa lưu trữ. Hãy loại chúng và giữ lại cụm viết tắt gắn với đơn vị cung cấp dịch vụ.",
+     "quiz": "Khi nhà em mất mạng, bố mẹ thường gọi điện cho ai để hỏi: người bán máy tính hay đơn vị đang cung cấp đường truyền?",
+     "answer": "<b>Đáp án C: ISP.</b><br>Căn cứ: Bài 5 (tr. 20).",
+     "icon": "🏢"
     }
    },
    {
@@ -2032,10 +2088,11 @@
     "ref": "Bài 6 (tr. 24)",
     "bubbles": {
      "book": "Xem SGK Bài 6 (tr. 24)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Hình bàn tay.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án C: Hình bàn tay.</b><br>Căn cứ: Bài 6 (tr. 24)."
+     "memory": "Khi rê chuột trên trang web, con trỏ thường là mũi tên; nhưng khi chạm vào một dòng chữ bấm được, nó đổi dáng như đang ra hiệu “bấm vào đây đi”. Hãy nhớ lại lần em bấm vào một tiêu đề bài báo.",
+     "logic": "Đồng hồ cát thường báo máy đang bận, mũi tên hai chiều gợi việc kéo giãn, dấu cộng gợi việc chọn vùng. Hãy chọn hình gợi cảm giác một ngón tay sắp nhấn chuột.",
+     "quiz": "Trên một trang web, làm sao em biết dòng chữ nào bấm vào được mà không cần bấm thử, chỉ cần rê chuột qua?",
+     "answer": "<b>Đáp án C: Hình bàn tay.</b><br>Căn cứ: Bài 6 (tr. 24).",
+     "icon": "🖱️"
     }
    },
    {
@@ -2063,10 +2120,11 @@
     "ref": "Bài 7 (tr. 28)",
     "bubbles": {
      "book": "Xem SGK Bài 7 (tr. 28)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: www.google.com",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án A: www.google.com</b><br>Căn cứ: Bài 7 (tr. 28)."
+     "memory": "Có những trang web chỉ chứa nội dung của riêng chúng, như trang xem truyền hình hay trang dự báo thời tiết. Lại có trang giống một “người chỉ đường”: em gõ từ khoá, nó đưa ra danh sách nhiều trang khác để em chọn.",
+     "logic": "Xét từng địa chỉ: trang nào chỉ phát chương trình, trang nào chỉ báo thời tiết, trang nào là bách khoa toàn thư. Phương án còn lại là nơi em nhập từ khoá để tìm khắp Internet.",
+     "quiz": "Muốn tìm nhiều trang web cùng nói về “cách trồng cây đậu” mà chưa biết địa chỉ nào, em sẽ vào loại trang nào trước?",
+     "answer": "<b>Đáp án A: www.google.com</b><br>Căn cứ: Bài 7 (tr. 28).",
+     "icon": "🔎"
     }
    },
    {
@@ -2094,10 +2152,11 @@
     "ref": "Bài 8 (tr. 33)",
     "bubbles": {
      "book": "Xem SGK Bài 8 (tr. 33)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Phải có kết nối mạng mới sử dụng được.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án D: Phải có kết nối mạng mới sử dụng được.</b><br>Căn cứ: Bài 8 (tr. 33)."
+     "memory": "Thư điện tử giống một người đưa thư siêu nhanh và gần như không tốn tiền, còn gửi kèm được cả ảnh và tệp. Nhưng người đưa thư này chỉ chạy được khi có “đường” để đi.",
+     "logic": "Câu hỏi hỏi điều KHÔNG phải ưu điểm, nên hãy tìm phương án nói về một điều kiện gây bất tiện thay vì một lợi thế. Ba phương án còn lại đều là điểm tốt của thư điện tử.",
+     "quiz": "Nếu nhà em mất mạng cả buổi tối, em có mở được hộp thư điện tử để đọc thư mới không? Điều đó cho thấy hạn chế nào?",
+     "answer": "<b>Đáp án D: Phải có kết nối mạng mới sử dụng được.</b><br>Căn cứ: Bài 8 (tr. 33).",
+     "icon": "📧"
     }
    },
    {
@@ -2125,10 +2184,11 @@
     "ref": "Bài 1 (tr. 6)",
     "bubbles": {
      "book": "Xem SGK Bài 1 (tr. 6)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Thông tin có khả năng làm thay đổi hành động của con người.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án A: Thông tin có khả năng làm thay đổi hành động của con người.</b><br>Căn cứ: Bài 1 (tr. 6)."
+     "memory": "Hãy so sánh hai khoảnh khắc của An: trước khi nghe mẹ nói, An định đi tay không; sau khi nghe, An quay vào lấy ô. Điều mẹ nói đã làm An quyết định khác đi.",
+     "logic": "Loại các phương án phủ nhận ảnh hưởng của điều An nghe được hoặc thu hẹp nó vào sách vở, hình ảnh. Hãy chọn phương án nói đúng mối liên hệ giữa điều An biết và việc An làm ngay sau đó.",
+     "quiz": "Nghe tin “chiều nay lớp nghỉ học”, em ở nhà thay vì đến trường. Ví dụ này giống tình huống của An ở điểm nào?",
+     "answer": "<b>Đáp án A: Thông tin có khả năng làm thay đổi hành động của con người.</b><br>Căn cứ: Bài 1 (tr. 6).",
+     "icon": "☔"
     }
    },
    {
@@ -2156,10 +2216,11 @@
     "ref": "Bài 3 (tr. 14)",
     "bubbles": {
      "book": "Xem SGK Bài 3 (tr. 14)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: 1024 GB.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án C: 1024 GB.</b><br>Căn cứ: Bài 3 (tr. 14)."
+     "memory": "Các đơn vị đo dung lượng xếp thành bậc thang: bit, byte, KB, MB, GB rồi TB. Trong bảng của sách, mỗi bậc lên cao gấp bậc dưới một con số cố định lớn hơn một nghìn một chút, không phải đúng một nghìn tròn.",
+     "logic": "Trước hết loại phương án còn ghi MB vì câu hỏi yêu cầu đổi sang GB. Sau đó phân biệt số ước lượng tròn nghìn với con số chính xác trong bảng đơn vị của sách.",
+     "quiz": "Theo bậc thang đơn vị, 1 GB gấp bao nhiêu lần 1 MB trong bảng của sách: một nghìn tròn hay hơn một nghìn một chút?",
+     "answer": "<b>Đáp án C: 1024 GB.</b><br>Căn cứ: Bài 3 (tr. 14).",
+     "icon": "📏"
     }
    },
    {
@@ -2187,10 +2248,11 @@
     "ref": "Bài 5 (tr. 21)",
     "bubbles": {
      "book": "Xem SGK Bài 5 (tr. 21)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Internet là mạng máy tính công cộng toàn cầu, không thuộc sở hữu hay do bất kì một tổ chức hoặc cá nhân nào điều hành.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Internet là mạng máy tính công cộng toàn cầu, không thuộc sở hữu hay do bất kì một tổ chức hoặc cá nhân nào điều hành.</b><br>Căn cứ: Bài 5 (tr. 21)."
+     "memory": "Hãy hình dung Internet như một mạng lưới đường đi nối khắp thế giới, do rất nhiều tổ chức và cá nhân cùng góp phần xây dựng, chứ không phải sân nhà của riêng một công ty nào.",
+     "logic": "Loại phương án gán Internet cho một chủ duy nhất và phương án bắt mọi người trả phí cho một chủ chung. Cũng loại phương án nói về tài khoản cá nhân vì nó không giải thích đúng cụm từ trong câu hỏi.",
+     "quiz": "Vì sao không một công ty nào có thể tự ý tắt toàn bộ Internet trên thế giới?",
+     "answer": "<b>Đáp án B: Internet là mạng máy tính công cộng toàn cầu, không thuộc sở hữu hay do bất kì một tổ chức hoặc cá nhân nào điều hành.</b><br>Căn cứ: Bài 5 (tr. 21).",
+     "icon": "🌐"
     }
    },
    {
@@ -2218,10 +2280,11 @@
     "ref": "Bài 9 (tr. 39, 40, 41)",
     "bubbles": {
      "book": "Xem SGK Bài 9 (tr. 39, 40, 41)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Đăng tải công khai số điện thoại và địa chỉ nhà riêng lên mạng xã hội cho người lạ biết.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Đăng tải công khai số điện thoại và địa chỉ nhà riêng lên mạng xã hội cho người lạ biết.</b><br>Căn cứ: Bài 9 (tr. 39, 40, 41)."
+     "memory": "Chia sẻ bài học cho bạn cùng lớp thì khác hẳn việc phơi bày những thông tin giúp người lạ tìm đúng đến nhà mình hoặc liên lạc trực tiếp với mình. Thông tin càng riêng tư, càng không nên đăng công khai.",
+     "logic": "Xét từng hành vi: hành vi nào chỉ trao đổi bài vở với người quen, hành vi nào lấy thông tin từ nguồn chính thống, hành vi nào đưa thông tin riêng tư ra cho người lạ. Câu hỏi tìm hành vi nguy hiểm nhất.",
+     "quiz": "Trong các thông tin sau: tên trường, ảnh bài thuyết trình, địa chỉ nhà riêng, thông tin nào em tuyệt đối không đăng công khai? Vì sao?",
+     "answer": "<b>Đáp án B: Đăng tải công khai số điện thoại và địa chỉ nhà riêng lên mạng xã hội cho người lạ biết.</b><br>Căn cứ: Bài 9 (tr. 39, 40, 41).",
+     "icon": "📍"
     }
    }
   ],
@@ -2253,10 +2316,11 @@
     ],
     "bubbles": {
      "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
-     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
-     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
-     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
-     "answer": "<b>Đáp án:</b> a) Đúng, b) Đúng, c) Đúng, d) Sai"
+     "memory": "Hoa đang dùng ba thứ khác nhau: một phần mềm để mở trang web, một trang dự báo thời tiết và một trang để gõ từ khoá tìm kiếm. Đừng trộn lẫn vai trò của chúng với nhau.",
+     "logic": "Xét từng ý riêng: ý a hỏi loại phần mềm, ý b hỏi nút ngôi sao trên thanh công cụ, ý c hỏi vai trò của trang tìm kiếm, ý d có chữ “bắt buộc” nên hãy kiểm tra xem dưới ô tìm kiếm có sẵn các thẻ lọc loại kết quả hay không.",
+     "quiz": "Khi tìm bài hát thiếu nhi, em muốn chỉ xem video thì bấm vào thẻ lọc nào dưới ô tìm kiếm?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Đúng, c) Đúng, d) Sai",
+     "icon": "🦊"
     }
    },
    {
@@ -2286,10 +2350,11 @@
     ],
     "bubbles": {
      "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
-     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
-     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
-     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
-     "answer": "<b>Đáp án:</b> a) Đúng, b) Sai, c) Đúng, d) Đúng"
+     "memory": "Địa chỉ thư điện tử giống địa chỉ nhà trên phong bì: phần trước dấu @ là tên em tự chọn, phần sau là tên nhà cung cấp dịch vụ. Còn thư hứa tặng chuyến đi miễn phí từ người lạ thì giống tờ rơi trúng thưởng đáng ngờ ngoài cổng trường.",
+     "logic": "Ý a xét phần trước dấu @, ý b hãy nghĩ xem hai người có dùng chung một địa chỉ nhà hoàn toàn giống nhau được không, ý c và d xét nguy cơ lừa đảo và cách xử lí thư đáng ngờ. Chữ “không cần” và “có thể dùng chung” là chỗ cần kiểm tra kĩ.",
+     "quiz": "Nếu hai bạn cùng lớp đều muốn đặt tên đăng nhập giống hệt nhau cho cùng một dịch vụ thư, hệ thống có cho phép không? Vì sao?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Sai, c) Đúng, d) Đúng",
+     "icon": "✈️"
     }
    }
   ],
@@ -2305,10 +2370,11 @@
     "ref": "Bài 4 (tr. 19)",
     "bubbles": {
      "book": "Xem SGK Bài 4 (tr. 19)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: Wifi (hoặc Bluetooth)",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: Wifi (hoặc Bluetooth)</b><br>Căn cứ: Bài 4 (tr. 19)."
+     "memory": "Điện thoại của bố mẹ vào mạng trong nhà mà không cắm dây nào vào máy, vì sóng vô tuyến đang truyền dữ liệu trong không khí. Kiểu kết nối không dây này có một tên gọi rất quen thuộc, thường thấy in trên bộ phát mạng.",
+     "logic": "Câu hỏi nhấn mạnh “không nhìn thấy” và “sóng vô tuyến”, nên loại mọi đáp án là dây cáp. Hãy nhớ tên công nghệ không dây phổ biến nhất dùng để nối điện thoại, máy tính xách tay vào mạng.",
+     "quiz": "Khi em nối tai nghe không dây với điện thoại mà không cần dây, sóng vô tuyến đang giúp hai thiết bị làm gì?",
+     "answer": "<b>Đáp án: Wifi (hoặc Bluetooth)</b><br>Căn cứ: Bài 4 (tr. 19).",
+     "icon": "📶"
     }
    },
    {
@@ -2323,10 +2389,11 @@
     "ref": "Bài 8 (tr. 35, 36)",
     "bubbles": {
      "book": "Xem SGK Bài 8 (tr. 35, 36)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: Biểu tượng chiếc kẹp giấy (Đính kèm)",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: Biểu tượng chiếc kẹp giấy (Đính kèm)</b><br>Căn cứ: Bài 8 (tr. 35, 36)."
+     "memory": "Gửi thư giấy kèm một tấm ảnh, em thường dùng một vật nhỏ để giữ ảnh dính vào lá thư cho khỏi rơi. Nút đính kèm tệp trong thư điện tử cũng mượn hình ảnh của vật đó.",
+     "logic": "Hãy nhớ lại màn hình soạn thư: các nút định dạng chữ, chèn biểu tượng cảm xúc và nút gửi kèm tệp nằm ở những vị trí khác nhau. Tìm nút có hình vật dùng để kẹp giấy tờ lại với nhau.",
+     "quiz": "Muốn gửi kèm bài tập dạng tệp văn bản cho thầy cô qua thư điện tử, em bấm nút nào trước khi bấm Gửi?",
+     "answer": "<b>Đáp án: Biểu tượng chiếc kẹp giấy (Đính kèm)</b><br>Căn cứ: Bài 8 (tr. 35, 36).",
+     "icon": "📩"
     }
    },
    {
@@ -2341,10 +2408,11 @@
     "ref": "Bài 2 (tr. 9)",
     "bubbles": {
      "book": "Xem SGK Bài 2 (tr. 9)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: Thu nhận thông tin",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: Thu nhận thông tin</b><br>Căn cứ: Bài 2 (tr. 9)."
+     "memory": "Ngồi nghe đài, tai em đang tiếp nhận tiếng nói và bài hát từ bên ngoài đưa vào, giống như mắt nhìn bảng hay tay sờ vật để biết nóng lạnh. Đây là bước đầu tiên trong bốn hoạt động xử lí thông tin.",
+     "logic": "Phân biệt bốn hoạt động: lấy thông tin từ bên ngoài vào, cất giữ lại, suy nghĩ biến đổi và gửi đi cho người khác. Việc nghe đài chỉ mới là bước đưa thông tin vào qua giác quan.",
+     "quiz": "Em đọc thông báo trên bảng tin của trường thì thuộc hoạt động nào trong bốn hoạt động xử lí thông tin?",
+     "answer": "<b>Đáp án: Thu nhận thông tin</b><br>Căn cứ: Bài 2 (tr. 9).",
+     "icon": "📻"
     }
    },
    {
@@ -2370,10 +2438,11 @@
     "ref": "Bài 3 (tr. 14, 15)",
     "bubbles": {
      "book": "Xem SGK Bài 3 (tr. 14, 15)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: Khoảng 2000 tệp (8×1000 : 4) hoặc 2048 tệp (8×1024 : 4)",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: Khoảng 2000 tệp (8×1000 : 4) hoặc 2048 tệp (8×1024 : 4)</b><br>Căn cứ: Bài 3 (tr. 14, 15)."
+     "memory": "Bài toán giống việc xếp các hộp nhỏ vào một thùng lớn: trước hết đổi dung lượng thùng sang cùng đơn vị với hộp, rồi chia đều. Thẻ nhớ đo bằng GB còn mỗi tệp đo bằng MB nên chưa chia ngay được.",
+     "logic": "Bước một: đổi 8 GB sang MB theo ước lượng đề cho. Bước hai: lấy số MB vừa đổi chia cho dung lượng một tệp. Nhớ ghi đơn vị “tệp” sau kết quả và để ý chữ “tối đa”.",
+     "quiz": "Một USB 4 GB, mỗi bài hát 4 MB, ước lượng chứa được bao nhiêu bài hát? Em đổi đơn vị thế nào trước khi chia?",
+     "answer": "<b>Đáp án: Khoảng 2000 tệp (8×1000 : 4) hoặc 2048 tệp (8×1024 : 4)</b><br>Căn cứ: Bài 3 (tr. 14, 15).",
+     "icon": "🧮"
     }
    }
   ],
@@ -2384,10 +2453,11 @@
     "rubric": "<b>Hướng dẫn chấm:</b><br>a) - Trong 4 tháng trên, Huế ít mưa nhất vào tháng 3 (34,1 mm). Câu trả lời này là thông tin (vì đem lại hiểu biết cho con người).<br>0,50<br>b) - Có ảnh hưởng. Vì thông tin đúng giúp con người đưa ra lựa chọn tốt nhất (nên chọn đi du lịch Huế vào tháng ít mưa như tháng 3 để thuận lợi di chuyển, tham quan).<br>0,50",
     "bubbles": {
      "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
-     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
-     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
-     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
-     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Trong 4 tháng trên, Huế ít mưa nhất vào tháng 3 (34,1 mm). Câu trả lời này là thông tin (vì đem lại hiểu biết cho con người).<br>0,50<br>b) - Có ảnh hưởng. Vì thông tin đúng giúp con người đưa ra lựa chọn tốt nhất (nên chọn đi du lịch Huế vào tháng ít mưa như tháng 3 để thuận lợi di chuyển, tham quan).<br>0,50"
+     "memory": "Bốn con số lượng mưa giống bốn vạch đo trên thước: muốn biết tháng nào ít mưa nhất, em chỉ cần so sánh và tìm con số nhỏ nhất. Câu trả lời em rút ra sau khi so sánh đã mang một ý nghĩa rõ ràng cho người đọc.",
+     "logic": "Ý a làm hai việc: so sánh bốn số để tìm tháng ít mưa nhất, rồi xét câu trả lời đó là con số ghi chép đơn thuần hay đã đem lại hiểu biết. Ý b nối hiểu biết ấy với quyết định chọn thời gian đi chơi sao cho ít gặp mưa.",
+     "quiz": "Nếu bảng cho biết tháng 12 mưa nhiều nhất ở Huế, em có chọn đi Huế vào tháng 12 không? Điều đó cho thấy thông tin giúp em làm gì?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Trong 4 tháng trên, Huế ít mưa nhất vào tháng 3 (34,1 mm). Câu trả lời này là thông tin (vì đem lại hiểu biết cho con người).<br>0,50<br>b) - Có ảnh hưởng. Vì thông tin đúng giúp con người đưa ra lựa chọn tốt nhất (nên chọn đi du lịch Huế vào tháng ít mưa như tháng 3 để thuận lợi di chuyển, tham quan).<br>0,50",
+     "icon": "🌧️"
     }
    },
    {
@@ -2396,10 +2466,11 @@
     "rubric": "<b>Hướng dẫn chấm:</b><br>a) Không nên cho thông tin cá nhân và không được tự ý một mình đi gặp người chỉ quen qua mạng. Vì đặc điểm của Internet là tính ẩn danh, có thể gặp phải kẻ xấu lừa đảo, dụ dỗ hoặc gây nguy hiểm.<br>0,50<br>b) Nêu đúng 4 biện pháp (0,375đ/ý): (1) Chỉ chia sẻ thông tin cá nhân cho người biết rõ và tin tưởng ở thế giới thực khi cần thiết; (2) Không kết bạn, nhắn tin với người lạ và từ chối lời mời vào hội nhóm không rõ nguồn gốc; (3) Đặt mật khẩu mạnh và đăng xuất tài khoản sau khi sử dụng; (4) Cài đặt phần mềm chống virus, tránh dùng mạng công cộng, thông báo cho người lớn khi bị đe doạ.<br>1,50",
     "bubbles": {
      "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
-     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
-     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
-     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
-     "answer": "<b>Hướng dẫn chấm:</b><br>a) Không nên cho thông tin cá nhân và không được tự ý một mình đi gặp người chỉ quen qua mạng. Vì đặc điểm của Internet là tính ẩn danh, có thể gặp phải kẻ xấu lừa đảo, dụ dỗ hoặc gây nguy hiểm.<br>0,50<br>b) Nêu đúng 4 biện pháp (0,375đ/ý): (1) Chỉ chia sẻ thông tin cá nhân cho người biết rõ và tin tưởng ở thế giới thực khi cần thiết; (2) Không kết bạn, nhắn tin với người lạ và từ chối lời mời vào hội nhóm không rõ nguồn gốc; (3) Đặt mật khẩu mạnh và đăng xuất tài khoản sau khi sử dụng; (4) Cài đặt phần mềm chống virus, tránh dùng mạng công cộng, thông báo cho người lớn khi bị đe doạ.<br>1,50"
+     "memory": "Người quen qua mạng giống người đeo mặt nạ: em không biết chắc họ là ai, ở đâu, có ý tốt hay xấu. Thông tin liên lạc và địa chỉ nhà là “chìa khoá” dẫn thẳng tới em ngoài đời thật.",
+     "logic": "Ý a xét rủi ro của việc cho thông tin riêng và đi gặp người chỉ quen qua mạng, nhớ nhắc tính ẩn danh. Ý b gom thành bốn nhóm: chia sẻ với ai, kết bạn với ai, bảo vệ tài khoản thế nào và nhờ ai giúp khi gặp nguy hiểm.",
+     "quiz": "Nếu một người lạ trên mạng cứ nhắn tin đe doạ em, em nên im lặng chịu đựng hay nói ngay với bố mẹ, thầy cô? Vì sao?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) Không nên cho thông tin cá nhân và không được tự ý một mình đi gặp người chỉ quen qua mạng. Vì đặc điểm của Internet là tính ẩn danh, có thể gặp phải kẻ xấu lừa đảo, dụ dỗ hoặc gây nguy hiểm.<br>0,50<br>b) Nêu đúng 4 biện pháp (0,375đ/ý): (1) Chỉ chia sẻ thông tin cá nhân cho người biết rõ và tin tưởng ở thế giới thực khi cần thiết; (2) Không kết bạn, nhắn tin với người lạ và từ chối lời mời vào hội nhóm không rõ nguồn gốc; (3) Đặt mật khẩu mạnh và đăng xuất tài khoản sau khi sử dụng; (4) Cài đặt phần mềm chống virus, tránh dùng mạng công cộng, thông báo cho người lớn khi bị đe doạ.<br>1,50",
+     "icon": "🛡️"
     }
    }
   ]
@@ -2432,10 +2503,11 @@
     "ref": "Bài 1 (tr. 5)",
     "bubbles": {
      "book": "Xem SGK Bài 1 (tr. 5)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Đèn giao thông.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án A: Đèn giao thông.</b><br>Căn cứ: Bài 1 (tr. 5)."
+     "memory": "Hãy tưởng tượng em đứng ở ngã tư: có một thứ em nhìn vào để biết lúc nào được đi, giống như biển báo cho em biết điều gì sắp xảy ra. Vật mang tin là thứ 'chở' tin đến mắt em, không phải việc em làm sau khi đã hiểu tin.",
+     "logic": "Tách ba lớp: thứ em quan sát để nhận tin, ý nghĩ trong đầu em và hành động của đôi chân sau đó. Chỉ lớp đầu tiên mới đóng vai vật chứa/chở tin; thời gian đi đường không chứa tin nào cả.",
+     "quiz": "Tiếng trống trường báo hết giờ học: thứ gì đang chở tin 'hết giờ' đến tai em, và hành động cất sách vở có phải vật mang tin không?",
+     "answer": "<b>Đáp án A: Đèn giao thông.</b><br>Căn cứ: Bài 1 (tr. 5).",
+     "icon": "🚦"
     }
    },
    {
@@ -2463,10 +2535,11 @@
     "ref": "Bài 2 (tr. 10)",
     "bubbles": {
      "book": "Xem SGK Bài 2 (tr. 10)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Truyền hoặc chia sẻ thông tin ra bên ngoài (như màn hình, máy in).",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án C: Truyền hoặc chia sẻ thông tin ra bên ngoài (như màn hình, máy in).</b><br>Căn cứ: Bài 2 (tr. 10)."
+     "memory": "Nhớ hình ảnh tờ giấy chui ra khỏi máy in và hình ảnh hiện lên trước mắt em trên màn hình: cả hai đều đưa kết quả từ trong máy đến với người dùng. Chữ 'ra' trong tên gọi chính là chiều đi của thông tin.",
+     "logic": "Vẽ mũi tên: thiết bị vào thì mũi tên chỉ vào máy, thiết bị ra thì mũi tên chỉ từ máy ra ngoài. Loại phương án nói về cất giữ lâu dài và phương án nói về tính toán, vì đó là việc của bộ phận khác.",
+     "quiz": "Loa phát ra tiếng nhạc từ máy tính và bàn phím gõ chữ vào máy: cái nào đưa thông tin ra, cái nào đưa thông tin vào?",
+     "answer": "<b>Đáp án C: Truyền hoặc chia sẻ thông tin ra bên ngoài (như màn hình, máy in).</b><br>Căn cứ: Bài 2 (tr. 10).",
+     "icon": "🖨️"
     }
    },
    {
@@ -2494,10 +2567,11 @@
     "ref": "Bài 3 (tr. 13)",
     "bubbles": {
      "book": "Xem SGK Bài 3 (tr. 13)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Màu đen là 1 và màu trắng là 0 (mỗi pixel là một bit).",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án A: Màu đen là 1 và màu trắng là 0 (mỗi pixel là một bit).</b><br>Căn cứ: Bài 3 (tr. 13)."
+     "memory": "Hình đen trắng giống bàn cờ chỉ có hai loại ô, và máy tính thích nhất kiểu hai trạng thái như công tắc bật/tắt. Mỗi ô nhỏ nhất của ảnh chỉ cần ghi lại nó thuộc loại nào trong hai loại đó.",
+     "logic": "Đếm số trạng thái cần ghi: ảnh chỉ có hai màu nên mỗi điểm ảnh chỉ cần một kí hiệu hai giá trị. Loại phương án dùng cả bảng chữ cái hay mười chữ số vì thừa trạng thái, và loại phương án nhắc đến trang web vì không liên quan đến điểm ảnh.",
+     "quiz": "Một ảnh chỉ có màu đỏ và màu xanh, mỗi điểm ảnh cần ghi mấy trạng thái, và em có thể quy ước hai trạng thái đó bằng hai kí hiệu nào?",
+     "answer": "<b>Đáp án A: Màu đen là 1 và màu trắng là 0 (mỗi pixel là một bit).</b><br>Căn cứ: Bài 3 (tr. 13).",
+     "icon": "🔳"
     }
    },
    {
@@ -2525,10 +2599,11 @@
     "ref": "Bài 4 (tr. 18)",
     "bubbles": {
      "book": "Xem SGK Bài 4 (tr. 18)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Phần mềm mạng.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án C: Phần mềm mạng.</b><br>Căn cứ: Bài 4 (tr. 18)."
+     "memory": "Trên đường phố, xe cộ và mặt đường là thứ cầm nắm được, còn luật đi đường là thứ vô hình nhưng quyết định xe đi thế nào để tới nơi. Trong mạng cũng có một thành phần vô hình làm nhiệm vụ đặt ra quy tắc như vậy.",
+     "logic": "Chia bốn phương án thành hai nhóm: vật cứng sờ được (máy móc, dây dẫn, hộp nối) và thứ không sờ được. Câu hỏi hỏi về 'luật lệ', tức quy tắc điều khiển, nên hãy tìm thành phần thuộc nhóm vô hình.",
+     "quiz": "Trong một trận bóng đá, cầu thủ, trái bóng, sân cỏ và luật thi đấu: thứ nào giống vai trò 'luật lệ' trong mạng máy tính nhất?",
+     "answer": "<b>Đáp án C: Phần mềm mạng.</b><br>Căn cứ: Bài 4 (tr. 18).",
+     "icon": "🛣️"
     }
    },
    {
@@ -2556,10 +2631,11 @@
     "ref": "Bài 5 (tr. 20)",
     "bubbles": {
      "book": "Xem SGK Bài 5 (tr. 20)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Vận chuyển hàng hoá bằng tàu thuỷ.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án D: Vận chuyển hàng hoá bằng tàu thuỷ.</b><br>Căn cứ: Bài 5 (tr. 20)."
+     "memory": "Ba dịch vụ trong bài đều là việc em làm ngay trên màn hình: mở trang web, gửi thư, gõ từ khoá tìm kiếm. Hãy nhớ chúng đều đưa thông tin đi qua mạng, không đưa đồ vật thật đi đâu cả.",
+     "logic": "Đây là câu hỏi dạng KHÔNG phải, nên gạch bỏ ba việc làm được bằng trình duyệt hoặc hộp thư. Phương án còn lại là việc chở đồ vật thật ngoài đời, không thể thực hiện chỉ bằng đường truyền Internet.",
+     "quiz": "Em đặt mua một quyển sách trên mạng: phần nào là dịch vụ thông tin trên Internet, phần nào là việc vận chuyển ngoài đời thật?",
+     "answer": "<b>Đáp án D: Vận chuyển hàng hoá bằng tàu thuỷ.</b><br>Căn cứ: Bài 5 (tr. 20).",
+     "icon": "🌐"
     }
    },
    {
@@ -2587,10 +2663,11 @@
     "ref": "Bài 6 (tr. 24)",
     "bubbles": {
      "book": "Xem SGK Bài 6 (tr. 24)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Duyệt web.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Duyệt web.</b><br>Căn cứ: Bài 6 (tr. 24)."
+     "memory": "Mỗi liên kết trên trang web giống một cánh cửa: bấm vào là em bước sang một 'phòng' khác để xem tiếp. Việc đi qua hết cánh cửa này đến cánh cửa khác để xem thông tin có một tên gọi riêng trong Bài 6.",
+     "logic": "Phân biệt thời điểm: nối mạng là bước đầu tiên để có đường đi, gửi thư là việc trong hộp thư, mã hoá là biến đổi thông tin thành dạng bí mật. Hoạt động còn lại đúng với cảnh bấm liên kết đi xem trang này sang trang khác.",
+     "quiz": "Em bấm vào tiêu đề một bài báo trên trang chủ rồi bấm tiếp vào tên tác giả để xem các bài khác: em vừa thực hiện hoạt động gì?",
+     "answer": "<b>Đáp án B: Duyệt web.</b><br>Căn cứ: Bài 6 (tr. 24).",
+     "icon": "🔗"
     }
    },
    {
@@ -2618,10 +2695,11 @@
     "ref": "Bài 7 (tr. 29)",
     "bubbles": {
      "book": "Xem SGK Bài 7 (tr. 29)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Dấu cộng (+) hoặc dấu trừ (-).",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án A: Dấu cộng (+) hoặc dấu trừ (-).</b><br>Căn cứ: Bài 7 (tr. 29)."
+     "memory": "Tìm kiếm giống như lọc một rổ kết quả: muốn rổ hẹp lại thì thêm điều kiện bắt buộc phải có, muốn bỏ bớt kết quả không liên quan thì loại trừ một từ. Hai thao tác 'thêm vào' và 'bớt đi' gợi ngay hai dấu quen thuộc trong môn Toán.",
+     "logic": "Hỏi nghĩa của từng cặp dấu: dấu hỏi và dấu than dùng trong câu văn, dấu phẩy và chấm phẩy để ngắt câu, gạch chéo và sao không mang nghĩa thêm/bớt. Chỉ một cặp dấu mang đúng nghĩa cộng thêm và trừ đi.",
+     "quiz": "Em tìm 'mèo' nhưng toàn ra mèo trong phim hoạt hình, em muốn giữ lại trang về mèo thật và bỏ trang phim: em sẽ thêm và bớt từ khoá bằng cách nào?",
+     "answer": "<b>Đáp án A: Dấu cộng (+) hoặc dấu trừ (-).</b><br>Căn cứ: Bài 7 (tr. 29).",
+     "icon": "🔎"
     }
    },
    {
@@ -2649,10 +2727,11 @@
     "ref": "Bài 8 (tr. 34)",
     "bubbles": {
      "book": "Xem SGK Bài 8 (tr. 34)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Cần có sự đồng ý, trợ giúp và quản lí của phụ huynh.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Cần có sự đồng ý, trợ giúp và quản lí của phụ huynh.</b><br>Căn cứ: Bài 8 (tr. 34)."
+     "memory": "Mở hộp thư điện tử giống như mở một tài khoản riêng trên mạng: người chưa đủ tuổi thành niên chưa tự quyết mọi việc một mình được. Hãy nhớ quy định trong Bài 8 về vai trò của người lớn trong nhà khi trẻ đăng kí tài khoản.",
+     "logic": "Loại ngay phương án khuyên giấu giếm một mình và phương án bỏ qua mật khẩu, vì cả hai đều trái nguyên tắc an toàn. Phương án đòi đóng phí bắt buộc cũng sai với dịch vụ thư miễn phí đã học, chỉ còn phương án có người lớn đồng hành và trông nom.",
+     "quiz": "Bạn em định tự tạo hộp thư lúc nửa đêm và giấu bố mẹ: theo bài học, bạn ấy nên làm khác đi như thế nào?",
+     "answer": "<b>Đáp án B: Cần có sự đồng ý, trợ giúp và quản lí của phụ huynh.</b><br>Căn cứ: Bài 8 (tr. 34).",
+     "icon": "✉️"
     }
    },
    {
@@ -2680,10 +2759,11 @@
     "ref": "Bài 1 (tr. 6)",
     "bubbles": {
      "book": "Xem SGK Bài 1 (tr. 6)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Thông tin, vì nó đem lại hiểu biết đầy đủ cho người nghe/đọc.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Thông tin, vì nó đem lại hiểu biết đầy đủ cho người nghe/đọc.</b><br>Căn cứ: Bài 1 (tr. 6)."
+     "memory": "Một tờ giấy nhắn ghi rõ gọi cho ai, lúc mấy giờ, số nào thì người đọc hiểu ngay phải làm gì. Câu trong đề cũng đầy đủ như tờ giấy nhắn đó, không phải vài mảnh rời rạc ghép lại.",
+     "logic": "Tự hỏi: đọc xong câu này em có biết rõ việc cần làm không? Nếu đã hiểu trọn vẹn ý người nói thì nó không còn là mảnh dữ liệu rời; còn vật mang tin là tờ giấy hay điện thoại chứa câu nói, chứ không phải bản thân nội dung câu.",
+     "quiz": "Chỉ nghe một dãy số điện thoại đọc trơ trọi, không biết của ai và để làm gì, thì đó là dữ liệu hay đã thành thông tin?",
+     "answer": "<b>Đáp án B: Thông tin, vì nó đem lại hiểu biết đầy đủ cho người nghe/đọc.</b><br>Căn cứ: Bài 1 (tr. 6).",
+     "icon": "📞"
     }
    },
    {
@@ -2711,10 +2791,11 @@
     "ref": "Bài 3 (tr. 15)",
     "bubbles": {
      "book": "Xem SGK Bài 3 (tr. 15)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Từ vài trăm GB đến vài TB.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án C: Từ vài trăm GB đến vài TB.</b><br>Căn cứ: Bài 3 (tr. 15)."
+     "memory": "Ổ cứng máy tính cá nhân chứa được cả kho phim, ảnh và phần mềm, nên dung lượng của nó nằm ở bậc đơn vị lớn trong thang KB, MB, GB, TB. Hãy nhớ ví dụ trong Bài 3 khi sách nói về dung lượng ổ đĩa hiện nay.",
+     "logic": "So sánh độ lớn: vài KB chỉ chứa được vài dòng chữ, khoảng 700 MB là cỡ một đĩa CD cũ, 16 MB còn nhỏ hơn nữa. Ổ cứng chứa hệ điều hành và hàng nghìn tệp nên phải chọn khoảng dung lượng lớn hơn hẳn các mức đó.",
+     "quiz": "Một chiếc USB 32 GB và một đĩa CD 700 MB, cái nào chứa được nhiều ảnh hơn, và ổ cứng máy tính thường lớn hơn USB đó khoảng bao nhiêu lần?",
+     "answer": "<b>Đáp án C: Từ vài trăm GB đến vài TB.</b><br>Căn cứ: Bài 3 (tr. 15).",
+     "icon": "💾"
     }
    },
    {
@@ -2742,10 +2823,11 @@
     "ref": "Bài 5 (tr. 21)",
     "bubbles": {
      "book": "Xem SGK Bài 5 (tr. 21)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Người sử dụng có thể tức thời nhận và gửi thông tin hai chiều.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án A: Người sử dụng có thể tức thời nhận và gửi thông tin hai chiều.</b><br>Căn cứ: Bài 5 (tr. 21)."
+     "memory": "Xem truyền hình truyền thống, em chỉ ngồi nhận hình ảnh một chiều và không trả lời lại được ngay. Trên Internet, em vừa đọc bình luận của người khác vừa gõ trả lời trong vài giây, giống một cuộc trò chuyện qua lại.",
+     "logic": "Chữ 'tương tác' nghĩa là có tác động qua lại giữa hai phía. Loại phương án chỉ nói một chiều, phương án giới hạn giờ đọc và phương án cấm chia sẻ, vì cả ba đều ngược với cảnh gửi-nhận qua lại tức thời.",
+     "quiz": "Em xem một video trên mạng rồi bấm thích và viết bình luận cho người đăng: điểm nào trong việc đó thể hiện tính tương tác mà báo in không có?",
+     "answer": "<b>Đáp án A: Người sử dụng có thể tức thời nhận và gửi thông tin hai chiều.</b><br>Căn cứ: Bài 5 (tr. 21).",
+     "icon": "💬"
     }
    },
    {
@@ -2773,10 +2855,11 @@
     "ref": "Bài 9 (tr. 40)",
     "bubbles": {
      "book": "Xem SGK Bài 9 (tr. 40)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Vì mạng Internet có tính ẩn danh, không ai biết chắc người đứng sau tài khoản đó có đúng là người quen hay đã bị kẻ xấu giả mạo.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án A: Vì mạng Internet có tính ẩn danh, không ai biết chắc người đứng sau tài khoản đó có đúng là người quen hay đã bị kẻ xấu giả mạo.</b><br>Căn cứ: Bài 9 (tr. 40)."
+     "memory": "Tên và ảnh đại diện trên mạng giống chiếc mặt nạ: nhìn mặt nạ thì chưa chắc biết người đang đeo là ai. Ai cầm được điện thoại hoặc mật khẩu của người quen cũng có thể nhắn tin dưới danh nghĩa người đó.",
+     "logic": "Loại các lí do kĩ thuật vô lí như thư không gửi được tiếng Việt hay tin nhắn tự xoá sau vài phút. Câu hỏi hỏi vì sao phải kiểm tra lại người nhắn, nên đáp án phải nằm ở chỗ không chắc chắn được danh tính thật sau tài khoản.",
+     "quiz": "Tài khoản của bạn thân nhắn mượn tiền gấp lúc nửa đêm: em sẽ kiểm tra lại bằng cách nào ngoài việc nhắn tin hỏi ngay trong cuộc trò chuyện đó?",
+     "answer": "<b>Đáp án A: Vì mạng Internet có tính ẩn danh, không ai biết chắc người đứng sau tài khoản đó có đúng là người quen hay đã bị kẻ xấu giả mạo.</b><br>Căn cứ: Bài 9 (tr. 40).",
+     "icon": "🎭"
     }
    }
   ],
@@ -2808,10 +2891,11 @@
     ],
     "bubbles": {
      "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
-     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
-     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
-     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
-     "answer": "<b>Đáp án:</b> a) Đúng, b) Đúng, c) Sai, d) Đúng"
+     "memory": "Nhớ ba hình ảnh: trình duyệt là cánh cửa mở trang web, một website giống ngôi nhà gồm nhiều phòng là các trang liên quan chung một địa chỉ, còn máy tìm kiếm xếp kết quả theo mức liên quan với từ khoá. Chuột phải vào ảnh sẽ mở một bảng chọn các việc làm được với ảnh đó.",
+     "logic": "Xét từng ý độc lập, đừng suy từ ý trước. Với ý về kết quả tìm kiếm, tự hỏi máy tìm kiếm muốn em thấy trang hợp nhất ngay từ đầu hay phải lật tới tận cuối danh sách; ý nào nói ngược thói quen đó thì đáng ngờ.",
+     "quiz": "Em gõ từ khoá tìm ảnh Văn Miếu: kết quả em bấm vào đầu tiên thường nằm ở vị trí nào, và em lưu ảnh đó về máy bằng thao tác chuột nào?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Đúng, c) Sai, d) Đúng",
+     "icon": "📺"
     }
    },
    {
@@ -2841,10 +2925,11 @@
     ],
     "bubbles": {
      "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
-     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
-     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
-     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
-     "answer": "<b>Đáp án:</b> a) Đúng, b) Sai, c) Đúng, d) Đúng"
+     "memory": "Trong cửa sổ soạn thư, ô ngắn ở phía trên giống dòng tiêu đề ghi ngoài phong bì, còn phần thư dài nằm trong ô lớn phía dưới. Bài 9 cũng nhắc hai mặt của mạng: dùng quá đà gây hại cho việc học, và khi bị đe doạ thì phải lên tiếng với người lớn tin cậy.",
+     "logic": "Ý về ô soạn thư cần phân biệt 'tiêu đề ngắn' với 'nội dung dài': ô nào nằm trên, ngắn, thì không thể chứa cả bức thư nhiều trang. Các ý còn lại kiểm tra bằng kiến thức Bài 8 về nhà cung cấp thư miễn phí và Bài 9 về tác hại, cách ứng phó khi bị bắt nạt.",
+     "quiz": "Em soạn thư gửi thầy xin nghỉ học: dòng nào em ghi ngắn gọn ở ô phía trên, phần nào em viết dài ở ô phía dưới?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Sai, c) Đúng, d) Đúng",
+     "icon": "📬"
     }
    }
   ],
@@ -2861,10 +2946,11 @@
     "ref": "Bài 4 (tr. 18)",
     "bubbles": {
      "book": "Xem SGK Bài 4 (tr. 18)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: Điểm truy cập không dây",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: Điểm truy cập không dây</b><br>Căn cứ: Bài 4 (tr. 18)."
+     "memory": "Trong hình mạng máy tính, có một thiết bị phát sóng để laptop và điện thoại nối mạng mà không cần cắm dây vào từng máy. Tên tiếng Anh trong đề gợi đúng vai trò 'cửa ngõ' cho các thiết bị không dây bước vào mạng.",
+     "logic": "Loại các thiết bị nối bằng dây cáp và máy tính đầu cuối: thiết bị cần tìm là điểm mà sóng Wi-Fi phát ra để nhiều máy cùng kết nối. Trả lời bằng thuật ngữ tiếng Việt đầy đủ đã học trong Bài 4, không viết tắt.",
+     "quiz": "Ở nhà em, điện thoại bắt Wi-Fi từ thiết bị nào, và thiết bị đó khác gì với sợi dây cáp cắm thẳng vào máy tính?",
+     "answer": "<b>Đáp án: Điểm truy cập không dây</b><br>Căn cứ: Bài 4 (tr. 18).",
+     "icon": "📡"
     }
    },
    {
@@ -2879,10 +2965,11 @@
     "ref": "Bài 8 (tr. 35)",
     "bubbles": {
      "book": "Xem SGK Bài 8 (tr. 35)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: Nút Đăng xuất",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: Nút Đăng xuất</b><br>Căn cứ: Bài 8 (tr. 35)."
+     "memory": "Rời hộp thư trên máy dùng chung giống như ra khỏi nhà phải khoá cửa: nếu chỉ đóng trang lại, người sau mở lên vẫn vào được hộp thư của em. Nút cần tìm thường nằm ở góc trên, gần ảnh đại diện tài khoản.",
+     "logic": "Phân biệt đóng cửa sổ trình duyệt với việc kết thúc phiên đăng nhập: chỉ một thao tác mới buộc người sau phải nhập lại mật khẩu. Nhớ lại thao tác cuối cùng trong Bài 8 sau khi dùng xong hộp thư.",
+     "quiz": "Em dùng máy ở phòng tin học để xem thư rồi chỉ tắt trình duyệt và đi về: bạn ngồi sau có thể gặp điều gì, và em đã bỏ sót thao tác nào?",
+     "answer": "<b>Đáp án: Nút Đăng xuất</b><br>Căn cứ: Bài 8 (tr. 35).",
+     "icon": "🚪"
     }
    },
    {
@@ -2897,10 +2984,11 @@
     "ref": "Bài 2 (tr. 9, 11)",
     "bubbles": {
      "book": "Xem SGK Bài 2 (tr. 9, 11)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: Truyền thông tin",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: Truyền thông tin</b><br>Căn cứ: Bài 2 (tr. 9, 11)."
+     "memory": "Bốn hoạt động xử lí thông tin đi theo một vòng: nhận vào, cất giữ, biến đổi, rồi đưa ra cho người khác. Khi em đứng trước lớp nói về tình bạn, thông tin đang đi từ em tới tai các bạn nghe.",
+     "logic": "Xác định chiều đi của thông tin trong việc thuyết trình: không phải lúc em đọc sách để nhận vào, không phải lúc ghi vở để cất giữ, cũng không phải lúc em suy nghĩ sắp xếp ý. Việc còn lại là đưa thông tin tới người nghe.",
+     "quiz": "Em đọc tài liệu về tình bạn, ghi ý chính vào vở, sắp xếp lại thành dàn ý rồi nói trước lớp: bốn việc đó ứng với bốn hoạt động nào theo thứ tự?",
+     "answer": "<b>Đáp án: Truyền thông tin</b><br>Căn cứ: Bài 2 (tr. 9, 11).",
+     "icon": "🎤"
     }
    },
    {
@@ -2918,10 +3006,11 @@
     "ref": "Bài 3 (tr. 15)",
     "bubbles": {
      "book": "Xem SGK Bài 3 (tr. 15)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: 1262 KB (372 + 408 + 482 = 1262 KB)",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: 1262 KB (372 + 408 + 482 = 1262 KB)</b><br>Căn cứ: Bài 3 (tr. 15)."
+     "memory": "Ba tệp ảnh giống ba túi đồ có ghi khối lượng: muốn biết tổng, em gộp cả ba lại bằng phép cộng, đơn vị vẫn giữ nguyên là KB. Đừng đổi đơn vị khi đề hỏi tổng theo KB.",
+     "logic": "Cộng từng cặp cho chắc: cộng hai số đầu trước, rồi cộng tiếp số thứ ba, kiểm tra lại bằng cách cộng theo thứ tự khác. Viết đáp án kèm đơn vị KB như đề yêu cầu.",
+     "quiz": "Một thư mục có hai tệp 250 KB và 175 KB: tổng dung lượng là bao nhiêu KB, và em cộng theo cách nào để tránh nhầm hàng chục?",
+     "answer": "<b>Đáp án: 1262 KB (372 + 408 + 482 = 1262 KB)</b><br>Căn cứ: Bài 3 (tr. 15).",
+     "icon": "🖼️"
     }
    }
   ],
@@ -2932,10 +3021,11 @@
     "rubric": "<b>Hướng dẫn chấm:</b><br>a) - Là dữ liệu. Vì đây mới là các con số được thu thập, ghi chép lại (chưa tự thân đem lại hiểu biết nếu không gắn với ngữ cảnh xử lí).<br>0,50<br>b) - Thông tin: Vũng Tàu ít mưa nhất vào tháng 2 (0,4 mm) và tháng 3 (1,2 mm); mưa nhiều vào tháng 6 và tháng 10. Giúp du khách chọn thời điểm thích hợp (ví dụ tháng 2, tháng 3) để du lịch thuận lợi.<br>0,50",
     "bubbles": {
      "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
-     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
-     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
-     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
-     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Là dữ liệu. Vì đây mới là các con số được thu thập, ghi chép lại (chưa tự thân đem lại hiểu biết nếu không gắn với ngữ cảnh xử lí).<br>0,50<br>b) - Thông tin: Vũng Tàu ít mưa nhất vào tháng 2 (0,4 mm) và tháng 3 (1,2 mm); mưa nhiều vào tháng 6 và tháng 10. Giúp du khách chọn thời điểm thích hợp (ví dụ tháng 2, tháng 3) để du lịch thuận lợi.<br>0,50"
+     "memory": "Một con số đứng trơ trọi giống như nghe '287,7' mà không biết là mưa, là tiền hay là cân nặng: nó chưa kể được câu chuyện gì. Chỉ khi gắn số với tên tháng và đơn vị, rồi so sánh các tháng với nhau, em mới rút ra được điều có ích.",
+     "logic": "Ý a: hỏi các con số tách khỏi bảng có tự cho em hiểu biết gì không, rồi kết luận theo định nghĩa Bài 1 và nêu lí do. Ý b: tìm tháng có số nhỏ nhất và tháng có số lớn, so sánh hai nhóm, sau đó nối kết quả với việc chọn thời điểm đi chơi để tránh mưa.",
+     "quiz": "Bảng điểm ghi 5, 7, 9 mà không ghi tên môn và tên học sinh: các số đó đã cho em hiểu biết gì chưa, và cần gắn thêm gì để thành thông tin?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Là dữ liệu. Vì đây mới là các con số được thu thập, ghi chép lại (chưa tự thân đem lại hiểu biết nếu không gắn với ngữ cảnh xử lí).<br>0,50<br>b) - Thông tin: Vũng Tàu ít mưa nhất vào tháng 2 (0,4 mm) và tháng 3 (1,2 mm); mưa nhiều vào tháng 6 và tháng 10. Giúp du khách chọn thời điểm thích hợp (ví dụ tháng 2, tháng 3) để du lịch thuận lợi.<br>0,50",
+     "icon": "🌧️"
     }
    },
    {
@@ -2944,10 +3034,11 @@
     "rubric": "<b>Hướng dẫn chấm:</b><br>a) - Nguy cơ 1: Bị lừa đảo đánh cắp thông tin cá nhân, tài khoản và mật khẩu qua thông điệp giả mạo (0,25đ). Nguy cơ 2: Dùng mạng công cộng thường bảo mật không tốt, dễ bị lộ mật khẩu/thông tin tài khoản (0,25đ).<br>0,50<br>b) Nêu đúng 4 lời khuyên (0,375đ/ý): (1) Không tin, không trả lời và chặn tài khoản lừa đảo; báo cho bố mẹ/thầy cô; (2) Không chia sẻ thông tin cá nhân, mật khẩu cho người lạ; (3) Tránh sử dụng mạng công cộng để đăng nhập tài khoản quan trọng; (4) Đặt mật khẩu mạnh và luôn đăng xuất tài khoản khi dùng xong.<br>1,50",
     "bubbles": {
      "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
-     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
-     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
-     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
-     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Nguy cơ 1: Bị lừa đảo đánh cắp thông tin cá nhân, tài khoản và mật khẩu qua thông điệp giả mạo (0,25đ). Nguy cơ 2: Dùng mạng công cộng thường bảo mật không tốt, dễ bị lộ mật khẩu/thông tin tài khoản (0,25đ).<br>0,50<br>b) Nêu đúng 4 lời khuyên (0,375đ/ý): (1) Không tin, không trả lời và chặn tài khoản lừa đảo; báo cho bố mẹ/thầy cô; (2) Không chia sẻ thông tin cá nhân, mật khẩu cho người lạ; (3) Tránh sử dụng mạng công cộng để đăng nhập tài khoản quan trọng; (4) Đặt mật khẩu mạnh và luôn đăng xuất tài khoản khi dùng xong.<br>1,50"
+     "memory": "Tình huống có hai cái bẫy khác nhau: một tin nhắn lạ hứa quà để moi bí mật của em, và một mạng Wi-Fi nơi công cộng mà ai cũng vào được. Hãy tách hai bẫy ra trước, rồi mỗi lời khuyên viết thành một việc làm cụ thể bạn Lan thực hiện được ngay.",
+     "logic": "Ý a đếm đủ hai nguy cơ, mỗi nguy cơ gắn với một chi tiết trong đề: nội dung tin nhắn và thói quen đăng nhập ở quán cà phê. Ý b viết bốn lời khuyên theo bốn hướng: xử lí tin nhắn lạ và báo người lớn, giữ bí mật thông tin cá nhân, chọn mạng an toàn khi đăng nhập, và bảo vệ tài khoản bằng mật khẩu cùng thói quen thoát ra sau khi dùng.",
+     "quiz": "Nếu em nhận tin nhắn trúng thưởng yêu cầu gửi mật khẩu, ba việc đầu tiên em làm là gì và em sẽ báo cho ai?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Nguy cơ 1: Bị lừa đảo đánh cắp thông tin cá nhân, tài khoản và mật khẩu qua thông điệp giả mạo (0,25đ). Nguy cơ 2: Dùng mạng công cộng thường bảo mật không tốt, dễ bị lộ mật khẩu/thông tin tài khoản (0,25đ).<br>0,50<br>b) Nêu đúng 4 lời khuyên (0,375đ/ý): (1) Không tin, không trả lời và chặn tài khoản lừa đảo; báo cho bố mẹ/thầy cô; (2) Không chia sẻ thông tin cá nhân, mật khẩu cho người lạ; (3) Tránh sử dụng mạng công cộng để đăng nhập tài khoản quan trọng; (4) Đặt mật khẩu mạnh và luôn đăng xuất tài khoản khi dùng xong.<br>1,50",
+     "icon": "🎁"
     }
    }
   ]
@@ -2980,10 +3071,11 @@
     "ref": "Bài 1 (tr. 5)",
     "bubbles": {
      "book": "Xem SGK Bài 1 (tr. 5)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Sự hiểu biết mà thông tin đem lại phụ thuộc vào người tiếp nhận thông tin đó.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Sự hiểu biết mà thông tin đem lại phụ thuộc vào người tiếp nhận thông tin đó.</b><br>Căn cứ: Bài 1 (tr. 5)."
+     "memory": "Cùng nghe dự báo “chiều nay có mưa”, bạn chuẩn bị đi đá bóng sẽ lo sân trơn, còn bạn ở nhà đọc sách lại chỉ nghĩ đến việc đóng cửa sổ. Hãy nhớ hình ảnh một tin đến tai nhiều người nhưng mỗi người rút ra điều cần làm khác nhau.",
+     "logic": "Loại các phương án nói hai khái niệm hoàn toàn như nhau, phủ nhận việc ghi dữ liệu lên vật chứa, hoặc cho rằng chỉ một loại máy mới tạo ra điều con người hiểu được. Sau đó chọn phát biểu còn khớp với ví dụ cùng một tin nhưng cách hiểu không giống nhau.",
+     "quiz": "Nếu cả lớp cùng xem một bảng điểm, vì sao bạn đứng đầu bảng và bạn bị điểm thấp lại có cảm xúc và suy nghĩ khác nhau?",
+     "answer": "<b>Đáp án B: Sự hiểu biết mà thông tin đem lại phụ thuộc vào người tiếp nhận thông tin đó.</b><br>Căn cứ: Bài 1 (tr. 5).",
+     "icon": "👂"
     }
    },
    {
@@ -3011,10 +3103,11 @@
     "ref": "Bài 2 (tr. 10, 11)",
     "bubbles": {
      "book": "Xem SGK Bài 2 (tr. 10, 11)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Cả bốn hoạt động: thu nhận, lưu trữ, xử lí và truyền thông tin.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án C: Cả bốn hoạt động: thu nhận, lưu trữ, xử lí và truyền thông tin.</b><br>Căn cứ: Bài 2 (tr. 10, 11)."
+     "memory": "Hãy theo dõi một bức ảnh chụp ở sân trường: máy nhận ảnh, cất ảnh vào thư mục, chỉnh sáng rồi gửi cho bạn khác xem. Chuỗi việc ấy cho thấy máy tính tham gia ở nhiều chặng, không chỉ một chặng.",
+     "logic": "Chú ý những phương án có chữ “chỉ” vì chúng thu hẹp vai trò của máy tính. Đối chiếu từng phương án với đủ các chặng từ lúc nhận tin, giữ lại, biến đổi đến lúc chuyển đi.",
+     "quiz": "Khi em ghi âm bài đọc, sửa đoạn đọc sai rồi gửi cho cô giáo, máy tính đã hỗ trợ em ở những chặng nào?",
+     "answer": "<b>Đáp án C: Cả bốn hoạt động: thu nhận, lưu trữ, xử lí và truyền thông tin.</b><br>Căn cứ: Bài 2 (tr. 10, 11).",
+     "icon": "🖥️"
     }
    },
    {
@@ -3042,10 +3135,11 @@
     "ref": "Bài 3 (tr. 13, 14)",
     "bubbles": {
      "book": "Xem SGK Bài 3 (tr. 13, 14)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Dãy các bit (kí hiệu 0 và 1).",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án A: Dãy các bit (kí hiệu 0 và 1).</b><br>Căn cứ: Bài 3 (tr. 13, 14)."
+     "memory": "Tiếng đàn vang lên rồi tắt, nhưng máy vẫn phát lại được vì âm thanh đã được ghi thành một dãy kí hiệu mà máy đọc được. Hãy hình dung các công tắc nhỏ chỉ có trạng thái tắt hoặc bật xếp nối tiếp nhau.",
+     "logic": "Phân biệt dạng biểu diễn của âm thanh với dạng của chữ viết, hình ảnh ô lưới và địa chỉ trang. Hãy nhớ hệ kí hiệu cơ bản mà máy tính dùng để lưu mọi loại dữ liệu, từ chữ, hình đến tiếng.",
+     "quiz": "Một đoạn ghi âm tiếng trống trường và một bức ảnh sân trường, khi vào máy tính, chúng có điểm chung gì trong cách biểu diễn?",
+     "answer": "<b>Đáp án A: Dãy các bit (kí hiệu 0 và 1).</b><br>Căn cứ: Bài 3 (tr. 13, 14).",
+     "icon": "🎸"
     }
    },
    {
@@ -3073,10 +3167,11 @@
     "ref": "Bài 4 (tr. 19)",
     "bubbles": {
      "book": "Xem SGK Bài 4 (tr. 19)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Vì các thiết bị có thể linh hoạt thay đổi vị trí mà vẫn duy trì kết nối mạng, lắp đặt thuận tiện.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Vì các thiết bị có thể linh hoạt thay đổi vị trí mà vẫn duy trì kết nối mạng, lắp đặt thuận tiện.</b><br>Căn cứ: Bài 4 (tr. 19)."
+     "memory": "Cầm điện thoại đi từ phòng học ra hành lang, em vẫn xem được trang web mà không phải kéo theo sợi dây nào. Hình ảnh “đi đâu cũng nối được” là chìa khóa của câu này.",
+     "logic": "Loại phương án nhắc đến dây cáp vì trái với tên gọi của loại mạng trong câu hỏi, và loại các ý nói không cần thiết bị hay phần mềm hỗ trợ. Hãy chọn lí do gắn trực tiếp với việc thiết bị cầm tay thường xuyên đổi chỗ.",
+     "quiz": "Vì sao máy tính để bàn cố định trong phòng Tin học có thể dùng dây, còn điện thoại của thầy cô lại hợp với cách nối không dây hơn?",
+     "answer": "<b>Đáp án B: Vì các thiết bị có thể linh hoạt thay đổi vị trí mà vẫn duy trì kết nối mạng, lắp đặt thuận tiện.</b><br>Căn cứ: Bài 4 (tr. 19).",
+     "icon": "📱"
     }
    },
    {
@@ -3104,10 +3199,11 @@
     "ref": "Bài 5 (tr. 20)",
     "bubbles": {
      "book": "Xem SGK Bài 5 (tr. 20)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Máy tính hoặc thiết bị cần có kết nối với Internet.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Máy tính hoặc thiết bị cần có kết nối với Internet.</b><br>Căn cứ: Bài 5 (tr. 20)."
+     "memory": "Đặt vé qua mạng giống như nhờ một quầy vé ở rất xa: muốn gửi yêu cầu và nhận vé điện tử, thiết bị của em phải có đường nối tới quầy đó. Không có đường nối thì trang đặt vé không tải được.",
+     "logic": "Hỏi xem việc nào là điều kiện bắt buộc để giao dịch diễn ra từ xa, rồi loại các việc phải đến tận nơi hoặc chỉ dùng thiết bị không liên quan. Phần mềm vẽ tranh hay máy quét không giúp gửi yêu cầu đặt vé đi xa.",
+     "quiz": "Nếu nhà mất mạng đúng lúc em sắp thanh toán vé tàu trực tuyến, bước nào sẽ bị dừng lại và vì sao?",
+     "answer": "<b>Đáp án B: Máy tính hoặc thiết bị cần có kết nối với Internet.</b><br>Căn cứ: Bài 5 (tr. 20).",
+     "icon": "✈️"
     }
    },
    {
@@ -3135,10 +3231,11 @@
     "ref": "Bài 6 (tr. 23, 24)",
     "bubbles": {
      "book": "Xem SGK Bài 6 (tr. 23, 24)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Mạng thông tin toàn cầu (World Wide Web).",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án A: Mạng thông tin toàn cầu (World Wide Web).</b><br>Căn cứ: Bài 6 (tr. 23, 24)."
+     "memory": "Mở một trang tin, bấm vào liên kết lại sang trang khác, rồi từ đó sang trang nữa như đi trên các sợi tơ nối khắp nơi. Cả hệ thống trang nối với nhau ấy lớn hơn một trang riêng lẻ rất nhiều.",
+     "logic": "Phân biệt “hệ thống các trang liên kết” với công cụ dùng để mở trang, nơi chứa thư và nơi cất dữ liệu trong máy. Câu hỏi hỏi tên của cả hệ thống, không hỏi tên công cụ để xem nó.",
+     "quiz": "Trình duyệt em đang dùng và hệ thống các trang web em mở bằng trình duyệt đó khác nhau ở điểm nào?",
+     "answer": "<b>Đáp án A: Mạng thông tin toàn cầu (World Wide Web).</b><br>Căn cứ: Bài 6 (tr. 23, 24).",
+     "icon": "🕸️"
     }
    },
    {
@@ -3166,10 +3263,11 @@
     "ref": "Bài 7 (tr. 29)",
     "bubbles": {
      "book": "Xem SGK Bài 7 (tr. 29)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Để giúp việc tìm kiếm thông tin nhanh chóng và chính xác hơn.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Để giúp việc tìm kiếm thông tin nhanh chóng và chính xác hơn.</b><br>Căn cứ: Bài 7 (tr. 29)."
+     "memory": "Hỏi thủ thư “cho em sách hay” sẽ nhận về cả chồng sách, nhưng nói rõ “sách về cá heo cho lớp 6” thì tìm đúng cuốn cần thiết hơn. Gõ vào ô tìm kiếm cũng giống như nói rõ mình cần gì.",
+     "logic": "Xét mục đích của việc chọn từ gõ vào ô tìm kiếm, rồi loại các kết quả không liên quan như lưu mật khẩu, tăng dung lượng ổ đĩa hay đổi trang web thành thư. Phương án đúng phải nói về chất lượng của kết quả tìm được.",
+     "quiz": "Em muốn tìm cách làm diều giấy đơn giản, em sẽ gõ cụm từ nào để tránh nhận về hàng loạt trang bán diều?",
+     "answer": "<b>Đáp án B: Để giúp việc tìm kiếm thông tin nhanh chóng và chính xác hơn.</b><br>Căn cứ: Bài 7 (tr. 29).",
+     "icon": "🔎"
     }
    },
    {
@@ -3197,10 +3295,11 @@
     "ref": "Bài 8 (tr. 34)",
     "bubbles": {
      "book": "Xem SGK Bài 8 (tr. 34)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Đăng nhập bằng tên đăng nhập (địa chỉ thư) và mật khẩu.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án A: Đăng nhập bằng tên đăng nhập (địa chỉ thư) và mật khẩu.</b><br>Căn cứ: Bài 8 (tr. 34)."
+     "memory": "Hộp thư của riêng em giống một ngăn tủ có khóa: muốn mở xem thư bên trong, em phải chứng minh mình là chủ ngăn tủ. Chỉ đứng trước ngăn tủ thôi thì chưa xem được thư.",
+     "logic": "Loại thao tác có nghĩa ngược lại với việc đi vào hộp thư, cùng các cách dùng địa chỉ nhà hay thư giấy. Hãy tìm thao tác xác thực chủ tài khoản trước khi hộp thư mở ra.",
+     "quiz": "Vì sao chỉ biết địa chỉ thư của bạn cùng lớp thì em vẫn không mở được hộp thư của bạn ấy?",
+     "answer": "<b>Đáp án A: Đăng nhập bằng tên đăng nhập (địa chỉ thư) và mật khẩu.</b><br>Căn cứ: Bài 8 (tr. 34).",
+     "icon": "📧"
     }
    },
    {
@@ -3228,10 +3327,11 @@
     "ref": "Bài 1 (tr. 6)",
     "bubbles": {
      "book": "Xem SGK Bài 1 (tr. 6)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Đều là vật mang tin dùng để lưu trữ và truyền tải thông tin.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Đều là vật mang tin dùng để lưu trữ và truyền tải thông tin.</b><br>Căn cứ: Bài 1 (tr. 6)."
+     "memory": "Một tờ giấy ghi lời nhắn, một đĩa chứa bài hát và một thẻ chứa ảnh đều giống những chiếc hộp đựng thứ để người khác đọc, nghe hoặc xem sau. Điểm giống nhau nằm ở vai trò chứa và mang theo nội dung.",
+     "logic": "Đừng nhìn vào hình dáng hay chất liệu, hãy hỏi cả ba vật cùng làm nhiệm vụ gì. Loại các phương án gọi chúng là một loại dữ liệu cụ thể, thiết bị nối mạng hoặc chương trình xử lí.",
+     "quiz": "Một cuốn sổ tay ghi số điện thoại và một chiếc USB chứa bài thuyết trình có điểm chung gì?",
+     "answer": "<b>Đáp án B: Đều là vật mang tin dùng để lưu trữ và truyền tải thông tin.</b><br>Căn cứ: Bài 1 (tr. 6).",
+     "icon": "💾"
     }
    },
    {
@@ -3259,10 +3359,11 @@
     "ref": "Bài 3 (tr. 13, 14)",
     "bubbles": {
      "book": "Xem SGK Bài 3 (tr. 13, 14)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: 8 bit (tức 1 byte).",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án C: 8 bit (tức 1 byte).</b><br>Căn cứ: Bài 3 (tr. 13, 14)."
+     "memory": "Mỗi chữ trong bảng mã giống một hàng công tắc nhỏ; muốn biết hàng ấy dài bao nhiêu, em chỉ cần đếm số kí hiệu 0 và 1 viết cho một chữ. Đếm xong, hãy nhớ tên gọi của một nhóm công tắc đủ dài như vậy trong sách.",
+     "logic": "Đếm trực tiếp độ dài của dãy biểu diễn chữ “A”, không đếm cả ba chữ. Sau đó đối chiếu số đếm được với đơn vị dung lượng lớn hơn mà sách đã giới thiệu cho một nhóm bit như thế.",
+     "quiz": "Nếu một từ có 5 chữ cái và mỗi chữ chiếm một nhóm như trong câu hỏi, từ đó chiếm bao nhiêu byte?",
+     "answer": "<b>Đáp án C: 8 bit (tức 1 byte).</b><br>Căn cứ: Bài 3 (tr. 13, 14).",
+     "icon": "🔤"
     }
    },
    {
@@ -3290,10 +3391,11 @@
     "ref": "Bài 5 (tr. 21)",
     "bubbles": {
      "book": "Xem SGK Bài 5 (tr. 21)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Người sử dụng có thể tìm kiếm, lưu trữ, trao đổi và chia sẻ thông tin thuận lợi, nhanh chóng ở mọi lúc, mọi nơi.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án A: Người sử dụng có thể tìm kiếm, lưu trữ, trao đổi và chia sẻ thông tin thuận lợi, nhanh chóng ở mọi lúc, mọi nơi.</b><br>Căn cứ: Bài 5 (tr. 21)."
+     "memory": "Tối ở nhà, em vẫn tra được bài học, gửi bài cho bạn và đọc tin mới mà không phải chờ đến giờ mở cửa thư viện. Cảm giác “cần là dùng được, ở đâu cũng dùng được” chính là gợi ý.",
+     "logic": "Loại các phương án giới hạn nơi dùng, giới hạn người dùng hoặc nói thông tin rất lâu mới cập nhật. Chọn ý diễn tả đúng sự thuận tiện khi tiếp cận và trao đổi thông tin qua Internet.",
+     "quiz": "Một bạn ở nhà buổi tối muốn gửi bài tập cho nhóm và tra nghĩa một từ mới, Internet giúp bạn ấy thuận tiện ở chỗ nào?",
+     "answer": "<b>Đáp án A: Người sử dụng có thể tìm kiếm, lưu trữ, trao đổi và chia sẻ thông tin thuận lợi, nhanh chóng ở mọi lúc, mọi nơi.</b><br>Căn cứ: Bài 5 (tr. 21).",
+     "icon": "🌐"
     }
    },
    {
@@ -3321,10 +3423,11 @@
     "ref": "Bài 9 (tr. 40, 41)",
     "bubbles": {
      "book": "Xem SGK Bài 9 (tr. 40, 41)",
-     "memory": "Đọc kĩ từ khóa trong câu hỏi, loại phương án trái kiến thức sách.",
-     "logic": "Đáp án đúng: Không chia sẻ và không lan truyền tin giả, thông tin chưa được kiểm chứng.",
-     "quiz": "Em hãy nêu một ví dụ khác cùng kiến thức này.",
-     "answer": "<b>Đáp án B: Không chia sẻ và không lan truyền tin giả, thông tin chưa được kiểm chứng.</b><br>Căn cứ: Bài 9 (tr. 40, 41)."
+     "memory": "Nghe một tin đồn chưa rõ thật giả về bạn trong lớp, người khôn ngoan sẽ dừng lại kiểm chứng thay vì kể tiếp cho cả sân trường. Trên mạng, một lần bấm chia sẻ cũng làm tin lan nhanh như vậy.",
+     "logic": "Xét hậu quả của từng hành động: hành động nào làm tin xấu lan rộng và làm người khác tổn thương thêm thì loại bỏ. Chỉ giữ lại cách ứng xử ngăn tin chưa kiểm chứng tiếp tục lan truyền.",
+     "quiz": "Em thấy một bài viết chê bai bạn học mà không ghi nguồn, em cần kiểm tra điều gì trước khi quyết định có chia sẻ hay không?",
+     "answer": "<b>Đáp án B: Không chia sẻ và không lan truyền tin giả, thông tin chưa được kiểm chứng.</b><br>Căn cứ: Bài 9 (tr. 40, 41).",
+     "icon": "🛑"
     }
    }
   ],
@@ -3356,10 +3459,11 @@
     ],
     "bubbles": {
      "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
-     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
-     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
-     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
-     "answer": "<b>Đáp án:</b> a) Đúng, b) Đúng, c) Đúng, d) Sai"
+     "memory": "Hãy hình dung chuyến tra cứu của Dũng: mở một chương trình để xem trang web, dùng mũi tên để trở lại trang vừa xem, chép một đoạn hay về tệp của mình, và dùng dấu ngoặc kép như chiếc lưới nhỏ chỉ bắt đúng cụm từ cần tìm.",
+     "logic": "Xét riêng từng ý, đừng để ý trước kéo theo ý sau. Riêng ý cuối, hãy tự hỏi chiếc lưới bắt đúng cụm từ sẽ cho ít hay nhiều kết quả hơn chiếc lưới thả rộng, và để ý chữ “luôn” trong phát biểu.",
+     "quiz": "Khi tìm “bảo vệ môi trường biển” có dấu ngoặc kép và không có dấu ngoặc kép, cách nào dễ cho kết quả sát với cụm từ em cần hơn?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Đúng, c) Đúng, d) Sai",
+     "icon": "🧭"
     }
    },
    {
@@ -3389,10 +3493,11 @@
     ],
     "bubbles": {
      "book": "Đối chiếu SGK các bài nêu trong giải thích từng ý.",
-     "memory": "Đọc từng ý độc lập, không suy từ ý trước.",
-     "logic": "Mỗi ý chỉ có một lựa chọn Đúng hoặc Sai.",
-     "quiz": "Ý nào em còn phân vân nhất? Vì sao?",
-     "answer": "<b>Đáp án:</b> a) Đúng, b) Sai, c) Đúng, d) Đúng"
+     "memory": "Hộp thư của Hà có thư bài tập của cô giáo và một thư hứa hẹn kiếm nhiều tiền rất dễ dàng. Hãy nhớ hình ảnh hai lá thư đặt cạnh nhau: một lá đáng tin, một lá cần cảnh giác trước khi mở.",
+     "logic": "Tách bốn ý thành bốn việc khác nhau: chức năng của dịch vụ thư, số tài khoản một người được mở, cách bảo vệ máy và dấu hiệu của thư đáng ngờ. Ý nào nói “chỉ duy nhất trong suốt cuộc đời” cần được kiểm tra đặc biệt cẩn thận.",
+     "quiz": "Một thư lạ hứa tặng điện thoại miễn phí và bảo em bấm vào liên kết ngay, em nhận ra dấu hiệu đáng ngờ nào?",
+     "answer": "<b>Đáp án:</b> a) Đúng, b) Sai, c) Đúng, d) Đúng",
+     "icon": "📬"
     }
    }
   ],
@@ -3409,10 +3514,11 @@
     "ref": "Bài 4 (tr. 18)",
     "bubbles": {
      "book": "Xem SGK Bài 4 (tr. 18)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: Bộ chuyển mạch",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: Bộ chuyển mạch</b><br>Căn cứ: Bài 4 (tr. 18)."
+     "memory": "Thiết bị này giống một ngã rẽ thông minh trong mạng: dữ liệu từ máy này đến, nó chọn đúng đường để chuyển sang máy cần nhận. Tên tiếng Anh của nó cũng gợi ý hành động đổi hướng, chuyển sang nhánh khác.",
+     "logic": "Dịch ý của từ “Switch” theo chức năng chuyển dữ liệu giữa các máy trong mạng, rồi nhớ thuật ngữ tiếng Việt sách dùng cho thiết bị kết nối này. Đừng nhầm với thiết bị phát sóng không dây hay dây cáp.",
+     "quiz": "Trong phòng Tin học, thiết bị nào giúp nhiều máy tính có dây cùng nối với nhau và chuyển dữ liệu đúng máy nhận?",
+     "answer": "<b>Đáp án: Bộ chuyển mạch</b><br>Căn cứ: Bài 4 (tr. 18).",
+     "icon": "🔀"
     }
    },
    {
@@ -3427,10 +3533,11 @@
     "ref": "Bài 8 (tr. 34, 35)",
     "bubbles": {
      "book": "Xem SGK Bài 8 (tr. 34, 35)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: Hộp thư đến",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: Hộp thư đến</b><br>Căn cứ: Bài 8 (tr. 34, 35)."
+     "memory": "Hãy nhìn hộp thư như chiếc khay trên bàn: thư người khác gửi tới được đặt vào một khay riêng, khác với khay chứa thư em đã gửi đi và khay chứa thư đang viết dở. Câu hỏi hỏi tên chiếc khay nhận thư tới.",
+     "logic": "Xác định chiều của thư trong câu hỏi là từ người khác đến mình, rồi loại các mục dành cho thư đã gửi, thư nháp hay thư đã xóa. Tên cần tìm gắn với hướng “đến”.",
+     "quiz": "Thư cô giáo vừa gửi cho em và thư em vừa gửi cho cô giáo nằm ở hai mục khác nhau nào trong hộp thư?",
+     "answer": "<b>Đáp án: Hộp thư đến</b><br>Căn cứ: Bài 8 (tr. 34, 35).",
+     "icon": "📥"
     }
    },
    {
@@ -3445,10 +3552,11 @@
     "ref": "Bài 2 (tr. 11 – Luyện tập 2)",
     "bubbles": {
      "book": "Xem SGK Bài 2 (tr. 11 – Luyện tập 2)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: Lưu trữ thông tin",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: Lưu trữ thông tin</b><br>Căn cứ: Bài 2 (tr. 11 – Luyện tập 2)."
+     "memory": "Đi tham quan về, em viết lại những điều đã thấy vào sổ để tuần sau còn đọc lại và kể cho người khác nghe. Việc viết xuống ấy giúp giữ lại điều đã qua, thay vì để nó trôi mất trong trí nhớ.",
+     "logic": "Đối chiếu việc ghi chép với bốn hoạt động: nhận tin lúc đang quan sát, giữ lại để dùng sau, biến đổi tin thành kết luận, hay gửi tin cho người khác. Mục đích “để còn xem lại sau” là dấu hiệu quyết định.",
+     "quiz": "Chụp ảnh chuyến tham quan rồi cất ảnh vào album để xem lại năm sau thuộc hoạt động nào trong quá trình xử lí thông tin?",
+     "answer": "<b>Đáp án: Lưu trữ thông tin</b><br>Căn cứ: Bài 2 (tr. 11 – Luyện tập 2).",
+     "icon": "📝"
     }
    },
    {
@@ -3467,10 +3575,11 @@
     "ref": "Bài 3 (tr. 15)",
     "bubbles": {
      "book": "Xem SGK Bài 3 (tr. 15)",
-     "memory": "Trả lời ngắn bằng thuật ngữ hoặc số liệu chính xác.",
-     "logic": "Đáp án chuẩn: 71,1 GB (109 - 37,9 = 71,1 GB)",
-     "quiz": "Em có thể diễn đạt đáp án bằng cách khác không?",
-     "answer": "<b>Đáp án: 71,1 GB (109 - 37,9 = 71,1 GB)</b><br>Căn cứ: Bài 3 (tr. 15)."
+     "memory": "Ổ đĩa giống một chiếc bình có sức chứa ghi sẵn: phần còn trống đã biết, muốn biết phần đã chứa thì lấy sức chứa của cả bình trừ đi phần trống. Hãy đặt hai số thẳng hàng theo dấu phẩy khi tính.",
+     "logic": "Đây là bài toán tìm phần còn lại của một tổng, nên dùng phép trừ chứ không cộng hai số. Tính xong, cộng thử kết quả với phần còn trống để kiểm tra có ra đúng tổng dung lượng không.",
+     "quiz": "Một USB có tổng dung lượng 32 GB, còn trống 12,5 GB, em tính phần đã dùng bằng phép tính nào?",
+     "answer": "<b>Đáp án: 71,1 GB (109 - 37,9 = 71,1 GB)</b><br>Căn cứ: Bài 3 (tr. 15).",
+     "icon": "💽"
     }
    }
   ],
@@ -3481,10 +3590,11 @@
     "rubric": "<b>Hướng dẫn chấm:</b><br>a) - Dung tìm thông tin thời tiết để biết nên chuẩn bị trang phục như thế nào cho phù hợp (ví dụ trời nắng mang mũ/nón, trời mưa mang áo mưa/ô).<br>0,50<br>b) - Ví dụ hợp lí (như quan sát đèn tín hiệu giao thông màu xanh/đỏ, biển báo giao thông, nghe còi xe...) giúp quyết định dừng lại hoặc qua đường an toàn.<br>0,50",
     "bubbles": {
      "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
-     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
-     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
-     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
-     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Dung tìm thông tin thời tiết để biết nên chuẩn bị trang phục như thế nào cho phù hợp (ví dụ trời nắng mang mũ/nón, trời mưa mang áo mưa/ô).<br>0,50<br>b) - Ví dụ hợp lí (như quan sát đèn tín hiệu giao thông màu xanh/đỏ, biển báo giao thông, nghe còi xe...) giúp quyết định dừng lại hoặc qua đường an toàn.<br>0,50"
+     "memory": "Trước chuyến đi, nhóm của Dung mỗi người tìm một loại tin để chuẩn bị: người lo chuyện bầu trời, người lo cảnh đẹp, người lo đồ ăn. Phần sau của câu hỏi chuyển sang đường phố, nơi một tín hiệu nhìn thấy kịp lúc giúp em quyết định đi hay dừng.",
+     "logic": "Ý a cần nối thông tin tìm được với quyết định chuẩn bị trước chuyến đi, không chỉ nhắc lại việc tìm tin. Ý b hãy viết theo mạch: em nhận được tin gì, em hành động thế nào, nhờ đó tránh được nguy hiểm gì.",
+     "quiz": "Trước khi đạp xe qua một ngã tư đông xe, em quan sát tín hiệu nào để quyết định nên đi tiếp hay dừng lại?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) - Dung tìm thông tin thời tiết để biết nên chuẩn bị trang phục như thế nào cho phù hợp (ví dụ trời nắng mang mũ/nón, trời mưa mang áo mưa/ô).<br>0,50<br>b) - Ví dụ hợp lí (như quan sát đèn tín hiệu giao thông màu xanh/đỏ, biển báo giao thông, nghe còi xe...) giúp quyết định dừng lại hoặc qua đường an toàn.<br>0,50",
+     "icon": "🌦️"
     }
    },
    {
@@ -3493,10 +3603,11 @@
     "rubric": "<b>Hướng dẫn chấm:</b><br>a) Tình trạng trên là tác hại &quot;Nghiện Internet, nghiện trò chơi trên mạng&quot;. Gây ảnh hưởng xấu đến tâm lí, sức khoẻ và hành vi dẫn đến căng thẳng, lo lắng, trầm cảm, bỏ bê việc học tập.<br>0,50<br>b) Nêu đúng 4 biện pháp (0,375đ/ý): (1) Không truy cập Internet liên tục trong nhiều giờ, sắp xếp thời gian học tập và nghỉ ngơi hợp lí; (2) Chỉ tìm kiếm thông tin từ nguồn uy tín, có kiểm duyệt để phục vụ học tập; (3) Bảo mật thông tin cá nhân, đặt mật khẩu mạnh và đăng xuất tài khoản khi dùng xong; (4) Không kết bạn với người lạ, không mở liên kết lạ và báo cho người lớn khi gặp nguy cơ.<br>1,50",
     "bubbles": {
      "book": "Đối chiếu kiến thức SGK trong hướng dẫn chấm.",
-     "memory": "Trả lời đủ từng ý a, b, nêu ví dụ khi đề yêu cầu.",
-     "logic": "Mỗi ý trong biểu điểm là một ý cần viết.",
-     "quiz": "Ý nào trong bài làm của em cần bổ sung ví dụ?",
-     "answer": "<b>Hướng dẫn chấm:</b><br>a) Tình trạng trên là tác hại &quot;Nghiện Internet, nghiện trò chơi trên mạng&quot;. Gây ảnh hưởng xấu đến tâm lí, sức khoẻ và hành vi dẫn đến căng thẳng, lo lắng, trầm cảm, bỏ bê việc học tập.<br>0,50<br>b) Nêu đúng 4 biện pháp (0,375đ/ý): (1) Không truy cập Internet liên tục trong nhiều giờ, sắp xếp thời gian học tập và nghỉ ngơi hợp lí; (2) Chỉ tìm kiếm thông tin từ nguồn uy tín, có kiểm duyệt để phục vụ học tập; (3) Bảo mật thông tin cá nhân, đặt mật khẩu mạnh và đăng xuất tài khoản khi dùng xong; (4) Không kết bạn với người lạ, không mở liên kết lạ và báo cho người lớn khi gặp nguy cơ.<br>1,50"
+     "memory": "Hình ảnh bạn học sinh mắt mỏi, ngáp dài trong giờ học sau nhiều đêm cầm điện thoại tới khuya là trung tâm của câu này. Phần biện pháp cần nghĩ theo các mặt: thời gian dùng, nội dung xem, tài khoản của mình và cách ứng xử với người lạ.",
+     "logic": "Ý a phải gọi tên tình trạng trong tình huống rồi nêu ảnh hưởng lên sức khỏe, tinh thần và việc học. Ý b cần đủ bốn biện pháp riêng biệt, mỗi biện pháp viết thành một việc làm cụ thể em thực hiện được hằng ngày.",
+     "quiz": "Nếu em đặt giờ tắt điện thoại trước khi ngủ và không chia sẻ mật khẩu với bạn bè, hai việc ấy giúp em tránh nguy cơ nào?",
+     "answer": "<b>Hướng dẫn chấm:</b><br>a) Tình trạng trên là tác hại &quot;Nghiện Internet, nghiện trò chơi trên mạng&quot;. Gây ảnh hưởng xấu đến tâm lí, sức khoẻ và hành vi dẫn đến căng thẳng, lo lắng, trầm cảm, bỏ bê việc học tập.<br>0,50<br>b) Nêu đúng 4 biện pháp (0,375đ/ý): (1) Không truy cập Internet liên tục trong nhiều giờ, sắp xếp thời gian học tập và nghỉ ngơi hợp lí; (2) Chỉ tìm kiếm thông tin từ nguồn uy tín, có kiểm duyệt để phục vụ học tập; (3) Bảo mật thông tin cá nhân, đặt mật khẩu mạnh và đăng xuất tài khoản khi dùng xong; (4) Không kết bạn với người lạ, không mở liên kết lạ và báo cho người lớn khi gặp nguy cơ.<br>1,50",
+     "icon": "🌙"
     }
    }
   ]
@@ -3560,14 +3671,14 @@
                     <div class="bubble-btn book" title="Trang SGK" onclick="toggleBubble(event, 'bubble-book-${qID}')">📖
                         <div class="bubble-tooltip book" id="bubble-book-${qID}"><strong>📖 Gợi ý Trang SGK</strong>${bubbleData.book}</div>
                     </div>
-                    <div class="bubble-btn memory" title="Mẹo Nhớ" onclick="toggleBubble(event, 'bubble-memory-${qID}')">💡
-                        <div class="bubble-tooltip memory" id="bubble-memory-${qID}"><strong>💡 Mẹo Ghi Nhớ</strong>${bubbleData.memory}</div>
+                    <div class="bubble-btn memory" title="Gợi ý dễ hiểu" onclick="toggleBubble(event, 'bubble-memory-${qID}')">${bubbleData.icon || "💡"}
+                        <div class="bubble-tooltip memory" id="bubble-memory-${qID}"><strong>${bubbleData.icon || "💡"} Gợi ý dễ hiểu</strong>${bubbleData.memory}</div>
                     </div>
-                    <div class="bubble-btn logic" title="Hiểu Đúng" onclick="toggleBubble(event, 'bubble-logic-${qID}')">🧠
-                        <div class="bubble-tooltip logic" id="bubble-logic-${qID}"><strong>🧠 Góc Hiểu Sâu</strong>${bubbleData.logic}</div>
+                    <div class="bubble-btn logic" title="Cách nghĩ" onclick="toggleBubble(event, 'bubble-logic-${qID}')">🧭
+                        <div class="bubble-tooltip logic" id="bubble-logic-${qID}"><strong>🧭 Cách nghĩ từng bước</strong>${bubbleData.logic}</div>
                     </div>
                     <div class="bubble-btn quiz" title="Câu Hỏi Khắc Sâu" onclick="toggleBubble(event, 'bubble-quiz-${qID}')">❓
-                        <div class="bubble-tooltip quiz" id="bubble-quiz-${qID}"><strong>❓ Câu Hỏi Khắc Sâu</strong>${bubbleData.quiz}</div>
+                        <div class="bubble-tooltip quiz" id="bubble-quiz-${qID}"><strong>❓ Tự hỏi để nhớ lâu</strong>${bubbleData.quiz}</div>
                     </div>
                     <div class="bubble-btn answer" title="Đáp Án & Giải Thích" onclick="toggleBubble(event, 'bubble-answer-${qID}')">🔑
                         <div class="bubble-tooltip answer" id="bubble-answer-${qID}"><strong>🔑 Đáp Án & Giải Thích</strong>${bubbleData.answer}</div>
@@ -3853,7 +3964,7 @@
             } else if (numScore >= 4.0) {
                 comment = `${studentName} (Lớp ${fullClass}) đã có cố gắng, xem kỹ lời giải các câu sai nhé!`;
             } else {
-                comment = `${studentName} (Lớp ${fullClass}) cần xem lại Sơ đồ kiến thức và ôn tập thêm!`;
+                comment = `${studentName} (Lớp ${fullClass}) cần xem lại Góc gợi ý dễ hiểu và ôn tập thêm!`;
             }
             document.getElementById("teacherComment").textContent = comment;
 
@@ -4164,18 +4275,26 @@
         function toggleInstantExplain() {
             isInstantExplain = !isInstantExplain;
             const btn = document.getElementById("btnInstantExplain");
+            const hintBtn = document.getElementById("btnHintCorner");
+            document.body.classList.toggle("exam-mode", !isInstantExplain);
             if (isInstantExplain) {
                 btn.className = "btn btn-toggle-on";
                 btn.innerHTML = "💡 Giải thích khi chọn: BẬT";
+                if (hintBtn) hintBtn.innerHTML = "🌟 Góc gợi ý dễ hiểu";
             } else {
                 btn.className = "btn btn-toggle-off";
                 btn.innerHTML = "💡 Giải thích khi chọn: TẮT";
+                if (hintBtn) hintBtn.innerHTML = "🌟 Góc gợi ý: TẮT khi kiểm tra";
+                document.getElementById("knowledgePanel").classList.remove("active");
+                document.querySelectorAll('.bubble-tooltip').forEach(b => b.classList.remove('active'));
             }
         }
 
         function toggleKnowledgePanel() {
+            if (!isInstantExplain) { alert("Đang ở chế độ kiểm tra thật: Góc gợi ý đã tắt. Thầy bật lại Giải thích khi chọn để ôn tập."); return; }
             const panel = document.getElementById("knowledgePanel");
             panel.classList.toggle("active");
+            if (panel.classList.contains("active")) panel.scrollIntoView({behavior:"smooth", block:"start"});
         }
 
         window.onload = function() {
@@ -4223,12 +4342,31 @@ function sgkLoadBai(bai, cb){
     '<div class="sgk-loading">Không tải được dữ liệu sách Bài ' + bai + '. Thầy kiểm tra kết nối mạng rồi bấm lại.</div>'; };
   document.head.appendChild(s);
 }
+var SGK_HIGHLIGHTS = {"5": [["đèn giao thông|màu xanh|qua đường", 4, 52, 46, 22, "Đèn giao thông và vật mang tin"], ["mối quan hệ|phụ thuộc|người tiếp nhận", 50, 52, 46, 42, "Mối quan hệ giữa thông tin và dữ liệu"], ["vật mang tin|ti vi|thẻ nhớ|đĩa cd|giấy viết", 4, 62, 46, 32, "Vật mang tin"], ["thông tin là|dữ liệu", 4, 52, 92, 42, "Thông tin và dữ liệu"]], "6": [["16:00|0123456789|16 giờ", 7, 36, 86, 17, "Dòng số đứng riêng là dữ liệu"], ["tầm quan trọng|mang ô|trời sắp mưa|quyết định", 7, 54, 86, 40, "Tầm quan trọng của thông tin"], ["thông tin là|dữ liệu|vật mang tin", 7, 19, 86, 13, "Định nghĩa thông tin, dữ liệu, vật mang tin"]], "7": [["lượng mưa|bảng 1.1|hà nội|huế|vũng tàu|đà nẵng", 4, 27, 92, 25, "Bảng 1.1 lượng mưa"], ["hỏi để có thông tin|dã ngoại|thời tiết", 4, 3, 92, 23, "Hỏi để có thông tin"]], "8": [["thu nhận|bốn hoạt động|xử lí thông tin gồm", 4, 76, 92, 21, "Bốn hoạt động xử lí thông tin"], ["cầu thủ|bóng đá|não bộ", 4, 38, 92, 38, "Ví dụ cầu thủ xử lí thông tin"]], "9": [["truyền thông tin|thuyết trình|kể|chia sẻ", 50, 4, 46, 34, "Truyền thông tin"], ["lưu trữ|chép bài|ghi chép|ghi vào vở", 4, 18, 46, 20, "Lưu trữ thông tin"], ["xử lí thông tin|phép tính nhẩm|tính nhẩm", 50, 4, 46, 20, "Xử lí thông tin"], ["thu nhận|nghe chương trình|quan sát", 4, 4, 46, 16, "Thu nhận thông tin"], ["hình 1.1|các hoạt động", 18, 40, 64, 34, "Hình 1.1 các hoạt động xử lí thông tin"]], "10": [["thiết bị vào|thu nhận thông tin: bàn phím", 52, 13, 44, 12, "Thiết bị vào thu nhận thông tin"], ["thiết bị ra|truyền hoặc chia sẻ|hiển thị", 52, 20, 44, 12, "Thiết bị ra truyền thông tin"], ["bộ xử lí|cpu|chương trình máy tính", 52, 27, 44, 14, "Bộ xử lí thông tin"], ["bộ nhớ|lưu trữ thông tin: đĩa", 52, 36, 44, 12, "Bộ nhớ lưu trữ thông tin"], ["hình 1.2|thành phần", 8, 48, 84, 27, "Hình 1.2 các hoạt động xử lí thông tin trong máy tính"]], "11": [["nâng cao hiệu quả|máy tính giúp|công cụ hiệu quả", 4, 3, 92, 32, "Máy tính giúp xử lí thông tin hiệu quả"]], "12": [["bit|0 và 1|mã hoá|biểu diễn số", 4, 57, 92, 37, "Biểu diễn số bằng dãy bit"]], "13": [["bảng mã|chữ \"a\"|01000001|kí tự", 60, 3, 36, 24, "Bảng 1.2 mã kí tự"], ["hình ảnh|pixel|điểm ảnh|đen trắng", 4, 33, 92, 35, "Biểu diễn hình ảnh bằng dãy bit"], ["âm thanh|tiếng đàn|nốt la", 4, 69, 92, 27, "Biểu diễn âm thanh bằng dãy bit"]], "14": [["bảng 1.3|đơn vị|byte|kilobyte|megabyte|gigabyte|terabyte|1 tb|1 gb", 6, 79, 88, 19, "Bảng 1.3 đơn vị đo dung lượng"], ["bit là đơn vị nhỏ nhất|đơn vị nhỏ nhất", 4, 41, 92, 11, "Bit là đơn vị nhỏ nhất"]], "15": [["cd|dvd|ổ đĩa cứng|thẻ nhớ|dung lượng|video|tệp ảnh|local disk", 4, 3, 92, 32, "Dung lượng các thiết bị lưu trữ"], ["bức ảnh 12 mb|1 gb xấp xỉ", 4, 67, 92, 21, "Luyện tập dung lượng ảnh"]], "16": [["mạng máy tính là|đường giao thông", 4, 54, 92, 41, "Mạng máy tính là gì"]], "17": [["lợi ích|chia sẻ|dùng chung máy in|trao đổi dữ liệu", 4, 33, 92, 25, "Lợi ích của mạng máy tính"], ["hai hay nhiều máy tính|kết nối để truyền", 4, 57, 92, 22, "Định nghĩa mạng máy tính"]], "18": [["phần mềm mạng|luật lệ giao thông", 52, 37, 44, 22, "Phần mềm mạng"], ["thiết bị kết nối|hub|switch|bộ chia|bộ chuyển mạch|access point|điểm truy cập", 7, 47, 42, 22, "Thiết bị kết nối"], ["thiết bị đầu cuối|máy in|máy quét|điện thoại thông minh", 7, 36, 42, 13, "Thiết bị đầu cuối"], ["thành phần chính|một mạng máy tính gồm", 7, 72, 86, 17, "Các thành phần chính của mạng máy tính"]], "19": [["không dây|wifi|bluetooth|sóng vô tuyến|di động", 4, 3, 92, 29, "Mạng không dây"], ["hình 2.2|hình 2.3|5 máy tính", 34, 41, 62, 31, "Hình các thiết bị được nối vào mạng"]], "20": [["isp|nhà cung cấp dịch vụ internet|đăng kí với nhà cung cấp", 4, 67, 46, 15, "Nhà cung cấp dịch vụ Internet ISP"], ["dịch vụ thông tin|đặt vé máy bay|thư điện tử, tìm kiếm", 50, 67, 46, 15, "Dịch vụ thông tin trên Internet"], ["internet là|mạng toàn cầu|kết nối các máy tính trên khắp", 4, 81, 92, 17, "Internet là mạng toàn cầu"]], "21": [["tính toàn cầu|tính tương tác|tính dễ tiếp cận|không chủ sở hữu|đặc điểm", 7, 29, 86, 44, "Đặc điểm của Internet"]], "22": [["lợi ích của internet|học tập|trao đổi thông tin nhanh", 4, 33, 92, 15, "Lợi ích của Internet"], ["dịch vụ|đặt vé|học trực tuyến", 4, 9, 92, 25, "Dịch vụ trên Internet"]], "23": [["siêu văn bản|hypertext|trang siêu văn bản", 4, 51, 46, 35, "Trang siêu văn bản"], ["website là|tập hợp các trang web", 4, 72, 46, 18, "Website là tập hợp trang web"], ["world wide web|mạng thông tin toàn cầu|hệ thống các website", 4, 31, 92, 19, "Mạng thông tin toàn cầu WWW"]], "24": [["con trỏ|bàn tay|liên kết trên trang web", 52, 63, 44, 33, "Con trỏ chuột trên liên kết"], ["duyệt web|di chuyển theo các liên kết", 52, 50, 44, 24, "Duyệt web theo liên kết"], ["trình duyệt|phần mềm ứng dụng giúp|truy cập các website", 7, 49, 86, 35, "Trình duyệt web"], ["trang chủ|địa chỉ website|website", 7, 3, 86, 25, "Website, trang chủ, địa chỉ website"], ["world wide web|hệ thống các website", 7, 23, 86, 13, "Hệ thống website WWW"]], "25": [["trình duyệt là phần mềm", 4, 3, 92, 11, "Trình duyệt web"], ["truy cập trang web|bách khoa toàn thư", 4, 15, 92, 32, "Thực hành truy cập trang web"]], "26": [["trang web|liên kết", 4, 7, 92, 85, "Trang web và các liên kết"]], "27": [["website là tập hợp|www là hệ thống|duyệt web", 7, 41, 86, 35, "Luyện tập website và WWW"]], "28": [["máy tìm kiếm|google|kết quả.*liên kết|danh sách liên kết", 4, 57, 62, 39, "Máy tìm kiếm và kết quả liên kết"]], "29": [["ngoặc kép|thu hẹp|từ khoá|từ khóa|lựa chọn từ khoá", 4, 3, 64, 31, "Từ khóa và dấu ngoặc kép"], ["kết quả tìm kiếm|danh sách liên kết|văn bản, hình ảnh, video", 4, 47, 64, 17, "Kết quả tìm kiếm"]], "30": [["tìm kiếm với từ khoá|google", 18, 13, 64, 52, "Thực hành tìm kiếm bằng Google"], ["lọc kết quả|hình ảnh, video", 8, 65, 84, 29, "Lọc kết quả tìm kiếm"]], "31": [["kết quả.*danh sách liên kết|thu hẹp phạm vi|lớp vỏ trái đất", 4, 23, 92, 31, "Luyện tập tìm kiếm thông tin"]], "32": [["thư điện tử là|dịch vụ thư điện tử|tài khoản thư", 4, 71, 92, 27, "Thư điện tử và dịch vụ thư điện tử"]], "33": [["địa chỉ thư điện tử|tên đăng nhập|kí tự bắt buộc|@|cấu trúc", 7, 17, 86, 23, "Địa chỉ thư điện tử"], ["ưu điểm|nhược điểm|hạn chế|virus|thư rác", 7, 65, 86, 33, "Ưu điểm và nhược điểm của thư điện tử"], ["hộp thư điện tử|mật khẩu", 7, 41, 86, 17, "Tài khoản và hộp thư điện tử"]], "34": [["vị thành niên|phụ huynh|đăng kí tài khoản", 50, 50, 46, 20, "Lưu ý khi đăng kí tài khoản"], ["đăng kí|đăng nhập|tạo tài khoản", 50, 23, 46, 62, "Đăng kí và đăng nhập hộp thư"], ["ưu điểm|nhược điểm|hạn chế", 4, 5, 92, 11, "Ưu điểm và nhược điểm của thư điện tử"]], "35": [["đăng xuất|thoát khỏi hộp thư", 4, 5, 92, 27, "Xem thư và đăng xuất"], ["đính kèm|gửi kèm tệp|biểu tượng.*kẹp|soạn thư", 4, 39, 92, 55, "Soạn thư và gửi kèm tệp"], ["hộp thư đến|thư mục chứa các thư", 4, 5, 60, 27, "Hộp thư đến"]], "36": [["hạn chế|không đồng thời|virus|thư rác|mật khẩu|bảo mật", 7, 3, 86, 29, "Luyện tập thư điện tử"]], "37": [["virus|mã độc|phần mềm trò chơi|tải.*không rõ nguồn", 50, 57, 46, 39, "Nguy cơ virus và mã độc"], ["lộ thông tin|bị đánh cắp|tác hại|nguy cơ", 4, 57, 92, 39, "Tác hại và nguy cơ khi dùng Internet"]], "38": [["lừa đảo|dụ dỗ|đe doạ|bắt nạt|nghiện|thông tin không chính xác", 4, 3, 92, 39, "Lừa đảo, bắt nạt, nghiện Internet"], ["tác hại, nguy cơ", 4, 41, 64, 19, "Tác hại, nguy cơ khi dùng Internet"], ["quy tắc an toàn|khuyến khích", 4, 81, 64, 17, "Quy tắc an toàn khi dùng Internet"]], "39": [["giữ an toàn|không gặp gỡ|đừng chấp nhận|kiểm tra độ tin cậy|hãy nói ra|năm quy tắc|5 quy tắc", 4, 11, 92, 38, "Năm quy tắc an toàn"]], "40": [["người quen.*mượn tài khoản|kiểm tra lại|giả mạo", 50, 51, 46, 45, "Kiểm tra tin nhắn mạo danh người quen"], ["tin giả|chưa được kiểm chứng|tổn thương người khác|chia sẻ thông tin", 4, 61, 46, 35, "Không chia sẻ tin giả"], ["mật khẩu|bảo vệ.*tài khoản|đăng xuất|thông tin cá nhân", 4, 9, 48, 43, "Bảo vệ thông tin và tài khoản cá nhân"]], "41": [["bảo vệ máy tính|phần mềm chống virus|đăng xuất|mật khẩu|biện pháp", 4, 3, 64, 17, "Biện pháp bảo vệ thông tin và tài khoản"]]};
+var sgkHighlight = null;
+function sgkPickHighlight(page, context){
+  var list = SGK_HIGHLIGHTS[page] || [];
+  if (!list.length) return null;
+  var ctx = (context || '').toLowerCase();
+  for (var i=0;i<list.length;i++){
+    var keys = list[i][0].split('|');
+    for (var j=0;j<keys.length;j++){ if (ctx.indexOf(keys[j]) >= 0) return list[i]; }
+  }
+  return list[list.length-1];
+}
+function openSGKRef(btn, bai, page){
+  var block = btn.closest('.question-block');
+  var context = block ? block.textContent : (btn.parentElement ? btn.parentElement.textContent : '');
+  sgkHighlight = sgkPickHighlight(page, context);
+  openSGK(bai, page);
+}
 function openSGK(bai, page){
   sgkPage = Math.max(5, Math.min(41, page));
   var b = sgkBaiOf(sgkPage);
   document.getElementById('sgkViewer').classList.add('open');
   document.getElementById('sgkTitle').textContent =
-    '📖 Bài ' + b + '. ' + SGK_BAI[b].name + ' — Trang ' + sgkPage + ' sách giáo khoa';
+    '📖 Bài ' + b + '. ' + SGK_BAI[b].name + ' — Trang ' + sgkPage + ' sách giáo khoa' +
+    (sgkHighlight ? '  🖍️ Chỗ bôi vàng: ' + sgkHighlight[5] : '');
   var sel = document.getElementById('sgkBaiSelect');
   if (!sel.options.length) {
     for (var i=1;i<=9;i++){
@@ -4241,19 +4379,36 @@ function openSGK(bai, page){
   document.getElementById('sgkBody').innerHTML = '<div class="sgk-loading">Đang tải trang ' + sgkPage + '…</div>';
   sgkLoadBai(b, function(){
     if (sgkBaiOf(sgkPage) !== b) return;
+    var wrap = document.createElement('div'); wrap.className='sgk-page-wrap';
+    wrap.style.width = sgkZoomLevel + '%';
     var img = document.createElement('img');
     img.alt = 'Bài ' + b + ' trang ' + sgkPage + ' sách giáo khoa Tin học 6';
     img.src = window.SGK_PAGES[sgkPage];
-    img.style.width = sgkZoomLevel + '%';
+    img.style.width = '100%'; img.style.maxWidth = 'none'; img.style.display='block';
+    wrap.appendChild(img);
+    if (sgkHighlight) {
+      var hl = document.createElement('div'); hl.className='sgk-highlight';
+      hl.style.left = sgkHighlight[1]+'%'; hl.style.top = sgkHighlight[2]+'%';
+      hl.style.width = sgkHighlight[3]+'%'; hl.style.height = sgkHighlight[4]+'%';
+      var lab = document.createElement('div'); lab.className='sgk-highlight-label';
+      lab.textContent = '🖍️ ' + sgkHighlight[5];
+      hl.appendChild(lab); wrap.appendChild(hl);
+    }
     var body = document.getElementById('sgkBody');
-    body.innerHTML = ''; body.appendChild(img); body.scrollTop = 0;
+    body.innerHTML = ''; body.appendChild(wrap);
+    if (sgkHighlight) {
+      setTimeout(function(){
+        var y = wrap.offsetTop + wrap.offsetHeight * sgkHighlight[2]/100 - 150;
+        body.scrollTop = Math.max(0, y);
+      }, 60);
+    } else body.scrollTop = 0;
   });
 }
-function sgkGo(d){ var p = sgkPage + d; if (p>=5 && p<=41) openSGK(sgkBaiOf(p), p); }
+function sgkGo(d){ var p = sgkPage + d; if (p>=5 && p<=41){ sgkHighlight=null; openSGK(sgkBaiOf(p), p); } }
 function sgkZoom(d){
   sgkZoomLevel = Math.max(50, Math.min(250, sgkZoomLevel + d*25));
-  var img = document.querySelector('#sgkBody img');
-  if (img) img.style.width = sgkZoomLevel + '%';
+  var wrap = document.querySelector('#sgkBody .sgk-page-wrap');
+  if (wrap) wrap.style.width = sgkZoomLevel + '%';
 }
 function closeSGK(){ document.getElementById('sgkViewer').classList.remove('open'); }
 document.addEventListener('keydown', function(e){
@@ -4288,8 +4443,8 @@ function sgkLinkify(root){
         var btn = document.createElement('button');
         btn.type = 'button'; btn.className = 'sgk-ref';
         btn.textContent = '📖 ' + m[0];
-        btn.title = 'Bấm để mở sách đúng trang này';
-        (function(bai, page){ btn.onclick = function(ev){ ev.stopPropagation(); openSGK(bai, page); }; })
+        btn.title = 'Bấm để mở sách đúng trang, chỗ kiến thức được bôi vàng';
+        (function(bai, page){ btn.onclick = function(ev){ ev.stopPropagation(); openSGKRef(btn, bai, page); }; })
           (Number(m[1]), Number(m[2]));
         frag.appendChild(btn);
         last = m.index + m[0].length;
