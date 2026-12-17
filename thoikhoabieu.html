@@ -72,6 +72,57 @@
             color: #28a745;
             font-weight: bold;
         }
+        .stats {
+            width: 100%;
+            max-width: 560px;
+            margin-top: 24px;
+            background-color: #fff;
+            padding: 22px 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            box-sizing: border-box;
+        }
+        .stats h3 {
+            color: #1F4E78;
+            margin: 0 0 6px;
+            text-align: center;
+            font-size: 17px;
+            letter-spacing: 0.4px;
+        }
+        .stats-summary {
+            text-align: center;
+            color: #333;
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+        .stats-summary strong { color: #1F4E78; }
+        .stats-note {
+            text-align: center;
+            color: #7a8794;
+            font-size: 12px;
+            margin-bottom: 12px;
+        }
+        .stats table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        .stats th, .stats td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #e3e8ee;
+            text-align: left;
+        }
+        .stats th {
+            color: #1F4E78;
+            border-bottom: 2px solid #1F4E78;
+        }
+        .stats td.count, .stats th.count { text-align: center; width: 110px; }
+        .stats .empty {
+            text-align: center;
+            color: #7a8794;
+            padding: 10px 0 4px;
+            font-size: 14px;
+        }
         .copyright {
             width: 100%;
             max-width: 560px;
@@ -123,13 +174,90 @@
     <div id="status"></div>
 </div>
 
+<section class="stats" aria-label="Thống kê sử dụng">
+    <h3>Thống kê sử dụng</h3>
+    <div class="stats-summary" id="statsSummary">Đang tải số liệu...</div>
+    <div class="stats-note" id="statsNote"></div>
+    <div id="statsTable"></div>
+</section>
+
 <footer class="copyright">
     <div>© Bản quyền thuộc về <span class="author">MR. Hưng</span></div>
     <div>Điện thoại: <a href="tel:0978538538">0978538538</a></div>
 </footer>
 
 <script>
-    let scheduleList = []; 
+    // ===== Thống kê sử dụng =====
+    // Để trống: đếm trên máy/trình duyệt này.
+    // Dán địa chỉ Web App Apps Script vào đây: đếm tổng hợp chung mọi máy.
+    const STATS_API_URL = "";
+    const STATS_LOCAL_KEY = "tkb-usage-stats-v1";
+
+    function renderStats(people) {
+        const entries = Object.entries(people || {})
+            .filter(([, count]) => Number(count) > 0)
+            .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "vi"));
+        const totalUses = entries.reduce((sum, [, count]) => sum + Number(count), 0);
+        document.getElementById("statsSummary").innerHTML =
+            "Tổng số người đã dùng: <strong>" + entries.length + "</strong>" +
+            " &nbsp;•&nbsp; Tổng lượt xuất: <strong>" + totalUses + "</strong>";
+        document.getElementById("statsNote").innerText = STATS_API_URL
+            ? "Số liệu tổng hợp chung từ mọi máy đã dùng công cụ."
+            : "Số liệu ghi trên máy/trình duyệt này.";
+        const box = document.getElementById("statsTable");
+        if (!entries.length) {
+            box.innerHTML = '<div class="empty">Chưa có lượt xuất nào được ghi nhận.</div>';
+            return;
+        }
+        let html = "<table><thead><tr><th>Tên giáo viên</th><th class=\"count\">Số lần dùng</th></tr></thead><tbody>";
+        entries.forEach(([name, count]) => {
+            const safeName = name.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+            html += "<tr><td>" + safeName + "</td><td class=\"count\"><strong>" + count + "</strong></td></tr>";
+        });
+        box.innerHTML = html + "</tbody></table>";
+    }
+
+    function loadLocalStats() {
+        try { return JSON.parse(localStorage.getItem(STATS_LOCAL_KEY)) || {}; }
+        catch (e) { return {}; }
+    }
+
+    async function loadStats() {
+        if (!STATS_API_URL) { renderStats(loadLocalStats()); return; }
+        try {
+            const res = await fetch(STATS_API_URL);
+            const data = await res.json();
+            renderStats(data.people || {});
+        } catch (e) {
+            document.getElementById("statsSummary").innerText = "Chưa tải được số liệu tổng hợp.";
+        }
+    }
+
+    async function recordUsage(name) {
+        const cleanName = (name || "").trim().replace(/\s+/g, " ");
+        if (!cleanName) return;
+        if (!STATS_API_URL) {
+            const people = loadLocalStats();
+            people[cleanName] = (people[cleanName] || 0) + 1;
+            try { localStorage.setItem(STATS_LOCAL_KEY, JSON.stringify(people)); } catch (e) {}
+            renderStats(people);
+            return;
+        }
+        try {
+            const res = await fetch(STATS_API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({ name: cleanName })
+            });
+            const data = await res.json();
+            if (data && data.people) renderStats(data.people);
+            else loadStats();
+        } catch (e) { loadStats(); }
+    }
+
+    loadStats();
+
+    let scheduleList = [];
     
     // Xử lý đọc file bằng SheetJS (Siêu Tốc)
     document.getElementById('uploadFile').addEventListener('change', function(e) {
@@ -240,9 +368,14 @@
     });
 
     // Xử lý Xuất file TKB y hệt ảnh bằng ExcelJS
+    let isExporting = false;
     document.getElementById('exportBtn').addEventListener('click', async function() {
+        if (isExporting) return;
         const selectedGV = document.getElementById('teacherSelect').value;
         if (!selectedGV) return alert('Vui lòng chọn giáo viên!');
+        isExporting = true;
+        this.disabled = true;
+        try {
 
         const wb = new ExcelJS.Workbook();
         const ws = wb.addWorksheet('Thời Khóa Biểu');
@@ -341,6 +474,11 @@
         link.click();
         
         document.getElementById('status').innerText = `Đã xuất TKB của giáo viên ${selectedGV} thành công!`;
+        recordUsage(selectedGV);
+        } finally {
+            isExporting = false;
+            this.disabled = false;
+        }
     });
 </script>
 
