@@ -178,10 +178,29 @@ jobs:
               f = download_one()
               print("FILE:", f.name, round(f.stat().st_size / 1048576, 1), "MB")
           else:
+              # Tai ca video goc truoc (yt-dlp di qua proxy WARP duoc),
+              # roi cat bang ffmpeg tren file local: ffmpeg khong di qua proxy SOCKS
+              # nen tai tung doan truc tiep tu YouTube se bi 403 lech dia chi IP.
+              print("Dang tai video goc de cat doan...")
+              source = download_one()
               parts = []
               for i, seg in enumerate(segments, 1):
-                  print(f"--- Doan {i}/{len(segments)}: {label(seg[0])}-{label(seg[1])} ---")
-                  parts.append(download_one(segment=seg, suffix=f" _doan{i}"))
+                  print(f"--- Cat doan {i}/{len(segments)}: {label(seg[0])}-{label(seg[1])} ---")
+                  ext_part = ".mp3" if quality == "mp3" else ".mp4"
+                  part = out / (re.sub(r"\.[^.]+$", "", source.name) + f" _doan{i}" + ext_part)
+                  if quality == "mp3":
+                      cmd = ["ffmpeg", "-y", "-ss", str(seg[0]), "-to", str(seg[1]), "-i", str(source),
+                             "-vn", "-codec:a", "libmp3lame", "-b:a", "192k", str(part)]
+                  else:
+                      cmd = ["ffmpeg", "-y", "-ss", str(seg[0]), "-to", str(seg[1]), "-i", str(source),
+                             "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+                             "-c:a", "aac", "-b:a", "160k", str(part)]
+                  r = subprocess.run(cmd)
+                  if r.returncode != 0 or not part.exists():
+                      print("Cat doan", i, "chua duoc")
+                      sys.exit(1)
+                  parts.append(part)
+              source.unlink(missing_ok=True)
               ext = ".mp3" if quality == "mp3" else ".mp4"
               base = re.sub(r" _doan\d+$", "", parts[0].stem)
               seg_label = "_".join(
