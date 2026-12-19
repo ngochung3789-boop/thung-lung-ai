@@ -17,6 +17,10 @@ on:
           - "1080"
           - "best"
           - "mp3"
+      segments:
+        description: "Cat doan, de trong = ca video. Vi du: 00:00-01:00, 02:03-02:50"
+        required: false
+        type: string
   push:
     paths:
       - "tai-video-tiktok-youtube/link-can-tai.txt"
@@ -27,7 +31,7 @@ permissions:
 jobs:
   tai-video:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Lay ma nguon
         uses: actions/checkout@v4
@@ -53,6 +57,7 @@ jobs:
         env:
           INPUT_URL: ${{ inputs.url }}
           INPUT_QUALITY: ${{ inputs.quality }}
+          INPUT_SEGMENTS: ${{ inputs.segments }}
         run: |
           python3 - << 'PY'
           import os, re, shutil, subprocess, sys
@@ -60,20 +65,56 @@ jobs:
 
           url = (os.environ.get("INPUT_URL") or "").strip()
           quality = (os.environ.get("INPUT_QUALITY") or "720").strip() or "720"
+          segments_text = (os.environ.get("INPUT_SEGMENTS") or "").strip()
           if not url:
               p = Path("tai-video-tiktok-youtube/link-can-tai.txt")
               lines = [l.strip() for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
               url = lines[0] if lines else ""
               if len(lines) > 1 and lines[1] in ("720", "1080", "best", "mp3"):
                   quality = lines[1]
+              if len(lines) > 2:
+                  segments_text = lines[2]
           m = re.search(r"https?://[^\s\"'<>]+", url)
           url = m.group(0) if m else ""
           low = url.lower()
           if not any(d in low for d in ("tiktok.com", "youtube.com", "youtu.be")):
               print("Link khong phai TikTok/YouTube:", url)
               sys.exit(1)
+
+          def to_sec(t):
+              nums = [int(x) for x in t.strip().split(":")]
+              if len(nums) == 1:
+                  return float(nums[0])
+              if len(nums) == 2:
+                  return nums[0] * 60 + nums[1]
+              return nums[0] * 3600 + nums[1] * 60 + nums[2]
+
+          def label(sec):
+              sec = int(round(sec))
+              h, rem = divmod(sec, 3600)
+              mm, ss = divmod(rem, 60)
+              return f"{h}:{mm:02d}:{ss:02d}" if h else f"{mm:02d}:{ss:02d}"
+
+          segments = []
+          if segments_text:
+              cleaned = segments_text.replace("–", "-").replace("—", "-")
+              for chunk in re.split(r"[,;\n]+", cleaned):
+                  chunk = chunk.strip()
+                  if not chunk:
+                      continue
+                  mm = re.fullmatch(r"([0-9:]+)\s*-\s*([0-9:]+)", chunk)
+                  if not mm:
+                      print("Doan chua dung dang:", chunk, "| Vi du: 00:00-01:00, 02:03-02:50")
+                      sys.exit(1)
+                  st, en = to_sec(mm.group(1)), to_sec(mm.group(2))
+                  if en <= st:
+                      print("Doan", chunk, ": moc cuoi phai lon hon moc dau")
+                      sys.exit(1)
+                  segments.append((st, en))
+
           print("Link:", url)
           print("Chat luong:", quality)
+          print("Doan cat:", segments if segments else "ca video")
           print("ffmpeg:", shutil.which("ffmpeg"), "| deno:", shutil.which("deno"))
 
           fmt = {
@@ -84,26 +125,70 @@ jobs:
           }[quality]
           out = Path("video-tai-ve")
           out.mkdir(exist_ok=True)
-          cmd = [
-              sys.executable, "-m", "yt_dlp",
-              "--no-playlist", "--windows-filenames",
-              "--js-runtimes", "deno",
-              "-f", fmt,
-              "-o", str(out / "%(title).120B [%(id)s].%(ext)s"),
-          ]
-          if quality == "mp3":
-              cmd += ["-x", "--audio-format", "mp3", "--audio-quality", "192K"]
-          else:
-              cmd += ["--merge-output-format", "mp4"]
-          cmd.append(url)
-          print("Chay:", " ".join(cmd))
-          r = subprocess.run(cmd)
-          files = sorted(out.glob("*"))
-          for f in files:
+
+          def download_one(segment=None, suffix=""):
+              before = set(out.glob("*"))
+              cmd = [
+                  sys.executable, "-m", "yt_dlp",
+                  "--no-playlist", "--windows-filenames",
+                  "--js-runtimes", "deno",
+                  "-f", fmt,
+                  "-o", str(out / ("%(title).110B [%(id)s]" + suffix + ".%(ext)s")),
+              ]
+              if segment is not None:
+                  cmd += ["--download-sections", f"*{label(segment[0])}-{label(segment[1])}",
+                          "--force-keyframes-at-cuts"]
+              if quality == "mp3":
+                  cmd += ["-x", "--audio-format", "mp3", "--audio-quality", "192K"]
+              else:
+                  cmd += ["--merge-output-format", "mp4"]
+              cmd.append(url)
+              print("Chay:", " ".join(cmd))
+              r = subprocess.run(cmd)
+              new_files = sorted(set(out.glob("*")) - before)
+              if r.returncode != 0 or not new_files:
+                  print("Tai chua duoc. Video rieng tu/khoa khu vuc/YouTube chan may chu thi khong tai duoc o day.")
+                  sys.exit(1)
+              return new_files[0]
+
+          if not segments:
+              f = download_one()
               print("FILE:", f.name, round(f.stat().st_size / 1048576, 1), "MB")
-          if r.returncode != 0 or not files:
-              print("Tai chua duoc. Video rieng tu/khoa khu vuc/YouTube chan may chu thi khong tai duoc o day.")
-              sys.exit(1)
+          else:
+              parts = []
+              for i, seg in enumerate(segments, 1):
+                  print(f"--- Doan {i}/{len(segments)}: {label(seg[0])}-{label(seg[1])} ---")
+                  parts.append(download_one(segment=seg, suffix=f" _doan{i}"))
+              ext = ".mp3" if quality == "mp3" else ".mp4"
+              base = re.sub(r" _doan\d+$", "", parts[0].stem)
+              seg_label = "_".join(
+                  f"{label(st).replace(':', '')}-{label(en).replace(':', '')}" for st, en in segments
+              )
+              final = out / f"{base} [cat {seg_label}]{ext}"
+              if len(parts) == 1:
+                  parts[0].replace(final)
+              else:
+                  list_file = out / "_danh_sach_ghep.txt"
+                  list_file.write_text(
+                      "\n".join("file '" + str(f.resolve()).replace("'", "'\\''") + "'" for f in parts) + "\n",
+                      encoding="utf-8",
+                  )
+                  if quality == "mp3":
+                      cmd = ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(list_file),
+                             "-vn", "-codec:a", "libmp3lame", "-b:a", "192k", str(final)]
+                  else:
+                      cmd = ["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(list_file),
+                             "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+                             "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(final)]
+                  print("Dang ghep", len(parts), "doan thanh 1 video...")
+                  r = subprocess.run(cmd)
+                  list_file.unlink(missing_ok=True)
+                  if r.returncode != 0 or not final.exists():
+                      print("Ghep doan chua duoc")
+                      sys.exit(1)
+                  for f in parts:
+                      f.unlink(missing_ok=True)
+              print("FILE DA CAT GHEP:", final.name, round(final.stat().st_size / 1048576, 1), "MB")
           PY
 
       - name: Dua file video len de tai ve (giu 1 ngay)
