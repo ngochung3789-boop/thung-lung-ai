@@ -33,9 +33,31 @@
   .err { color: #b3261e; }
   .ok { color: #14662c; font-weight: 700; }
   footer { color: #68798c; font-size: 14px; margin-top: 24px; line-height: 1.6; }
+
+  #lock { position: fixed; inset: 0; background: #f4f6f8; z-index: 50;
+          display: flex; align-items: center; justify-content: center; padding: 16px; }
+  #lock .box { background: #fff; border: 1px solid #d9e1e8; border-radius: 14px;
+               padding: 26px 22px; max-width: 420px; width: 100%; text-align: center; }
+  #lock h2 { margin: 0 0 8px; font-size: 22px; }
+  #lock p { color: #44566b; margin: 0 0 16px; }
+  #lock input { width: 100%; font-size: 20px; padding: 13px; text-align: center;
+                border: 2px solid #b9c7d4; border-radius: 10px; margin-bottom: 12px; }
+  #lock input:focus { outline: none; border-color: #1a7f37; }
+  #lockErr { color: #b3261e; min-height: 22px; margin-top: 10px; font-size: 15px; }
+  body.locked .wrap { display: none; }
 </style>
 </head>
-<body>
+<body class="locked">
+
+<div id="lock">
+  <div class="box">
+    <h2>Trang tải video</h2>
+    <p>Nhập mật khẩu để vào dùng công cụ.</p>
+    <input type="password" id="lockPass" placeholder="Mật khẩu" autocomplete="current-password">
+    <button id="lockBtn" class="primary" type="button" style="width:100%">VÀO TRANG</button>
+    <div id="lockErr"></div>
+  </div>
+</div>
 <div class="wrap">
   <h1>Tải video TikTok / YouTube</h1>
   <p class="sub">Dán link vào ô dưới rồi bấm <b>TẢI VIDEO</b>. Không cần tải về máy, không cần cài đặt gì cả.</p>
@@ -82,7 +104,8 @@
   <footer>
     TikTok tải trực tiếp ngay trên trang này, bản không logo nếu nguồn có.
     Chỉ tải video thầy có quyền sử dụng cho việc dạy học; ghi nguồn kênh khi chiếu trên lớp.
-    Video riêng tư, cần đăng nhập hoặc khóa khu vực thì không tải được.
+    Video riêng tư, cần đăng nhập hoặc khóa khu vực thì không tải được.<br>
+    <button id="relockBtn" type="button" style="margin-top:10px">Khóa lại trang</button>
   </footer>
 </div>
 
@@ -238,6 +261,37 @@ $("copyBtn").addEventListener("click", async () => {
 if (location.hash.length > 8) {
   try { linkEl.value = extractUrl(decodeURIComponent(location.hash.slice(1))); start(); } catch (e) {}
 }
+
+// ---- Khóa mật khẩu trang (rào nhẹ phía trình duyệt, mật khẩu lưu dạng băm) ----
+const LOCK_HASH = "c85e8dbc980c67fd753d42da8684c40916e53cfa4b310f843d79923656ea89d3";
+async function sha256Hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function unlock() {
+  document.body.classList.remove("locked");
+  $("lock").style.display = "none";
+}
+async function tryUnlock() {
+  const pass = $("lockPass").value;
+  if (!pass) { $("lockErr").textContent = "Thầy nhập mật khẩu trước."; return; }
+  try {
+    const h = await sha256Hex("caominh-tai-video:" + pass);
+    if (h === LOCK_HASH) {
+      unlock();
+    } else {
+      $("lockErr").textContent = "Sai mật khẩu, thầy nhập lại.";
+      $("lockPass").select();
+    }
+  } catch (e) {
+    $("lockErr").textContent = "Trình duyệt không kiểm được mật khẩu. Thầy mở trang bằng link https trên GitHub.";
+  }
+}
+$("lockBtn").addEventListener("click", tryUnlock);
+$("lockPass").addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnlock(); });
+$("relockBtn").addEventListener("click", () => location.reload());
+// Mỗi lần mở/tải lại trang đều phải nhập mật khẩu, không nhớ đăng nhập.
+$("lockPass").focus();
 </script>
 </body>
 </html>
