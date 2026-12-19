@@ -1,0 +1,34 @@
+CÔNG CỤ TẢI VIDEO TIKTOK / YOUTUBE — DÁN LINK LÀ TẢI
+====================================================
+
+CÁCH DÙNG (3 bước)
+1. Lần đầu: bấm đúp 1_CAI_DAT.bat, chờ cài xong (cần Internet, chỉ làm 1 lần).
+2. Bấm đúp 2_CHAY_CONG_CU.bat để mở công cụ.
+3. Sao chép link video TikTok hoặc YouTube, dán vào ô trên cùng
+   (hoặc bấm nút "Dán link"), chọn chất lượng, bấm nút xanh TẢI VIDEO.
+   Tải xong bấm "Mở thư mục chứa video" để lấy file MP4 chiếu trên TV.
+
+MẶC ĐỊNH
+- Chất lượng 720p: nhẹ, đủ nét chiếu TV lớp học.
+- Video lưu vào: Downloads\Video_Tai_Ve
+- Dán cả đoạn chữ chia sẻ có chứa link cũng được, công cụ tự tách link.
+- Mở công cụ mà bộ nhớ tạm đang có link TikTok/YouTube thì tự dán sẵn.
+- Link video nằm trong danh sách phát YouTube vẫn chỉ tải đúng 1 video đó.
+
+CHỌN CHẤT LƯỢNG
+- 720p: khuyên dùng cho bài dạy.
+- 1080p / Cao nhất: nét hơn nhưng file nặng, tải lâu hơn.
+- Chỉ tiếng MP3: lấy riêng phần tiếng.
+
+KHI TẢI KHÔNG ĐƯỢC
+- Bấm nút "Cập nhật bộ tải" rồi thử lại (TikTok/YouTube hay đổi cách phát,
+  bộ tải cần bản mới nhất). Đây là cách sửa đầu tiên.
+- Kiểm tra link mở trên trình duyệt có xem được không. Video riêng tư,
+  video cần đăng nhập, video khóa khu vực thì công cụ không tải được.
+- YouTube chỉ ra 360p: máy thiếu ffmpeg, chạy lại 1_CAI_DAT.bat.
+- Vẫn lỗi: chụp màn hình dòng báo lỗi gửi lại để sửa tiếp.
+
+LƯU Ý
+- Chỉ tải video thầy có quyền sử dụng cho việc dạy học; ghi nguồn kênh
+  khi chiếu trên lớp.
+- TikTok: bản tải về thường không có logo chèn, tùy nguồn video.
