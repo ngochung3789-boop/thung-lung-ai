@@ -1,0 +1,106 @@
+name: Tai video TikTok YouTube
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Dan link video TikTok hoac YouTube"
+        required: true
+        type: string
+      quality:
+        description: "Chat luong"
+        required: true
+        default: "720"
+        type: choice
+        options:
+          - "720"
+          - "1080"
+          - "best"
+          - "mp3"
+  push:
+    paths:
+      - "tai-video-tiktok-youtube/link-can-tai.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  tai-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Lay ma nguon
+        uses: actions/checkout@v4
+
+      - name: Cai deno (YouTube can de lay ban net)
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Cai bo tai yt-dlp
+        run: python3 -m pip install --upgrade yt-dlp yt-dlp-ejs
+
+      - name: Tai video
+        env:
+          INPUT_URL: ${{ inputs.url }}
+          INPUT_QUALITY: ${{ inputs.quality }}
+        run: |
+          python3 - << 'PY'
+          import os, re, shutil, subprocess, sys
+          from pathlib import Path
+
+          url = (os.environ.get("INPUT_URL") or "").strip()
+          quality = (os.environ.get("INPUT_QUALITY") or "720").strip() or "720"
+          if not url:
+              p = Path("tai-video-tiktok-youtube/link-can-tai.txt")
+              lines = [l.strip() for l in p.read_text(encoding="utf-8").splitlines() if l.strip()]
+              url = lines[0] if lines else ""
+              if len(lines) > 1 and lines[1] in ("720", "1080", "best", "mp3"):
+                  quality = lines[1]
+          m = re.search(r"https?://[^\s\"'<>]+", url)
+          url = m.group(0) if m else ""
+          low = url.lower()
+          if not any(d in low for d in ("tiktok.com", "youtube.com", "youtu.be")):
+              print("Link khong phai TikTok/YouTube:", url)
+              sys.exit(1)
+          print("Link:", url)
+          print("Chat luong:", quality)
+          print("ffmpeg:", shutil.which("ffmpeg"), "| deno:", shutil.which("deno"))
+
+          fmt = {
+              "720": "bv*[height<=720][ext=mp4]+ba[ext=m4a]/bv*[height<=720]+ba/b[height<=720][ext=mp4]/b[height<=720]/b",
+              "1080": "bv*[height<=1080][ext=mp4]+ba[ext=m4a]/bv*[height<=1080]+ba/b[height<=1080][ext=mp4]/b[height<=1080]/b",
+              "best": "bv*[ext=mp4]+ba[ext=m4a]/bv*+ba/b[ext=mp4]/b",
+              "mp3": "ba/b",
+          }[quality]
+          out = Path("video-tai-ve")
+          out.mkdir(exist_ok=True)
+          cmd = [
+              sys.executable, "-m", "yt_dlp",
+              "--no-playlist", "--windows-filenames",
+              "--js-runtimes", "deno",
+              "-f", fmt,
+              "-o", str(out / "%(title).120B [%(id)s].%(ext)s"),
+          ]
+          if quality == "mp3":
+              cmd += ["-x", "--audio-format", "mp3", "--audio-quality", "192K"]
+          else:
+              cmd += ["--merge-output-format", "mp4"]
+          cmd.append(url)
+          print("Chay:", " ".join(cmd))
+          r = subprocess.run(cmd)
+          files = sorted(out.glob("*"))
+          for f in files:
+              print("FILE:", f.name, round(f.stat().st_size / 1048576, 1), "MB")
+          if r.returncode != 0 or not files:
+              print("Tai chua duoc. Video rieng tu/khoa khu vuc/YouTube chan may chu thi khong tai duoc o day.")
+              sys.exit(1)
+          PY
+
+      - name: Dua file video len de tai ve (giu 1 ngay)
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-tai-ve
+          path: video-tai-ve/*
+          retention-days: 1
+          if-no-files-found: error
