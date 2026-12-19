@@ -38,7 +38,16 @@ jobs:
           deno-version: v2.x
 
       - name: Cai bo tai yt-dlp
-        run: python3 -m pip install --upgrade yt-dlp yt-dlp-ejs
+        run: python3 -m pip install --upgrade yt-dlp yt-dlp-ejs bgutil-ytdlp-pot-provider
+
+      - name: Chay may tao ma xac minh YouTube (PO token)
+        run: |
+          docker run --name bgutil-provider -d --init -p 127.0.0.1:4416:4416 brainicism/bgutil-ytdlp-pot-provider
+          for i in $(seq 1 30); do
+            if curl -s http://127.0.0.1:4416/ping; then echo; echo "POT server san sang"; break; fi
+            sleep 2
+          done
+          docker logs bgutil-provider || true
 
       - name: Tai video
         env:
