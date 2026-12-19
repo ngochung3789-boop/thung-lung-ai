@@ -198,21 +198,16 @@
     <div class="bar" id="barWrap"><div id="bar"></div></div>
     <div class="note" id="workflowNote">
       <b><span id="noteKind">Link YouTube</span>:</b> <span id="noteWhy"></span><br>
-      <b>Cách nhanh nhất:</b> dán link (kèm đoạn cắt) vào cuộc trò chuyện với Lucky, Lucky tải cắt ghép rồi gửi file MP4 cho thầy.<br>
-      <b>Cách tự làm trên GitHub:</b>
-      1) Bấm nút dưới, GitHub mở trang chạy tải (đăng nhập GitHub của thầy).
-      2) Bấm <b>Run workflow</b>, dán link vào ô <b>url</b>, chọn chất lượng, dán đoạn cắt vào ô <b>segments</b> nếu có, bấm <b>Run workflow</b> màu xanh.
-      3) Chờ dấu tích xanh, bấm vào lần chạy đó, ở cuối trang bấm <b>video-tai-ve</b> để tải file (giữ 1 ngày).
+      Thầy bấm nút dưới để sao chép sẵn link + đoạn cắt, dán vào cuộc trò chuyện với Lucky,
+      Lucky cắt ghép rồi gửi lại đúng 1 file MP4 cho thầy. TikTok thì cắt ghép và tải ngay trên trang này, không cần đi đâu cả.
       <div class="row">
-        <button id="copyBtn" type="button">Sao chép link + đoạn cắt</button>
-        <a class="btn primary" target="_blank" rel="noopener"
-           href="https://github.com/ngochung3789-boop/thung-lung-ai/actions/workflows/tai-video.yml">Mở trang tải + cắt ghép trên GitHub</a>
+        <button id="copyBtn" type="button" class="primary">Sao chép link + đoạn cắt để gửi Lucky</button>
       </div>
     </div>
   </section>
 
   <footer>
-    TikTok không cắt đoạn thì tải trực tiếp ngay trên trang này, bản không logo nếu nguồn có.
+    TikTok tải, cắt, ghép và tải về ngay trên trang này, bản không logo nếu nguồn có. Lần cắt đầu tiên trang nạp bộ cắt ghép khoảng 31 MB, sau đó trình duyệt nhớ sẵn.
     Chỉ tải video thầy có quyền sử dụng cho việc dạy học; ghi nguồn kênh khi chiếu trên lớp.
     Video riêng tư, cần đăng nhập hoặc khóa khu vực thì không tải được.<br>
     <button id="relockBtn" type="button" style="margin-top:10px">Khóa lại trang</button>
@@ -220,6 +215,7 @@
 </div>
 
 <script src="https://www.youtube.com/iframe_api"></script>
+<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/umd/ffmpeg.js"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -560,6 +556,117 @@ async function downloadBlob(url, filename) {
   setStatus("Tải xong: " + filename + " (" + (blob.size / 1048576).toFixed(1) + " MB). Thầy mở thư mục Tải xuống để lấy file.", "ok");
 }
 
+/* ---------- cắt + ghép ngay trong trang (không nhảy sang link khác) ---------- */
+let ffmpegInstance = null;
+async function loadFfmpeg() {
+  if (ffmpegInstance) return ffmpegInstance;
+  if (!window.FFmpegWASM) throw new Error("Chưa nạp được bộ cắt ghép. Thầy kiểm tra mạng rồi tải lại trang.");
+  setStatus("Đang nạp bộ cắt ghép vào trang (lần đầu khoảng 31 MB, các lần sau trình duyệt nhớ sẵn nên nhanh hơn)...");
+  const toBlobURL = async (url, type) =>
+    URL.createObjectURL(new Blob([await (await fetch(url)).arrayBuffer()], { type }));
+  const ff = new FFmpegWASM.FFmpeg();
+  const base = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd";
+  await ff.load({
+    coreURL: await toBlobURL(base + "/ffmpeg-core.js", "text/javascript"),
+    wasmURL: await toBlobURL(base + "/ffmpeg-core.wasm", "application/wasm"),
+  });
+  ffmpegInstance = ff;
+  return ff;
+}
+async function fetchBlobWithProgress(url, label) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Máy chủ video trả lỗi " + res.status);
+  const total = Number(res.headers.get("content-length")) || 0;
+  const reader = res.body && res.body.getReader ? res.body.getReader() : null;
+  if (!reader) return await res.blob();
+  const chunks = []; let done = 0;
+  for (;;) {
+    const { done: finished, value } = await reader.read();
+    if (finished) break;
+    chunks.push(value); done += value.length;
+    if (total) {
+      const pct = done * 100 / total;
+      setProgress(pct);
+      setStatus(label + " " + pct.toFixed(1) + "% (" + (done / 1048576).toFixed(1) +
+                " / " + (total / 1048576).toFixed(1) + " MB)");
+    }
+  }
+  return new Blob(chunks, { type: res.headers.get("content-type") || "video/mp4" });
+}
+function saveBlob(blob, filename) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+async function cutMergeInPage(srcUrl, title) {
+  const quality = $("quality").value;
+  const wantMp3 = quality === "mp3";
+  const totalSec = segments.reduce((a, x) => a + x.end - x.start, 0);
+  const ff = await loadFfmpeg();
+  const srcBlob = await fetchBlobWithProgress(srcUrl, "Đang lấy video gốc về trang để cắt...");
+  await ff.writeFile("input.mp4", new Uint8Array(await srcBlob.arrayBuffer()));
+  const ext = wantMp3 ? "mp3" : "mp4";
+  const parts = [];
+  let doneSec = 0;
+  const onProgress = ({ progress }) => {
+    const pct = Math.min(100, (doneSec + Math.max(0, Math.min(1, progress)) *
+      (segments[parts.length] ? segments[parts.length].end - segments[parts.length].start : 0)) * 100 / totalSec);
+    setProgress(pct);
+    setStatus("Đang cắt ghép ngay trên trang... " + pct.toFixed(0) + "% (đoạn " +
+              Math.min(parts.length + 1, segments.length) + "/" + segments.length +
+              ", tổng " + fmt(totalSec) + "). Thầy giữ nguyên trang này, đừng đóng.");
+  };
+  ff.on("progress", onProgress);
+  try {
+    for (let i = 0; i < segments.length; i++) {
+      const seg = segments[i];
+      const part = "part" + i + "." + ext;
+      let args;
+      if (wantMp3) {
+        args = ["-ss", String(seg.start), "-to", String(seg.end), "-i", "input.mp4",
+                "-vn", "-codec:a", "libmp3lame", "-b:a", "192k", part];
+      } else {
+        args = ["-ss", String(seg.start), "-to", String(seg.end), "-i", "input.mp4"];
+        if (quality === "720") args.push("-vf", "scale=-2:'min(720,ih)'");
+        if (quality === "1080") args.push("-vf", "scale=-2:'min(1080,ih)'");
+        args.push("-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
+                  "-c:a", "aac", "-b:a", "128k", part);
+      }
+      const code = await ff.exec(args);
+      if (code !== 0) throw new Error("Cắt đoạn " + (i + 1) + " chưa được (mã " + code + ").");
+      parts.push(part);
+      doneSec += seg.end - seg.start;
+      setProgress(doneSec * 100 / totalSec);
+    }
+    let outName = parts[0];
+    if (parts.length > 1) {
+      setStatus("Đang ghép " + parts.length + " đoạn thành 1 video...");
+      await ff.writeFile("list.txt",
+        new TextEncoder().encode(parts.map(x => "file '" + x + "'").join("\n") + "\n"));
+      outName = "out." + ext;
+      const args = ["-f", "concat", "-safe", "0", "-i", "list.txt", "-c", "copy"];
+      if (!wantMp3) args.push("-movflags", "+faststart");
+      args.push(outName);
+      const code = await ff.exec(args);
+      if (code !== 0) throw new Error("Ghép các đoạn chưa được (mã " + code + ").");
+    }
+    const data = await ff.readFile(outName);
+    const segLabel = segments.map(x => fmt(x.start).replace(":", "") + "-" + fmt(x.end).replace(":", "")).join("_");
+    const filename = safeName((title || "video") + " [cat " + segLabel + "]", ext);
+    saveBlob(new Blob([data.buffer], { type: wantMp3 ? "audio/mpeg" : "video/mp4" }), filename);
+    setProgress(100);
+    setStatus("Xong! Đã cắt " + segments.length + " đoạn, ghép thành 1 video dài " + fmt(totalSec) +
+              ": " + filename + " (" + (data.length / 1048576).toFixed(1) +
+              " MB). Thầy mở thư mục Tải xuống để lấy file.", "ok");
+  } finally {
+    ff.off("progress", onProgress);
+    for (const f of ["input.mp4", "list.txt", "out." + ext, ...parts]) {
+      try { await ff.deleteFile(f); } catch (e) {}
+    }
+  }
+}
+
 async function startDownload() {
   const url = extractUrl(linkEl.value);
   linkEl.value = url;
@@ -568,18 +675,24 @@ async function startDownload() {
   const kind = kindOf(url);
   if (!kind) { setStatus("Link này không phải TikTok/YouTube.", "err"); return; }
 
-  // TikTok tải cả video: tải trực tiếp ngay trên trang
-  if (kind === "tiktok" && !segments.length) {
+  // TikTok: tải cả video, hoặc cắt + ghép + tải, tất cả ngay trên trang này
+  if (kind === "tiktok") {
     const btn = $("downloadBtn"); btn.disabled = true;
     try {
       if (!tiktokData || currentUrl !== url) await loadPreview();
       const d = tiktokData;
       const wantMp3 = $("quality").value === "mp3";
-      const src = wantMp3 ? d.music : ($("quality").value === "best" && d.hdplay ? d.hdplay : d.play);
-      if (!src) throw new Error("Video này không có bản tải tương ứng.");
-      await downloadBlob(src, safeName(d.title, wantMp3 ? "mp3" : "mp4"));
+      if (segments.length) {
+        const src = d.hdplay || d.play;
+        if (!src) throw new Error("Video này không có bản tải tương ứng.");
+        await cutMergeInPage(src, d.title);
+      } else {
+        const src = wantMp3 ? d.music : ($("quality").value === "best" && d.hdplay ? d.hdplay : d.play);
+        if (!src) throw new Error("Video này không có bản tải tương ứng.");
+        await downloadBlob(src, safeName(d.title, wantMp3 ? "mp3" : "mp4"));
+      }
     } catch (e) {
-      setStatus("Tải trực tiếp chưa được: " + e.message + " Thầy thử lại, hoặc dán link vào cuộc trò chuyện với Lucky để tải gửi file.", "err");
+      setStatus("Chưa làm được: " + e.message + " Thầy thử lại một lần; vẫn không được thì dán link + đoạn cắt vào cuộc trò chuyện với Lucky để tải gửi file.", "err");
     } finally { btn.disabled = false; }
     return;
   }
@@ -587,14 +700,12 @@ async function startDownload() {
   // YouTube, hoặc có cắt đoạn: chạy bộ tải + cắt ghép trên GitHub Actions
   const total = segments.reduce((a, s) => a + s.end - s.start, 0);
   $("noteKind").textContent = segments.length
-    ? "Cắt " + segments.length + " đoạn (" + segmentsText() + "), tổng " + fmt(total)
+    ? "YouTube, cắt " + segments.length + " đoạn (" + segmentsText() + "), tổng " + fmt(total)
     : "Link YouTube";
-  $("noteWhy").textContent = segments.length
-    ? "trang tĩnh này không cắt ghép trực tiếp được, bộ tải trên GitHub Actions sẽ chỉ tải các đoạn thầy chọn rồi tự ghép thành 1 video."
-    : "trang GitHub này là trang tĩnh, YouTube chặn trang tĩnh lấy file trực tiếp.";
-  setStatus(segments.length
-    ? "Đã nhận " + segments.length + " đoạn cắt, tổng " + fmt(total) + ". Thầy làm theo khung vàng dưới đây, hoặc dán link + đoạn cắt vào cuộc trò chuyện với Lucky để tải cắt ghép gửi file luôn."
-    : "Đây là link YouTube. Thầy xem 2 cách tải ở khung vàng dưới đây, không cần cài đặt.");
+  $("noteWhy").textContent =
+    "YouTube chặn trang web tĩnh lấy file trực tiếp nên riêng YouTube chưa cắt ghép ngay trên trang được như TikTok.";
+  setStatus("Đã nhận link YouTube" + (segments.length ? " và " + segments.length + " đoạn cắt, tổng " + fmt(total) : "") +
+            ". Thầy bấm nút sao chép ở khung vàng rồi dán vào cuộc trò chuyện với Lucky.");
   $("workflowNote").style.display = "block";
   $("workflowNote").scrollIntoView({ behavior: "smooth" });
 }
@@ -623,7 +734,7 @@ $("copyBtn").addEventListener("click", async () => {
   const seg = segmentsText();
   try {
     await navigator.clipboard.writeText(extractUrl(linkEl.value) + (seg ? "\n" + seg : ""));
-    setStatus("Đã sao chép link" + (seg ? " + đoạn cắt" : "") + ". Thầy mở trang GitHub, dán link vào ô url" + (seg ? ", đoạn cắt vào ô segments" : "") + ".", "ok");
+    setStatus("Đã sao chép link" + (seg ? " + đoạn cắt" : "") + ". Thầy dán vào cuộc trò chuyện với Lucky, Lucky gửi lại 1 file MP4 đã cắt ghép.", "ok");
   } catch (e) { linkEl.select(); document.execCommand("copy"); }
 });
 if (location.hash.length > 8) {
