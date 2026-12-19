@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tải video TikTok / YouTube — dán link là tải, không cài đặt</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: #f4f6f8; color: #1c2733; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 26px; margin: 10px 0 6px; }
+  .sub { color: #44566b; margin: 0 0 18px; font-size: 16px; }
+  .card { background: #fff; border: 1px solid #d9e1e8; border-radius: 14px; padding: 18px; }
+  label { font-weight: 700; display: block; margin-bottom: 8px; }
+  input[type="text"] { width: 100%; font-size: 17px; padding: 13px; border: 2px solid #b9c7d4; border-radius: 10px; }
+  input[type="text"]:focus { outline: none; border-color: #1a7f37; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
+  button, .btn { font-size: 16px; padding: 12px 18px; border-radius: 10px; border: 1px solid #b9c7d4;
+                 background: #fff; cursor: pointer; text-decoration: none; color: #1c2733; display: inline-block; }
+  button:hover, .btn:hover { background: #eef3f7; }
+  .primary { background: #1a7f37; border-color: #1a7f37; color: #fff; font-weight: 800; font-size: 18px; padding: 14px 26px; }
+  .primary:hover { background: #14662c; }
+  button:disabled { opacity: .55; cursor: wait; }
+  select { font-size: 16px; padding: 11px; border-radius: 10px; border: 1px solid #b9c7d4; }
+  #status { margin-top: 16px; font-size: 16px; min-height: 24px; }
+  .bar { height: 14px; background: #e3ebf1; border-radius: 8px; overflow: hidden; margin-top: 8px; display: none; }
+  .bar > div { height: 100%; width: 0; background: #1a7f37; transition: width .2s; }
+  #result { margin-top: 16px; display: none; }
+  #result img { max-width: 220px; border-radius: 10px; display: block; margin-bottom: 10px; }
+  .title { font-weight: 700; font-size: 17px; margin-bottom: 6px; }
+  .note { background: #fff8e1; border: 1px solid #ecd27a; border-radius: 12px; padding: 14px 16px; margin-top: 18px; font-size: 15px; line-height: 1.55; }
+  .steps { line-height: 1.7; font-size: 16px; }
+  .err { color: #b3261e; }
+  .ok { color: #14662c; font-weight: 700; }
+  footer { color: #68798c; font-size: 14px; margin-top: 24px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tải video TikTok / YouTube</h1>
+  <p class="sub">Dán link vào ô dưới rồi bấm <b>TẢI VIDEO</b>. Không cần tải về máy, không cần cài đặt gì cả.</p>
+
+  <div class="card">
+    <label for="link">Link video TikTok hoặc YouTube</label>
+    <input type="text" id="link" placeholder="Dán link vào đây, ví dụ: https://www.tiktok.com/@.../video/..." autocomplete="off">
+    <div class="row">
+      <button id="pasteBtn" type="button">Dán link</button>
+      <label for="quality" style="margin:0">Chất lượng</label>
+      <select id="quality">
+        <option value="720" selected>720p (nhẹ, chiếu TV)</option>
+        <option value="1080">1080p (nét hơn)</option>
+        <option value="best">Cao nhất</option>
+        <option value="mp3">Chỉ tiếng MP3</option>
+      </select>
+    </div>
+    <div class="row">
+      <button id="downloadBtn" class="primary" type="button">TẢI VIDEO</button>
+    </div>
+    <div id="status"></div>
+    <div class="bar" id="barWrap"><div id="bar"></div></div>
+    <div id="result"></div>
+  </div>
+
+  <div class="note" id="youtubeNote" style="display:none">
+    <b>Link YouTube:</b> trang GitHub này là trang tĩnh, YouTube chặn trang tĩnh lấy file trực tiếp.
+    Thầy có 2 cách, cả hai đều không cài đặt:<br>
+    <b>Cách nhanh nhất:</b> dán link vào cuộc trò chuyện với Lucky, Lucky tải rồi gửi file MP4 cho thầy.<br>
+    <b>Cách tự làm trên GitHub:</b>
+    <span class="steps">
+      1) Bấm nút dưới đây, GitHub mở trang chạy tải (cần đăng nhập GitHub của thầy).
+      2) Bấm <b>Run workflow</b>, dán link, chọn 720, bấm <b>Run workflow</b> màu xanh.
+      3) Chờ vài phút tới khi hiện dấu tích xanh, bấm vào lần chạy đó.
+      4) Ở cuối trang, bấm <b>video-tai-ve</b> để tải file video về (file giữ 1 ngày).
+    </span>
+    <div class="row">
+      <button id="copyBtn" type="button">Sao chép link YouTube</button>
+      <a class="btn primary" target="_blank" rel="noopener"
+         href="https://github.com/ngochung3789-boop/thung-lung-ai/actions/workflows/tai-video.yml">Mở trang tải YouTube trên GitHub</a>
+    </div>
+  </div>
+
+  <footer>
+    TikTok tải trực tiếp ngay trên trang này, bản không logo nếu nguồn có.
+    Chỉ tải video thầy có quyền sử dụng cho việc dạy học; ghi nguồn kênh khi chiếu trên lớp.
+    Video riêng tư, cần đăng nhập hoặc khóa khu vực thì không tải được.
+  </footer>
+</div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const linkEl = $("link"), statusEl = $("status"), resultEl = $("result");
+const barWrap = $("barWrap"), barEl = $("bar");
+
+function extractUrl(text) {
+  const m = (text || "").match(/https?:\/\/[^\s"'<>]+/i);
+  return m ? m[0].replace(/[).,;\]}]+$/, "") : (text || "").trim();
+}
+function kindOf(url) {
+  const u = url.toLowerCase();
+  if (u.includes("tiktok.com")) return "tiktok";
+  if (u.includes("youtube.com") || u.includes("youtu.be")) return "youtube";
+  return "";
+}
+function setStatus(html, cls) {
+  statusEl.innerHTML = html;
+  statusEl.className = cls || "";
+}
+function setProgress(pct) {
+  if (pct === null) { barWrap.style.display = "none"; return; }
+  barWrap.style.display = "block";
+  barEl.style.width = Math.max(0, Math.min(100, pct)) + "%";
+}
+function safeName(title, ext) {
+  const base = (title || "video").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 90) || "video";
+  return base + "." + ext;
+}
+async function downloadBlob(url, filename) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("Máy chủ video trả lỗi " + res.status);
+  const total = Number(res.headers.get("content-length")) || 0;
+  const reader = res.body && res.body.getReader ? res.body.getReader() : null;
+  let blob;
+  if (reader) {
+    const chunks = []; let done = 0;
+    for (;;) {
+      const { done: finished, value } = await reader.read();
+      if (finished) break;
+      chunks.push(value); done += value.length;
+      if (total) {
+        const pct = done * 100 / total;
+        setProgress(pct);
+        setStatus("Đang tải... " + pct.toFixed(1) + "% (" + (done/1048576).toFixed(1) +
+                  (total ? " / " + (total/1048576).toFixed(1) : "") + " MB)");
+      }
+    }
+    blob = new Blob(chunks, { type: res.headers.get("content-type") || "video/mp4" });
+  } else {
+    blob = await res.blob();
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  setProgress(100);
+  setStatus("Tải xong: " + filename + " (" + (blob.size/1048576).toFixed(1) + " MB). Thầy mở thư mục Tải xuống để lấy file.", "ok");
+}
+
+async function handleTikTok(url) {
+  setStatus("Đang lấy thông tin video TikTok...");
+  setProgress(null); resultEl.style.display = "none";
+  const api = "https://www.tikwm.com/api/?hd=1&url=" + encodeURIComponent(url);
+  const res = await fetch(api);
+  const json = await res.json();
+  if (!json || json.code !== 0 || !json.data) {
+    throw new Error((json && json.msg) || "Không lấy được video. Thầy kiểm tra lại link, hoặc chờ 1 phút rồi thử lại.");
+  }
+  const d = json.data;
+  const title = d.title || "Video TikTok";
+  const dur = d.duration ? Math.floor(d.duration/60) + ":" + String(d.duration%60).padStart(2,"0") : "";
+  const size = d.size ? (d.size/1048576).toFixed(1) + " MB" : "";
+  resultEl.innerHTML =
+    (d.cover ? '<img alt="" src="' + d.cover + '">' : "") +
+    '<div class="title"></div><div class="meta"></div><div class="row" id="dlRow"></div>';
+  resultEl.querySelector(".title").textContent = title;
+  resultEl.querySelector(".meta").textContent =
+    [d.author && d.author.nickname ? "Kênh: " + d.author.nickname : "", dur ? "Dài " + dur : "", size].filter(Boolean).join(" · ");
+  resultEl.style.display = "block";
+  const row = resultEl.querySelector("#dlRow");
+  const wantMp3 = $("quality").value === "mp3";
+  const buttons = [];
+  if (d.play) buttons.push({ label: "Tải video (không logo)", url: d.play, ext: "mp4", primary: !wantMp3 });
+  if (d.hdplay && d.hdplay !== d.play) buttons.push({ label: "Tải bản HD", url: d.hdplay, ext: "mp4", primary: false });
+  if (d.music) buttons.push({ label: "Tải tiếng MP3", url: d.music, ext: "mp3", primary: wantMp3 });
+  for (const b of buttons) {
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.textContent = b.label;
+    if (b.primary) btn.className = "primary";
+    btn.onclick = async () => {
+      btn.disabled = true;
+      try { await downloadBlob(b.url, safeName(title, b.ext)); }
+      catch (e) {
+        setStatus("Tải trực tiếp chưa được (" + e.message + "). Đang mở link file, thầy bấm chuột phải chọn Lưu video.", "err");
+        window.open(b.url, "_blank", "noopener");
+      } finally { btn.disabled = false; }
+    };
+    row.appendChild(btn);
+  }
+  setStatus("Đã thấy video. Thầy bấm nút tải ở dưới, hoặc em tự tải bản chính ngay bây giờ...");
+  const main = buttons.find(b => b.primary) || buttons[0];
+  if (main) {
+    try { await downloadBlob(main.url, safeName(title, main.ext)); }
+    catch (e) { setStatus("Tự tải chưa được (" + e.message + "). Thầy bấm nút tải ở dưới để thử lại.", "err"); }
+  }
+}
+
+async function start() {
+  const url = extractUrl(linkEl.value);
+  linkEl.value = url;
+  $("youtubeNote").style.display = "none";
+  resultEl.style.display = "none"; setProgress(null);
+  if (!url.startsWith("http")) { setStatus("Thầy dán link TikTok hoặc YouTube vào ô trên trước.", "err"); return; }
+  const kind = kindOf(url);
+  if (kind === "youtube") {
+    setStatus("Đây là link YouTube. Thầy xem 2 cách tải ngay ở khung vàng dưới đây, không cần cài đặt.");
+    $("youtubeNote").style.display = "block";
+    $("youtubeNote").scrollIntoView({ behavior: "smooth" });
+    return;
+  }
+  if (kind !== "tiktok") {
+    setStatus("Link này không phải TikTok/YouTube. Trang này tải trực tiếp TikTok; YouTube thì theo khung hướng dẫn sẽ hiện khi dán link YouTube.", "err");
+    return;
+  }
+  const btn = $("downloadBtn"); btn.disabled = true;
+  try { await handleTikTok(url); }
+  catch (e) { setStatus("Tải chưa được: " + e.message, "err"); }
+  finally { btn.disabled = false; }
+}
+
+$("downloadBtn").addEventListener("click", start);
+linkEl.addEventListener("keydown", (e) => { if (e.key === "Enter") start(); });
+$("pasteBtn").addEventListener("click", async () => {
+  try {
+    const txt = await navigator.clipboard.readText();
+    if (txt) { linkEl.value = extractUrl(txt); start(); }
+    else setStatus("Bộ nhớ tạm đang trống. Thầy sao chép link video trước.", "err");
+  } catch (e) {
+    setStatus("Trình duyệt không cho đọc bộ nhớ tạm. Thầy bấm vào ô link rồi nhấn Ctrl+V.", "err");
+    linkEl.focus();
+  }
+});
+$("copyBtn").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(extractUrl(linkEl.value)); setStatus("Đã sao chép link. Thầy mở trang GitHub rồi dán vào ô Run workflow.", "ok"); }
+  catch (e) { linkEl.select(); document.execCommand("copy"); }
+});
+// Mở trang kèm link sẵn: tai-video.html#<link> thì tự chạy
+if (location.hash.length > 8) {
+  try { linkEl.value = extractUrl(decodeURIComponent(location.hash.slice(1))); start(); } catch (e) {}
+}
+</script>
+</body>
+</html>
