@@ -167,12 +167,29 @@ jobs:
                   cmd += ["--proxy", "socks5://127.0.0.1:40000"]
               cmd.append(url)
               print("Chay:", " ".join(cmd))
-              r = subprocess.run(cmd)
-              new_files = sorted(set(out.glob("*")) - before)
-              if r.returncode != 0 or not new_files:
-                  print("Tai chua duoc. Video rieng tu/khoa khu vuc/YouTube chan may chu thi khong tai duoc o day.")
-                  sys.exit(1)
-              return new_files[0]
+              # YouTube doi khi chan dia chi WARP nay nhung cho dia chi khac:
+              # thu lai toi da 4 lan, moi lan doi dia chi WARP.
+              for attempt in range(1, 5):
+                  r = subprocess.run(cmd)
+                  new_files = sorted(set(out.glob("*")) - before)
+                  if r.returncode == 0 and new_files:
+                      return new_files[0]
+                  for f in new_files:
+                      f.unlink(missing_ok=True)
+                  if attempt < 4 and ("youtube" in low or "youtu.be" in low):
+                      print(f"Lan {attempt} chua duoc, doi dia chi WARP roi thu lai...")
+                      subprocess.run(["warp-cli", "--accept-tos", "disconnect"])
+                      subprocess.run(["warp-cli", "--accept-tos", "registration", "delete"])
+                      subprocess.run(["warp-cli", "--accept-tos", "registration", "new"])
+                      subprocess.run(["warp-cli", "--accept-tos", "mode", "proxy"])
+                      subprocess.run(["warp-cli", "--accept-tos", "connect"])
+                      import time as _t
+                      _t.sleep(6)
+                      subprocess.run("curl -s -m 15 --socks5-hostname 127.0.0.1:40000 https://www.cloudflare.com/cdn-cgi/trace | grep -E '^(ip|warp)=' || true", shell=True)
+                  else:
+                      break
+              print("Tai chua duoc. Video rieng tu/khoa khu vuc/YouTube chan may chu thi khong tai duoc o day.")
+              sys.exit(1)
 
           if not segments:
               f = download_one()
