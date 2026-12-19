@@ -159,19 +159,11 @@
     <div id="status"></div>
     <div class="bar" id="barWrap"><div id="bar"></div></div>
     <div class="note" id="workflowNote">
-      <b>Cài đặt 1 lần duy nhất để YouTube cũng cắt ghép ngay tại trang này:</b><br>
-      1) Bấm nút <b>Tạo mã kết nối GitHub</b> dưới đây, đăng nhập GitHub của thầy.<br>
-      2) Đặt tên mã: <b>tai-video</b>. Mục <b>Repository access</b> chọn <b>Only select repositories</b> rồi chọn <b>thung-lung-ai</b>.<br>
-      3) Mục <b>Permissions → Repository permissions → Actions</b> chọn <b>Read and write</b>. Bấm <b>Generate token</b>, sao chép mã hiện ra.<br>
-      4) Dán mã vào ô dưới, bấm <b>Lưu mã và tải luôn</b>. Mã chỉ lưu trong trình duyệt của thầy, các lần sau trang tự làm hết: tự gửi yêu cầu cắt ghép, tự chờ, tự tải file về, thầy không phải nhảy sang trang nào nữa.
+      <b>Link YouTube:</b> YouTube chặn trang web lấy file nên trang không cắt trực tiếp được như TikTok.
+      Thầy bấm nút dưới, trang sao chép sẵn link kèm các dòng đoạn cắt, thầy dán vào cuộc trò chuyện với Lucky,
+      Lucky cắt ghép rồi gửi lại đúng 1 file MP4 cho thầy.
       <div class="row">
-        <a class="btn" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new">Tạo mã kết nối GitHub</a>
-      </div>
-      <label for="ghToken" style="margin-top:12px">Mã kết nối GitHub (dán vào đây, chỉ 1 lần)</label>
-      <input type="text" id="ghToken" placeholder="github_pat_..." autocomplete="off">
-      <div class="row">
-        <button id="saveTokenBtn" type="button" class="primary">Lưu mã và tải luôn</button>
-        <button id="copyBtn" type="button">Sao chép link + đoạn cắt để gửi Lucky</button>
+        <button id="copyBtn" type="button" class="primary big" style="flex:1">Sao chép link + các dòng đoạn cắt</button>
       </div>
     </div>
   </section>
@@ -530,98 +522,6 @@ async function cutMergeInPage(srcUrl, title) {
   }
 }
 
-/* ---------- YouTube: trang tự gửi cắt ghép, tự chờ, tự tải file về ---------- */
-const GH_REPO = "ngochung3789-boop/thung-lung-ai";
-function ghToken() { return localStorage.getItem("taiVideoGhToken") || ""; }
-async function ghApi(path, options) {
-  const res = await fetch("https://api.github.com" + path, Object.assign({}, options, {
-    headers: Object.assign({
-      "Authorization": "Bearer " + ghToken(),
-      "Accept": "application/vnd.github+json",
-      "X-GitHub-Api-Version": "2022-11-28",
-    }, (options && options.headers) || {}),
-  }));
-  return res;
-}
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-async function youtubeInPage(url) {
-  const btn = $("downloadBtn"); btn.disabled = true;
-  const t0 = Date.now();
-  const elapsed = () => Math.floor((Date.now() - t0) / 1000);
-  try {
-    setProgress(null);
-    setStatus("Đang gửi yêu cầu cắt ghép YouTube...");
-    const dispatchAt = Date.now() - 60000;
-    const res = await ghApi("/repos/" + GH_REPO + "/actions/workflows/tai-video.yml/dispatches", {
-      method: "POST",
-      body: JSON.stringify({ ref: "main", inputs: {
-        url: url,
-        quality: $("quality").value,
-        segments: segmentsText(),
-      }}),
-    });
-    if (res.status === 401 || res.status === 403) {
-      localStorage.removeItem("taiVideoGhToken");
-      $("workflowNote").style.display = "block";
-      throw new Error("Mã kết nối GitHub chưa đúng hoặc đã hết hạn. Thầy tạo mã mới theo khung vàng rồi dán lại.");
-    }
-    if (!res.ok) throw new Error("GitHub trả lỗi " + res.status + " khi gửi yêu cầu.");
-    let runId = null;
-    for (let i = 0; i < 30 && !runId; i++) {
-      await sleep(4000);
-      setStatus("Đã gửi yêu cầu, đang chờ máy chủ nhận việc... (" + elapsed() + " giây)");
-      const r = await ghApi("/repos/" + GH_REPO + "/actions/workflows/tai-video.yml/runs?event=workflow_dispatch&per_page=5");
-      if (r.ok) {
-        const j = await r.json();
-        const run = (j.workflow_runs || []).find(x => new Date(x.created_at).getTime() >= dispatchAt);
-        if (run) runId = run.id;
-      }
-    }
-    if (!runId) throw new Error("Chưa thấy máy chủ nhận việc. Thầy bấm TẢI VIDEO lại.");
-    for (;;) {
-      const r = await ghApi("/repos/" + GH_REPO + "/actions/runs/" + runId);
-      const j = await r.json();
-      if (j.status === "completed") {
-        if (j.conclusion !== "success")
-          throw new Error("Máy chủ cắt ghép chưa được lần này (video riêng tư, khóa khu vực hoặc YouTube chặn). Thầy thử lại, hoặc gửi link cho Lucky.");
-        break;
-      }
-      setStatus("Đang cắt ghép YouTube trên máy chủ... đã chờ " + elapsed() +
-                " giây, thường khoảng 1-2 phút. Thầy giữ nguyên trang này.");
-      await sleep(6000);
-      if (elapsed() > 600) throw new Error("Chờ quá 10 phút chưa xong. Thầy thử lại.");
-    }
-    setStatus("Cắt ghép xong, đang lấy file về trang này...");
-    let meta = null;
-    for (let i = 0; i < 40 && !meta; i++) {
-      try {
-        const r = await fetch("tai-video-output/result.json?t=" + Date.now(), { cache: "no-store" });
-        if (r.ok) {
-          const j = await r.json();
-          if (j.run_id === runId) meta = j;
-        }
-      } catch (e) {}
-      if (!meta) await sleep(5000);
-    }
-    if (!meta) throw new Error("File đã cắt ghép xong nhưng chưa hiện lên trang. Thầy chờ 1 phút rồi bấm TẢI VIDEO lại.");
-    const blob = await fetchBlobWithProgress(meta.path + "?t=" + Date.now(), "Đang tải file đã cắt ghép về máy...");
-    saveBlob(blob, meta.filename);
-    setProgress(100);
-    setStatus("Xong! Đã cắt ghép YouTube thành 1 file: " + meta.filename + " (" +
-              (meta.size / 1048576).toFixed(1) + " MB), tổng chờ " + elapsed() +
-              " giây. Thầy mở thư mục Tải xuống để lấy file.", "ok");
-  } finally { btn.disabled = false; }
-}
-$("saveTokenBtn").addEventListener("click", () => {
-  const token = $("ghToken").value.trim();
-  if (!token) { setStatus("Thầy dán mã kết nối GitHub vào ô trước.", "err"); return; }
-  localStorage.setItem("taiVideoGhToken", token);
-  $("ghToken").value = "";
-  $("workflowNote").style.display = "none";
-  setStatus("Đã lưu mã kết nối trong trình duyệt này. Đang tải luôn cho thầy...", "ok");
-  startDownload();
-});
-
 async function startDownload() {
   if (!refreshSegments()) { setStatus($("segInfo").textContent, "err"); $("segLines").focus(); return; }
   const url = extractUrl(linkEl.value);
@@ -654,15 +554,9 @@ async function startDownload() {
   }
 
   // YouTube, hoặc có cắt đoạn: chạy bộ tải + cắt ghép trên GitHub Actions
-  // YouTube: co ma ket noi thi trang tu lam het ngay tai cho
-  if (ghToken()) {
-    try { await youtubeInPage(url); }
-    catch (e) { setStatus("Chưa làm được: " + e.message, "err"); }
-    return;
-  }
   const total = segments.reduce((a, s) => a + s.end - s.start, 0);
-  setStatus("Link YouTube" + (segments.length ? ", cắt " + segments.length + " đoạn (" + segmentsText() + "), tổng " + fmt(total) : "") +
-            ". Thầy cài đặt mã kết nối 1 lần theo khung vàng dưới đây, từ lần sau trang tự cắt ghép và tải về ngay tại chỗ như TikTok.");
+  setStatus("Link YouTube" + (segments.length ? ", " + segments.length + " đoạn, tổng " + fmt(total) : "") +
+            ". Thầy bấm nút sao chép ở khung vàng rồi dán vào cuộc trò chuyện với Lucky.");
   $("workflowNote").style.display = "block";
   $("workflowNote").scrollIntoView({ behavior: "smooth" });
 }
@@ -687,10 +581,12 @@ $("pasteBtn").addEventListener("click", async () => {
   }
 });
 $("copyBtn").addEventListener("click", async () => {
-  const seg = segmentsText();
+  refreshSegments();
+  const lines = segments.map(x => fmt(x.start) + "-" + fmt(x.end)).join("\n");
   try {
-    await navigator.clipboard.writeText(extractUrl(linkEl.value) + (seg ? "\n" + seg : ""));
-    setStatus("Đã sao chép link" + (seg ? " + đoạn cắt" : "") + ". Thầy dán vào cuộc trò chuyện với Lucky, Lucky gửi lại 1 file MP4 đã cắt ghép.", "ok");
+    await navigator.clipboard.writeText(extractUrl(linkEl.value) + (lines ? "\n" + lines : ""));
+    setStatus("Đã sao chép link" + (lines ? " + " + segments.length + " dòng đoạn cắt" : "") +
+              ". Thầy dán vào cuộc trò chuyện với Lucky, Lucky gửi lại 1 file MP4 đã cắt ghép.", "ok");
   } catch (e) { linkEl.select(); document.execCommand("copy"); }
 });
 if (location.hash.length > 8) {
