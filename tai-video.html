@@ -21,7 +21,10 @@
              display:inline-flex; align-items:center; justify-content:center; font-size:15px; flex:none; }
   label { font-weight:700; display:block; margin-bottom:8px; }
   input[type="text"] { width:100%; font-size:17px; padding:13px 14px; border:2px solid #c3d2df; border-radius:12px; }
-  input[type="text"]:focus { outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(22,163,74,.15); }
+  input[type="text"]:focus, textarea:focus { outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(22,163,74,.15); }
+  textarea { width:100%; font-size:20px; line-height:1.7; padding:14px; border:2px solid #c3d2df;
+             border-radius:12px; font-variant-numeric:tabular-nums; resize:vertical; }
+  #segInfo { margin-top:10px; font-size:17px; font-weight:700; color:var(--green2); }
   .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; align-items:center; }
   button,.btn { font-size:16px; padding:11px 16px; border-radius:12px; border:1px solid #c3d2df;
                 background:#fff; cursor:pointer; text-decoration:none; color:var(--ink); display:inline-block;
@@ -113,21 +116,20 @@
 <div class="wrap">
   <header class="hero">
     <h1>Tải + cắt ghép video TikTok / YouTube</h1>
-    <p>Dán link là video hiện lên xem trước. Chọn đoạn muốn lấy, bấm thêm đoạn, tải về 1 video đã ghép sẵn. Không cài đặt.</p>
+    <p>Dán link, ghi mỗi đoạn một dòng, bấm DOWNLOAD. Trang tự cắt, tự ghép, tải về 1 video duy nhất.</p>
   </header>
 
   <section class="card">
     <h2><span class="stepnum">1</span> Dán link video</h2>
     <input type="text" id="link" placeholder="Dán link TikTok hoặc YouTube vào đây..." autocomplete="off">
     <div class="row">
-      <button id="pasteBtn" type="button" class="ghost-blue">Dán link từ bộ nhớ tạm</button>
-      <button id="loadBtn" type="button" class="primary">Tải video lên xem</button>
-      <span id="loadHint" style="color:var(--muted)">Dán link xong video tự hiện, không cần bấm thêm.</span>
+      <button id="pasteBtn" type="button" class="ghost-blue">Dán link</button>
+      <span style="color:var(--muted)">Dán link xong video tự hiện lên xem.</span>
     </div>
   </section>
 
   <section class="card" id="playerCard">
-    <h2><span class="stepnum">2</span> Xem video, chọn đoạn muốn cắt</h2>
+    <h2><span class="stepnum">2</span> Ghi các đoạn muốn lấy</h2>
     <div class="playerBox" id="playerBox"></div>
     <div id="videoTitle"></div>
     <div id="videoMeta"></div>
@@ -137,53 +139,13 @@
       <input type="range" id="seek" min="0" max="100" step="0.1" value="0">
       <span class="timeDur" id="timeDur">/ 00:00</span>
     </div>
-    <div class="timeline" id="timeline" title="Bấm vào thanh này để nhảy tới giây đó">
-      <div class="draftbar" id="draftBar" style="display:none"></div>
-      <div class="playhead" id="playhead" style="left:0"></div>
-    </div>
-    <div class="row quickRow">
-      <button type="button" data-seek="-10">Lùi 10 giây</button>
-      <button type="button" id="playPauseBtn">Phát / Dừng</button>
-      <button type="button" data-seek="10">Tiến 10 giây</button>
-      <button type="button" data-seek="-1">Lùi 1 giây</button>
-      <button type="button" data-seek="1">Tiến 1 giây</button>
-    </div>
-
-    <div class="markRow">
-      <div>
-        <label for="segStart">Cắt từ (phút:giây)</label>
-        <input type="text" id="segStart" value="00:00" autocomplete="off">
-      </div>
-      <div class="arrow" style="font-size:24px;padding-bottom:12px">→</div>
-      <div>
-        <label for="segEnd">Đến (phút:giây)</label>
-        <input type="text" id="segEnd" value="01:00" autocomplete="off">
-      </div>
-    </div>
-    <div class="markBtns">
-      <button type="button" id="markStartBtn">⬤ Lấy giây đang xem làm mốc ĐẦU</button>
-      <button type="button" id="markEndBtn">⬤ Lấy giây đang xem làm mốc CUỐI</button>
-      <button type="button" id="previewSegBtn">▶ Xem thử đoạn này</button>
-      <button type="button" id="addSegBtn">＋ THÊM ĐOẠN NÀY</button>
-    </div>
-    <div class="row quickRow">
-      <span style="color:var(--muted)">Đoạn nhanh:</span>
-      <button type="button" data-quick="30">30 giây từ chỗ đang xem</button>
-      <button type="button" data-quick="60">1 phút từ chỗ đang xem</button>
-      <button type="button" data-quick="120">2 phút từ chỗ đang xem</button>
-    </div>
-
-    <div id="segEmpty">Chưa chọn đoạn nào: tải cả video. Muốn cắt, xem video tới chỗ bắt đầu, bấm <b>mốc ĐẦU</b>, xem tiếp tới chỗ kết thúc, bấm <b>mốc CUỐI</b>, rồi bấm <b>THÊM ĐOẠN NÀY</b>. Thêm được nhiều đoạn, các đoạn tự ghép thành 1 video theo thứ tự trong danh sách.</div>
-    <div id="segList"></div>
-    <div id="segTotal"></div>
-    <div class="row" id="segTools" style="display:none">
-      <button type="button" id="sortSegBtn">Sắp xếp đoạn theo thứ tự thời gian</button>
-      <button type="button" id="clearSegBtn">Xóa hết đoạn (tải cả video)</button>
-    </div>
+    <label for="segLines" style="margin-top:18px;font-size:18px">Các đoạn muốn lấy — mỗi đoạn một dòng, không giới hạn số dòng. Để trống là tải cả video.</label>
+    <textarea id="segLines" rows="5" placeholder="00:00-01:00&#10;02:03-02:50&#10;05:10-05:40"></textarea>
+    <div id="segInfo"></div>
   </section>
 
   <section class="card">
-    <h2><span class="stepnum">3</span> Tải video về</h2>
+    <h2><span class="stepnum">3</span> Bấm DOWNLOAD, trang tự cắt ghép và tải về 1 video</h2>
     <div class="row" style="margin-top:0">
       <label for="quality" style="margin:0">Chất lượng</label>
       <select id="quality">
@@ -192,7 +154,7 @@
         <option value="best">Cao nhất</option>
         <option value="mp3">Chỉ tiếng MP3</option>
       </select>
-      <button id="downloadBtn" class="primary big" type="button">TẢI VIDEO</button>
+      <button id="downloadBtn" class="primary big" type="button" style="flex:1;font-size:24px;padding:20px">⬇ DOWNLOAD</button>
     </div>
     <div id="status"></div>
     <div class="bar" id="barWrap"><div id="bar"></div></div>
@@ -300,7 +262,7 @@ function loadYouTube(id) {
           if (d.title) $("videoTitle").textContent = d.title;
           $("videoMeta").textContent = "YouTube" + (d.author ? " · Kênh: " + d.author : "");
           syncDuration();
-          setStatus("Đã tải video lên xem. Thầy xem tới chỗ muốn cắt rồi bấm mốc ĐẦU / mốc CUỐI, hoặc bấm TẢI VIDEO để tải cả video.", "ok");
+          setStatus("Đã tải video lên xem. Thầy ghi mỗi đoạn một dòng rồi bấm DOWNLOAD.", "ok");
         },
         onError: () => setStatus("Video YouTube này không xem trước được trên trang (chủ video chặn nhúng). Thầy vẫn nhập đoạn cắt bằng tay ở ô mốc đầu/cuối được.", "err"),
       },
@@ -340,7 +302,7 @@ async function loadTikTok(url) {
     (d.duration ? " · Dài " + fmt(d.duration) : "") +
     (d.size ? " · " + (d.size / 1048576).toFixed(1) + " MB" : "");
   syncDuration();
-  setStatus("Đã tải video lên xem. Thầy xem tới chỗ muốn cắt rồi bấm mốc ĐẦU / mốc CUỐI, hoặc bấm TẢI VIDEO để tải cả video.", "ok");
+  setStatus("Đã tải video lên xem. Thầy ghi mỗi đoạn một dòng rồi bấm DOWNLOAD.", "ok");
 }
 
 async function loadPreview() {
@@ -374,7 +336,6 @@ function syncDuration() {
   const d = duration();
   $("seek").max = d || 100;
   $("timeDur").textContent = "/ " + fmt(d);
-  renderTimeline();
 }
 
 /* cập nhật đồng hồ + thanh thời gian */
@@ -383,155 +344,49 @@ setInterval(() => {
   const t = player.getTime(), d = duration();
   $("timeNow").textContent = fmt(t);
   if (document.activeElement !== $("seek")) $("seek").value = t;
-  if (d) $("playhead").style.left = (t * 100 / d) + "%";
-  if (previewEnd !== null && t >= previewEnd) {
-    player.pause(); previewEnd = null;
-    setStatus("Xem thử đoạn xong. Ưng thì bấm THÊM ĐOẠN NÀY.", "ok");
-  }
 }, 250);
 
 $("seek").addEventListener("input", (e) => { if (player) player.seek(Number(e.target.value)); });
-$("timeline").addEventListener("click", (e) => {
-  if (!player || !duration()) return;
-  const r = e.currentTarget.getBoundingClientRect();
-  player.seek((e.clientX - r.left) / r.width * duration());
-});
-document.querySelectorAll("[data-seek]").forEach(btn =>
-  btn.addEventListener("click", () => {
-    if (!player) return;
-    player.seek(Math.max(0, Math.min(duration() || 1e9, player.getTime() + Number(btn.dataset.seek))));
-  }));
-$("playPauseBtn").addEventListener("click", () => {
-  if (!player) return;
-  if (player.kind === "tiktok") {
-    const v = $("playerBox").querySelector("video");
-    if (v) (v.paused ? v.play() : v.pause());
-  } else if (ytPlayer) {
-    const st = ytPlayer.getPlayerState();
-    if (st === 1) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
-  }
-});
 
-/* ---------- danh sách đoạn cắt ---------- */
-let segments = [];   // [{start, end}] giây
-function draftRange() {
-  return [parseTime($("segStart").value), parseTime($("segEnd").value)];
-}
-function renderTimeline() {
-  const tl = $("timeline"), d = duration();
-  tl.querySelectorAll(".segbar").forEach(x => x.remove());
-  if (d) {
-    for (const s of segments) {
-      const bar = document.createElement("div");
-      bar.className = "segbar";
-      bar.style.left = (s.start * 100 / d) + "%";
-      bar.style.width = Math.max(0.6, (s.end - s.start) * 100 / d) + "%";
-      tl.appendChild(bar);
+/* ---------- đoạn cắt: mỗi dòng một đoạn, không giới hạn số dòng ---------- */
+let segments = [];   // [{start, end}] giây, đọc từ ô ghi đoạn
+function parseSegmentLines() {
+  const lines = $("segLines").value.split(/\n+/);
+  const out = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim().replace(/[–—]/g, "-").replace(/\s+/g, "");
+    if (!line) continue;
+    // mot dong co the ghi nhieu doan cach nhau bang dau phay, van nhan het
+    for (const chunk of line.split(/[,;]+/)) {
+      if (!chunk) continue;
+      const m = chunk.match(/^([0-9:]+)-([0-9:]+)$/);
+      if (!m) throw new Error("Dòng " + (i + 1) + " chưa đúng dạng: " + lines[i].trim() + ". Thầy ghi ví dụ: 00:00-01:00");
+      const st = parseTime(m[1]), en = parseTime(m[2]);
+      if (en <= st) throw new Error("Dòng " + (i + 1) + ": mốc cuối phải lớn hơn mốc đầu.");
+      out.push({ start: st, end: en });
     }
-    try {
-      const [st, en] = draftRange();
-      const draft = $("draftBar");
-      if (en > st) {
-        draft.style.display = "block";
-        draft.style.left = (st * 100 / d) + "%";
-        draft.style.width = Math.max(0.6, (en - st) * 100 / d) + "%";
-      } else draft.style.display = "none";
-    } catch (e) { $("draftBar").style.display = "none"; }
   }
-  $("playhead").style.zIndex = 2;
+  return out;
 }
-function renderSegments() {
-  const list = $("segList");
-  list.innerHTML = "";
-  segments.forEach((s, i) => {
-    const row = document.createElement("div");
-    row.className = "seg";
-    row.innerHTML =
-      '<span class="no">Đoạn ' + (i + 1) + '</span>' +
-      '<span class="range">' + fmt(s.start) + " → " + fmt(s.end) + '</span>' +
-      '<span class="len">(' + fmt(s.end - s.start) + ')</span><span class="spacer"></span>';
-    const playBtn = document.createElement("button");
-    playBtn.type = "button"; playBtn.textContent = "▶ Xem đoạn này";
-    playBtn.onclick = () => previewRange(s.start, s.end);
-    const editBtn = document.createElement("button");
-    editBtn.type = "button"; editBtn.textContent = "Sửa";
-    editBtn.onclick = () => {
-      $("segStart").value = fmt(s.start); $("segEnd").value = fmt(s.end);
-      segments.splice(i, 1); renderSegments();
-      setStatus("Đã đưa đoạn " + (i + 1) + " lên ô mốc đầu/cuối, thầy sửa xong bấm THÊM ĐOẠN NÀY.");
-    };
-    const delBtn = document.createElement("button");
-    delBtn.type = "button"; delBtn.textContent = "Xóa"; delBtn.className = "del";
-    delBtn.onclick = () => { segments.splice(i, 1); renderSegments(); };
-    row.append(playBtn, editBtn, delBtn);
-    list.appendChild(row);
-  });
-  $("segEmpty").style.display = segments.length ? "none" : "block";
-  $("segTools").style.display = segments.length ? "flex" : "none";
-  const total = segments.reduce((a, s) => a + s.end - s.start, 0);
-  $("segTotal").style.display = segments.length ? "block" : "none";
-  $("segTotal").textContent = segments.length
-    ? "Tổng " + segments.length + " đoạn = " + fmt(total) + " — tải về sẽ ghép thành 1 video dài " + fmt(total) + "."
-    : "";
-  renderTimeline();
-}
-function previewRange(st, en) {
-  if (!player) { setStatus("Thầy dán link để video hiện lên trước đã.", "err"); return; }
-  previewEnd = en;
-  player.seek(st); player.play();
-  setStatus("Đang xem thử đoạn " + fmt(st) + " → " + fmt(en) + "...");
-}
-function addSegment(st, en) {
-  if (en <= st) { setStatus("Mốc cuối phải lớn hơn mốc đầu. Thầy xem lại 2 ô mốc.", "err"); return false; }
-  const d = duration();
-  if (d && st >= d) { setStatus("Mốc đầu " + fmt(st) + " đã quá độ dài video " + fmt(d) + ".", "err"); return false; }
-  if (d && en > d) en = Math.floor(d);
-  segments.push({ start: Math.floor(st), end: Math.floor(en) });
-  renderSegments();
-  setStatus("Đã thêm đoạn " + segments.length + ": " + fmt(st) + " → " + fmt(en) +
-            ". Thêm đoạn tiếp theo hoặc bấm TẢI VIDEO.", "ok");
-  return true;
-}
-$("markStartBtn").addEventListener("click", () => {
-  if (!player) { setStatus("Thầy dán link để video hiện lên trước đã.", "err"); return; }
-  $("segStart").value = fmt(player.getTime());
-  if (parseTime($("segEnd").value) <= player.getTime())
-    $("segEnd").value = fmt(Math.min(duration() || player.getTime() + 60, player.getTime() + 60));
-  renderTimeline();
-});
-$("markEndBtn").addEventListener("click", () => {
-  if (!player) { setStatus("Thầy dán link để video hiện lên trước đã.", "err"); return; }
-  $("segEnd").value = fmt(player.getTime());
-  renderTimeline();
-});
-$("previewSegBtn").addEventListener("click", () => {
-  try { const [st, en] = draftRange(); previewRange(st, en); }
-  catch (e) { setStatus(e.message, "err"); }
-});
-$("addSegBtn").addEventListener("click", () => {
+function refreshSegments() {
   try {
-    const [st, en] = draftRange();
-    if (addSegment(st, en)) {
-      // chuẩn bị sẵn đoạn tiếp theo bắt đầu từ mốc cuối vừa thêm
-      $("segStart").value = fmt(en);
-      $("segEnd").value = fmt(Math.min(duration() || en + 60, en + 60));
-      renderTimeline();
-    }
-  } catch (e) { setStatus(e.message, "err"); }
-});
-document.querySelectorAll("[data-quick]").forEach(btn =>
-  btn.addEventListener("click", () => {
-    if (!player) { setStatus("Thầy dán link để video hiện lên trước đã.", "err"); return; }
-    const st = Math.floor(player.getTime());
-    addSegment(st, st + Number(btn.dataset.quick));
-  }));
-$("sortSegBtn").addEventListener("click", () => {
-  segments.sort((a, b) => a.start - b.start); renderSegments();
-});
-$("clearSegBtn").addEventListener("click", () => { segments = []; renderSegments(); });
-["segStart", "segEnd"].forEach(id => $(id).addEventListener("input", renderTimeline));
+    segments = parseSegmentLines();
+    const total = segments.reduce((a, x) => a + x.end - x.start, 0);
+    $("segInfo").textContent = segments.length
+      ? segments.length + " đoạn, tổng " + fmt(total) + " — bấm DOWNLOAD là ghép thành 1 video dài " + fmt(total) + "."
+      : "Chưa ghi đoạn nào: bấm DOWNLOAD là tải cả video.";
+    $("segInfo").style.color = "";
+    return true;
+  } catch (e) {
+    segments = [];
+    $("segInfo").textContent = e.message;
+    $("segInfo").style.color = "#b3261e";
+    return false;
+  }
+}
+$("segLines").addEventListener("input", refreshSegments);
 function segmentsText() {
-  return segments.map(s => fmt(s.start) + "-" + fmt(s.end)).join(", ");
+  return segments.map(x => fmt(x.start) + "-" + fmt(x.end)).join(", ");
 }
 
 /* ---------- tải về ---------- */
@@ -768,6 +623,7 @@ $("saveTokenBtn").addEventListener("click", () => {
 });
 
 async function startDownload() {
+  if (!refreshSegments()) { setStatus($("segInfo").textContent, "err"); $("segLines").focus(); return; }
   const url = extractUrl(linkEl.value);
   linkEl.value = url;
   $("workflowNote").style.display = "none"; setProgress(null);
@@ -812,7 +668,6 @@ async function startDownload() {
 }
 
 $("downloadBtn").addEventListener("click", startDownload);
-$("loadBtn").addEventListener("click", loadPreview);
 let loadTimer = null;
 linkEl.addEventListener("input", () => {
   clearTimeout(loadTimer);
@@ -869,7 +724,7 @@ $("lockPass").addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnl
 $("relockBtn").addEventListener("click", () => location.reload());
 // Mỗi lần mở/tải lại trang đều phải nhập mật khẩu, không nhớ đăng nhập.
 $("lockPass").focus();
-renderSegments();
+refreshSegments();
 </script>
 </body>
 </html>
