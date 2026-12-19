@@ -3,70 +3,188 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tải video TikTok / YouTube — dán link là tải, không cài đặt</title>
+<title>Tải + cắt ghép video TikTok / YouTube</title>
 <style>
   * { box-sizing: border-box; }
-  body { font-family: "Segoe UI", Arial, sans-serif; margin: 0; background: #f4f6f8; color: #1c2733; }
-  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
-  h1 { font-size: 26px; margin: 10px 0 6px; }
-  .sub { color: #44566b; margin: 0 0 18px; font-size: 16px; }
-  .card { background: #fff; border: 1px solid #d9e1e8; border-radius: 14px; padding: 18px; }
-  label { font-weight: 700; display: block; margin-bottom: 8px; }
-  input[type="text"] { width: 100%; font-size: 17px; padding: 13px; border: 2px solid #b9c7d4; border-radius: 10px; }
-  input[type="text"]:focus { outline: none; border-color: #1a7f37; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; align-items: center; }
-  button, .btn { font-size: 16px; padding: 12px 18px; border-radius: 10px; border: 1px solid #b9c7d4;
-                 background: #fff; cursor: pointer; text-decoration: none; color: #1c2733; display: inline-block; }
-  button:hover, .btn:hover { background: #eef3f7; }
-  .primary { background: #1a7f37; border-color: #1a7f37; color: #fff; font-weight: 800; font-size: 18px; padding: 14px 26px; }
-  .primary:hover { background: #14662c; }
-  button:disabled { opacity: .55; cursor: wait; }
-  select { font-size: 16px; padding: 11px; border-radius: 10px; border: 1px solid #b9c7d4; }
-  #status { margin-top: 16px; font-size: 16px; min-height: 24px; }
-  .bar { height: 14px; background: #e3ebf1; border-radius: 8px; overflow: hidden; margin-top: 8px; display: none; }
-  .bar > div { height: 100%; width: 0; background: #1a7f37; transition: width .2s; }
-  #result { margin-top: 16px; display: none; }
-  #result img { max-width: 220px; border-radius: 10px; display: block; margin-bottom: 10px; }
-  .title { font-weight: 700; font-size: 17px; margin-bottom: 6px; }
-  .note { background: #fff8e1; border: 1px solid #ecd27a; border-radius: 12px; padding: 14px 16px; margin-top: 18px; font-size: 15px; line-height: 1.55; }
-  .steps { line-height: 1.7; font-size: 16px; }
-  .err { color: #b3261e; }
-  .ok { color: #14662c; font-weight: 700; }
-  footer { color: #68798c; font-size: 14px; margin-top: 24px; line-height: 1.6; }
+  :root { --green:#16a34a; --green2:#15803d; --ink:#14202e; --muted:#5b6b7d; --line:#dde6ee; }
+  body { font-family:"Segoe UI",system-ui,Arial,sans-serif; margin:0; color:var(--ink);
+         background:linear-gradient(160deg,#eef6ff 0%,#f4f6f8 45%,#eefaf1 100%); min-height:100vh; }
+  .wrap { max-width:920px; margin:0 auto; padding:22px 16px 56px; }
+  header.hero { background:linear-gradient(120deg,#0f766e,#16a34a 55%,#65a30d); color:#fff;
+                border-radius:20px; padding:22px 24px; box-shadow:0 10px 28px rgba(21,128,61,.25); }
+  header.hero h1 { margin:0 0 6px; font-size:28px; letter-spacing:.2px; }
+  header.hero p { margin:0; opacity:.94; font-size:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:18px;
+          margin-top:16px; box-shadow:0 4px 18px rgba(20,32,46,.06); }
+  .card h2 { margin:0 0 12px; font-size:18px; display:flex; align-items:center; gap:8px; }
+  .stepnum { background:var(--green); color:#fff; width:26px; height:26px; border-radius:50%;
+             display:inline-flex; align-items:center; justify-content:center; font-size:15px; flex:none; }
+  label { font-weight:700; display:block; margin-bottom:8px; }
+  input[type="text"] { width:100%; font-size:17px; padding:13px 14px; border:2px solid #c3d2df; border-radius:12px; }
+  input[type="text"]:focus { outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(22,163,74,.15); }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; align-items:center; }
+  button,.btn { font-size:16px; padding:11px 16px; border-radius:12px; border:1px solid #c3d2df;
+                background:#fff; cursor:pointer; text-decoration:none; color:var(--ink); display:inline-block;
+                transition:transform .05s, background .15s; }
+  button:hover,.btn:hover { background:#eef6f0; }
+  button:active { transform:scale(.98); }
+  button:disabled { opacity:.55; cursor:wait; }
+  .primary { background:var(--green); border-color:var(--green); color:#fff; font-weight:800; }
+  .primary:hover { background:var(--green2); }
+  .big { font-size:19px; padding:15px 30px; border-radius:14px; }
+  .ghost-blue { background:#eff6ff; border-color:#bfdbfe; }
+  select { font-size:16px; padding:11px; border-radius:12px; border:1px solid #c3d2df; background:#fff; }
 
-  #lock { position: fixed; inset: 0; background: #f4f6f8; z-index: 50;
-          display: flex; align-items: center; justify-content: center; padding: 16px; }
-  #lock .box { background: #fff; border: 1px solid #d9e1e8; border-radius: 14px;
-               padding: 26px 22px; max-width: 420px; width: 100%; text-align: center; }
-  #lock h2 { margin: 0 0 8px; font-size: 22px; }
-  #lock p { color: #44566b; margin: 0 0 16px; }
-  #lock input { width: 100%; font-size: 20px; padding: 13px; text-align: center;
-                border: 2px solid #b9c7d4; border-radius: 10px; margin-bottom: 12px; }
-  #lock input:focus { outline: none; border-color: #1a7f37; }
-  #lockErr { color: #b3261e; min-height: 22px; margin-top: 10px; font-size: 15px; }
-  body.locked .wrap { display: none; }
+  #playerCard { display:none; }
+  .playerBox { position:relative; background:#000; border-radius:16px; overflow:hidden; aspect-ratio:16/9; }
+  .playerBox video, .playerBox iframe { width:100%; height:100%; border:0; display:block; background:#000; }
+  .playerBox.tall { aspect-ratio:9/13; max-width:430px; margin:0 auto; }
+  #videoTitle { font-weight:700; font-size:17px; margin-top:12px; }
+  #videoMeta { color:var(--muted); margin-top:3px; font-size:15px; }
+  .timebar { display:flex; align-items:center; gap:12px; margin-top:14px; font-variant-numeric:tabular-nums; }
+  .timeNow { font-size:22px; font-weight:800; color:var(--green2); min-width:86px; }
+  .timeDur { color:var(--muted); }
+  input[type="range"] { flex:1; accent-color:var(--green); height:28px; cursor:pointer; }
+  .timeline { position:relative; height:26px; background:#e7eef4; border-radius:9px; margin-top:8px; cursor:pointer; overflow:hidden; }
+  .timeline .segbar { position:absolute; top:3px; bottom:3px; background:rgba(22,163,74,.75); border-radius:6px; }
+  .timeline .playhead { position:absolute; top:0; bottom:0; width:3px; background:#dc2626; }
+  .timeline .draftbar { position:absolute; top:3px; bottom:3px; background:rgba(245,158,11,.8); border-radius:6px; }
+
+  .markRow { display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:end; margin-top:6px; }
+  .markRow label { margin-bottom:6px; font-size:15px; }
+  .markRow input { text-align:center; font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .markBtns { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .markBtns button { flex:1; min-width:150px; padding:14px 10px; font-weight:700; }
+  #addSegBtn { background:#f59e0b; border-color:#f59e0b; color:#fff; font-size:18px; }
+  #addSegBtn:hover { background:#d97706; }
+
+  #segList { margin-top:14px; display:flex; flex-direction:column; gap:10px; }
+  .seg { display:flex; align-items:center; gap:10px; flex-wrap:wrap; background:#f0fdf4;
+         border:1.5px solid #bbf7d0; border-radius:14px; padding:10px 12px; }
+  .seg .no { background:var(--green); color:#fff; font-weight:800; border-radius:9px; padding:4px 10px; }
+  .seg .range { font-size:18px; font-weight:800; font-variant-numeric:tabular-nums; }
+  .seg .len { color:var(--muted); }
+  .seg .spacer { flex:1; }
+  .seg button { padding:8px 12px; font-size:15px; }
+  .seg .del { color:#b3261e; border-color:#fecaca; background:#fff5f5; }
+  #segEmpty { color:var(--muted); background:#f8fafc; border:1.5px dashed #cbd5e1; border-radius:14px; padding:14px; margin-top:14px; }
+  #segTotal { margin-top:12px; font-weight:700; font-size:17px; display:none; }
+  .quickRow button { padding:9px 13px; font-size:15px; border-radius:999px; background:#f8fafc; }
+
+  #status { margin-top:16px; font-size:16px; min-height:24px; line-height:1.5; }
+  .bar { height:14px; background:#e3ebf1; border-radius:8px; overflow:hidden; margin-top:8px; display:none; }
+  .bar > div { height:100%; width:0; background:var(--green); transition:width .2s; }
+  .err { color:#b3261e; } .ok { color:#14662c; font-weight:700; }
+  .note { background:#fff8e1; border:1px solid #ecd27a; border-radius:14px; padding:14px 16px;
+          margin-top:16px; font-size:15px; line-height:1.6; display:none; }
+  footer { color:#68798c; font-size:14px; margin-top:22px; line-height:1.6; }
+
+  #lock { position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; padding:16px;
+          background:linear-gradient(160deg,#0f766e,#16a34a 60%,#65a30d); }
+  #lock .box { background:#fff; border-radius:20px; padding:30px 24px; max-width:420px; width:100%;
+               text-align:center; box-shadow:0 18px 44px rgba(0,0,0,.25); }
+  #lock h2 { margin:0 0 8px; font-size:24px; }
+  #lock p { color:var(--muted); margin:0 0 16px; }
+  #lock input { width:100%; font-size:21px; padding:14px; text-align:center; border:2px solid #c3d2df;
+                border-radius:12px; margin-bottom:12px; }
+  #lock input:focus { outline:none; border-color:var(--green); }
+  #lockErr { color:#b3261e; min-height:22px; margin-top:10px; font-size:15px; }
+  body.locked .wrap { display:none; }
+  @media (max-width:560px) {
+    header.hero h1 { font-size:23px; }
+    .markRow { grid-template-columns:1fr 1fr; }
+    .markRow .arrow { display:none; }
+    .timeNow { font-size:19px; min-width:72px; }
+  }
 </style>
 </head>
 <body class="locked">
 
 <div id="lock">
   <div class="box">
-    <h2>Trang tải video</h2>
+    <h2>Tải + cắt ghép video</h2>
     <p>Nhập mật khẩu để vào dùng công cụ.</p>
     <input type="password" id="lockPass" placeholder="Mật khẩu" autocomplete="current-password">
-    <button id="lockBtn" class="primary" type="button" style="width:100%">VÀO TRANG</button>
+    <button id="lockBtn" class="primary big" type="button" style="width:100%">VÀO TRANG</button>
     <div id="lockErr"></div>
   </div>
 </div>
-<div class="wrap">
-  <h1>Tải video TikTok / YouTube</h1>
-  <p class="sub">Dán link vào ô dưới rồi bấm <b>TẢI VIDEO</b>. Không cần tải về máy, không cần cài đặt gì cả.</p>
 
-  <div class="card">
-    <label for="link">Link video TikTok hoặc YouTube</label>
-    <input type="text" id="link" placeholder="Dán link vào đây, ví dụ: https://www.tiktok.com/@.../video/..." autocomplete="off">
+<div class="wrap">
+  <header class="hero">
+    <h1>Tải + cắt ghép video TikTok / YouTube</h1>
+    <p>Dán link là video hiện lên xem trước. Chọn đoạn muốn lấy, bấm thêm đoạn, tải về 1 video đã ghép sẵn. Không cài đặt.</p>
+  </header>
+
+  <section class="card">
+    <h2><span class="stepnum">1</span> Dán link video</h2>
+    <input type="text" id="link" placeholder="Dán link TikTok hoặc YouTube vào đây..." autocomplete="off">
     <div class="row">
-      <button id="pasteBtn" type="button">Dán link</button>
+      <button id="pasteBtn" type="button" class="ghost-blue">Dán link từ bộ nhớ tạm</button>
+      <button id="loadBtn" type="button" class="primary">Tải video lên xem</button>
+      <span id="loadHint" style="color:var(--muted)">Dán link xong video tự hiện, không cần bấm thêm.</span>
+    </div>
+  </section>
+
+  <section class="card" id="playerCard">
+    <h2><span class="stepnum">2</span> Xem video, chọn đoạn muốn cắt</h2>
+    <div class="playerBox" id="playerBox"></div>
+    <div id="videoTitle"></div>
+    <div id="videoMeta"></div>
+
+    <div class="timebar">
+      <span class="timeNow" id="timeNow">00:00</span>
+      <input type="range" id="seek" min="0" max="100" step="0.1" value="0">
+      <span class="timeDur" id="timeDur">/ 00:00</span>
+    </div>
+    <div class="timeline" id="timeline" title="Bấm vào thanh này để nhảy tới giây đó">
+      <div class="draftbar" id="draftBar" style="display:none"></div>
+      <div class="playhead" id="playhead" style="left:0"></div>
+    </div>
+    <div class="row quickRow">
+      <button type="button" data-seek="-10">Lùi 10 giây</button>
+      <button type="button" id="playPauseBtn">Phát / Dừng</button>
+      <button type="button" data-seek="10">Tiến 10 giây</button>
+      <button type="button" data-seek="-1">Lùi 1 giây</button>
+      <button type="button" data-seek="1">Tiến 1 giây</button>
+    </div>
+
+    <div class="markRow">
+      <div>
+        <label for="segStart">Cắt từ (phút:giây)</label>
+        <input type="text" id="segStart" value="00:00" autocomplete="off">
+      </div>
+      <div class="arrow" style="font-size:24px;padding-bottom:12px">→</div>
+      <div>
+        <label for="segEnd">Đến (phút:giây)</label>
+        <input type="text" id="segEnd" value="01:00" autocomplete="off">
+      </div>
+    </div>
+    <div class="markBtns">
+      <button type="button" id="markStartBtn">⬤ Lấy giây đang xem làm mốc ĐẦU</button>
+      <button type="button" id="markEndBtn">⬤ Lấy giây đang xem làm mốc CUỐI</button>
+      <button type="button" id="previewSegBtn">▶ Xem thử đoạn này</button>
+      <button type="button" id="addSegBtn">＋ THÊM ĐOẠN NÀY</button>
+    </div>
+    <div class="row quickRow">
+      <span style="color:var(--muted)">Đoạn nhanh:</span>
+      <button type="button" data-quick="30">30 giây từ chỗ đang xem</button>
+      <button type="button" data-quick="60">1 phút từ chỗ đang xem</button>
+      <button type="button" data-quick="120">2 phút từ chỗ đang xem</button>
+    </div>
+
+    <div id="segEmpty">Chưa chọn đoạn nào: tải cả video. Muốn cắt, xem video tới chỗ bắt đầu, bấm <b>mốc ĐẦU</b>, xem tiếp tới chỗ kết thúc, bấm <b>mốc CUỐI</b>, rồi bấm <b>THÊM ĐOẠN NÀY</b>. Thêm được nhiều đoạn, các đoạn tự ghép thành 1 video theo thứ tự trong danh sách.</div>
+    <div id="segList"></div>
+    <div id="segTotal"></div>
+    <div class="row" id="segTools" style="display:none">
+      <button type="button" id="sortSegBtn">Sắp xếp đoạn theo thứ tự thời gian</button>
+      <button type="button" id="clearSegBtn">Xóa hết đoạn (tải cả video)</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="stepnum">3</span> Tải video về</h2>
+    <div class="row" style="margin-top:0">
       <label for="quality" style="margin:0">Chất lượng</label>
       <select id="quality">
         <option value="720" selected>720p (nhẹ, chiếu TV)</option>
@@ -74,63 +192,68 @@
         <option value="best">Cao nhất</option>
         <option value="mp3">Chỉ tiếng MP3</option>
       </select>
-    </div>
-    <label for="segments" style="margin-top:14px">Cắt đoạn (để trống = tải cả video)</label>
-    <input type="text" id="segments" placeholder="Ví dụ: 00:00-01:00, 02:03-02:50  (tải 2 đoạn này rồi tự ghép thành 1 video)" autocomplete="off">
-    <div class="row">
-      <button id="downloadBtn" class="primary" type="button">TẢI VIDEO</button>
+      <button id="downloadBtn" class="primary big" type="button">TẢI VIDEO</button>
     </div>
     <div id="status"></div>
     <div class="bar" id="barWrap"><div id="bar"></div></div>
-    <div id="result"></div>
-  </div>
-
-  <div class="note" id="youtubeNote" style="display:none">
-    <b><span id="noteKind">Link YouTube</span>:</b> <span id="noteWhy">trang GitHub này là trang tĩnh, YouTube chặn trang tĩnh lấy file trực tiếp.</span>
-    Thầy có 2 cách, cả hai đều không cài đặt:<br>
-    <b>Cách nhanh nhất:</b> dán link vào cuộc trò chuyện với Lucky, Lucky tải rồi gửi file MP4 cho thầy.<br>
-    <b>Cách tự làm trên GitHub:</b>
-    <span class="steps">
-      1) Bấm nút dưới đây, GitHub mở trang chạy tải (cần đăng nhập GitHub của thầy).
-      2) Bấm <b>Run workflow</b>, dán link, chọn chất lượng, dán đoạn cắt vào ô <b>segments</b> nếu có, bấm <b>Run workflow</b> màu xanh.
-      3) Chờ vài phút tới khi hiện dấu tích xanh, bấm vào lần chạy đó.
-      4) Ở cuối trang, bấm <b>video-tai-ve</b> để tải file video về (file giữ 1 ngày).
-    </span>
-    <div class="row">
-      <button id="copyBtn" type="button">Sao chép link + đoạn cắt</button>
-      <a class="btn primary" target="_blank" rel="noopener"
-         href="https://github.com/ngochung3789-boop/thung-lung-ai/actions/workflows/tai-video.yml">Mở trang tải + cắt ghép trên GitHub</a>
+    <div class="note" id="workflowNote">
+      <b><span id="noteKind">Link YouTube</span>:</b> <span id="noteWhy"></span><br>
+      <b>Cách nhanh nhất:</b> dán link (kèm đoạn cắt) vào cuộc trò chuyện với Lucky, Lucky tải cắt ghép rồi gửi file MP4 cho thầy.<br>
+      <b>Cách tự làm trên GitHub:</b>
+      1) Bấm nút dưới, GitHub mở trang chạy tải (đăng nhập GitHub của thầy).
+      2) Bấm <b>Run workflow</b>, dán link vào ô <b>url</b>, chọn chất lượng, dán đoạn cắt vào ô <b>segments</b> nếu có, bấm <b>Run workflow</b> màu xanh.
+      3) Chờ dấu tích xanh, bấm vào lần chạy đó, ở cuối trang bấm <b>video-tai-ve</b> để tải file (giữ 1 ngày).
+      <div class="row">
+        <button id="copyBtn" type="button">Sao chép link + đoạn cắt</button>
+        <a class="btn primary" target="_blank" rel="noopener"
+           href="https://github.com/ngochung3789-boop/thung-lung-ai/actions/workflows/tai-video.yml">Mở trang tải + cắt ghép trên GitHub</a>
+      </div>
     </div>
-  </div>
+  </section>
 
   <footer>
-    TikTok tải trực tiếp ngay trên trang này, bản không logo nếu nguồn có.
+    TikTok không cắt đoạn thì tải trực tiếp ngay trên trang này, bản không logo nếu nguồn có.
     Chỉ tải video thầy có quyền sử dụng cho việc dạy học; ghi nguồn kênh khi chiếu trên lớp.
     Video riêng tư, cần đăng nhập hoặc khóa khu vực thì không tải được.<br>
     <button id="relockBtn" type="button" style="margin-top:10px">Khóa lại trang</button>
   </footer>
 </div>
 
+<script src="https://www.youtube.com/iframe_api"></script>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
-const linkEl = $("link"), statusEl = $("status"), resultEl = $("result");
+const linkEl = $("link"), statusEl = $("status");
 const barWrap = $("barWrap"), barEl = $("bar");
 
+/* ---------- tiện ích thời gian / link ---------- */
 function extractUrl(text) {
   const m = (text || "").match(/https?:\/\/[^\s"'<>]+/i);
   return m ? m[0].replace(/[).,;\]}]+$/, "") : (text || "").trim();
 }
 function kindOf(url) {
-  const u = url.toLowerCase();
+  const u = (url || "").toLowerCase();
   if (u.includes("tiktok.com")) return "tiktok";
   if (u.includes("youtube.com") || u.includes("youtu.be")) return "youtube";
   return "";
 }
-function setStatus(html, cls) {
-  statusEl.innerHTML = html;
-  statusEl.className = cls || "";
+function youtubeId(url) {
+  const m = url.match(/(?:youtube\.com\/(?:watch\?[^#]*v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  return m ? m[1] : "";
 }
+function fmt(sec) {
+  sec = Math.max(0, Math.floor(sec || 0));
+  const h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s = sec % 60;
+  const mm = String(m).padStart(2, "0"), ss = String(s).padStart(2, "0");
+  return h ? h + ":" + mm + ":" + ss : mm + ":" + ss;
+}
+function parseTime(text) {
+  const parts = String(text || "").trim().split(":").map(x => x.trim());
+  if (!parts.length || parts.length > 3 || parts.some(x => !/^\d+$/.test(x)))
+    throw new Error("Mốc thời gian chưa đúng: " + text + " (dạng phút:giây, ví dụ 02:03)");
+  return parts.reduce((a, b) => a * 60 + Number(b), 0);
+}
+function setStatus(html, cls) { statusEl.innerHTML = html; statusEl.className = cls || ""; }
 function setProgress(pct) {
   if (pct === null) { barWrap.style.display = "none"; return; }
   barWrap.style.display = "block";
@@ -140,6 +263,274 @@ function safeName(title, ext) {
   const base = (title || "video").replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 90) || "video";
   return base + "." + ext;
 }
+
+/* ---------- trình phát xem trước (TikTok + YouTube chung 1 bộ nút) ---------- */
+let player = null;        // {kind, getTime, getDuration, seek, play, pause}
+let ytPlayer = null, ytReady = false, pendingYtId = "";
+let currentKind = "", currentUrl = "", tiktokData = null;
+let previewEnd = null;    // xem thử đoạn: tới mốc này thì dừng
+
+window.onYouTubeIframeAPIReady = function () {
+  ytReady = true;
+  if (pendingYtId) loadYouTube(pendingYtId);
+};
+
+function loadYouTube(id) {
+  $("playerBox").className = "playerBox";
+  $("playerBox").innerHTML = '<div id="ytBox"></div>';
+  const make = () => {
+    ytPlayer = new YT.Player("ytBox", {
+      videoId: id,
+      playerVars: { rel: 0, playsinline: 1 },
+      events: {
+        onReady: () => {
+          player = {
+            kind: "youtube",
+            getTime: () => ytPlayer.getCurrentTime() || 0,
+            getDuration: () => ytPlayer.getDuration() || 0,
+            seek: (t) => ytPlayer.seekTo(t, true),
+            play: () => ytPlayer.playVideo(),
+            pause: () => ytPlayer.pauseVideo(),
+          };
+          const d = ytPlayer.getVideoData ? ytPlayer.getVideoData() : {};
+          if (d.title) $("videoTitle").textContent = d.title;
+          $("videoMeta").textContent = "YouTube" + (d.author ? " · Kênh: " + d.author : "");
+          syncDuration();
+          setStatus("Đã tải video lên xem. Thầy xem tới chỗ muốn cắt rồi bấm mốc ĐẦU / mốc CUỐI, hoặc bấm TẢI VIDEO để tải cả video.", "ok");
+        },
+        onError: () => setStatus("Video YouTube này không xem trước được trên trang (chủ video chặn nhúng). Thầy vẫn nhập đoạn cắt bằng tay ở ô mốc đầu/cuối được.", "err"),
+      },
+    });
+  };
+  if (ytReady && window.YT && YT.Player) make();
+  else { pendingYtId = id; setStatus("Đang tải trình phát YouTube..."); }
+}
+
+async function loadTikTok(url) {
+  setStatus("Đang lấy video TikTok lên xem...");
+  const res = await fetch("https://www.tikwm.com/api/?hd=1&url=" + encodeURIComponent(url));
+  const json = await res.json();
+  if (!json || json.code !== 0 || !json.data)
+    throw new Error((json && json.msg) || "Không lấy được video. Thầy kiểm tra lại link, hoặc chờ 1 phút rồi thử lại.");
+  const d = json.data;
+  tiktokData = d;
+  $("playerBox").className = "playerBox tall";
+  $("playerBox").innerHTML = "";
+  const v = document.createElement("video");
+  v.controls = true; v.playsInline = true; v.preload = "metadata";
+  if (d.cover) v.poster = d.cover;
+  v.src = d.play;
+  $("playerBox").appendChild(v);
+  player = {
+    kind: "tiktok",
+    getTime: () => v.currentTime || 0,
+    getDuration: () => v.duration || d.duration || 0,
+    seek: (t) => { v.currentTime = t; },
+    play: () => v.play(),
+    pause: () => v.pause(),
+  };
+  v.addEventListener("loadedmetadata", syncDuration);
+  $("videoTitle").textContent = d.title || "Video TikTok";
+  $("videoMeta").textContent = "TikTok" +
+    (d.author && d.author.nickname ? " · Kênh: " + d.author.nickname : "") +
+    (d.duration ? " · Dài " + fmt(d.duration) : "") +
+    (d.size ? " · " + (d.size / 1048576).toFixed(1) + " MB" : "");
+  syncDuration();
+  setStatus("Đã tải video lên xem. Thầy xem tới chỗ muốn cắt rồi bấm mốc ĐẦU / mốc CUỐI, hoặc bấm TẢI VIDEO để tải cả video.", "ok");
+}
+
+async function loadPreview() {
+  const url = extractUrl(linkEl.value);
+  linkEl.value = url;
+  $("workflowNote").style.display = "none";
+  if (!url.startsWith("http")) { setStatus("Thầy dán link TikTok hoặc YouTube vào ô trên trước.", "err"); return; }
+  const kind = kindOf(url);
+  if (!kind) { setStatus("Link này không phải TikTok/YouTube.", "err"); return; }
+  currentKind = kind; currentUrl = url; player = null; previewEnd = null;
+  $("playerCard").style.display = "block";
+  $("videoTitle").textContent = "Đang tải video...";
+  $("videoMeta").textContent = "";
+  try {
+    if (kind === "youtube") {
+      const id = youtubeId(url);
+      if (!id) throw new Error("Chưa nhận ra mã video YouTube trong link này.");
+      tiktokData = null;
+      loadYouTube(id);
+    } else {
+      await loadTikTok(url);
+    }
+    $("playerCard").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    setStatus("Tải video lên xem chưa được: " + e.message, "err");
+  }
+}
+
+function duration() { return player ? player.getDuration() : 0; }
+function syncDuration() {
+  const d = duration();
+  $("seek").max = d || 100;
+  $("timeDur").textContent = "/ " + fmt(d);
+  renderTimeline();
+}
+
+/* cập nhật đồng hồ + thanh thời gian */
+setInterval(() => {
+  if (!player) return;
+  const t = player.getTime(), d = duration();
+  $("timeNow").textContent = fmt(t);
+  if (document.activeElement !== $("seek")) $("seek").value = t;
+  if (d) $("playhead").style.left = (t * 100 / d) + "%";
+  if (previewEnd !== null && t >= previewEnd) {
+    player.pause(); previewEnd = null;
+    setStatus("Xem thử đoạn xong. Ưng thì bấm THÊM ĐOẠN NÀY.", "ok");
+  }
+}, 250);
+
+$("seek").addEventListener("input", (e) => { if (player) player.seek(Number(e.target.value)); });
+$("timeline").addEventListener("click", (e) => {
+  if (!player || !duration()) return;
+  const r = e.currentTarget.getBoundingClientRect();
+  player.seek((e.clientX - r.left) / r.width * duration());
+});
+document.querySelectorAll("[data-seek]").forEach(btn =>
+  btn.addEventListener("click", () => {
+    if (!player) return;
+    player.seek(Math.max(0, Math.min(duration() || 1e9, player.getTime() + Number(btn.dataset.seek))));
+  }));
+$("playPauseBtn").addEventListener("click", () => {
+  if (!player) return;
+  if (player.kind === "tiktok") {
+    const v = $("playerBox").querySelector("video");
+    if (v) (v.paused ? v.play() : v.pause());
+  } else if (ytPlayer) {
+    const st = ytPlayer.getPlayerState();
+    if (st === 1) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
+  }
+});
+
+/* ---------- danh sách đoạn cắt ---------- */
+let segments = [];   // [{start, end}] giây
+function draftRange() {
+  return [parseTime($("segStart").value), parseTime($("segEnd").value)];
+}
+function renderTimeline() {
+  const tl = $("timeline"), d = duration();
+  tl.querySelectorAll(".segbar").forEach(x => x.remove());
+  if (d) {
+    for (const s of segments) {
+      const bar = document.createElement("div");
+      bar.className = "segbar";
+      bar.style.left = (s.start * 100 / d) + "%";
+      bar.style.width = Math.max(0.6, (s.end - s.start) * 100 / d) + "%";
+      tl.appendChild(bar);
+    }
+    try {
+      const [st, en] = draftRange();
+      const draft = $("draftBar");
+      if (en > st) {
+        draft.style.display = "block";
+        draft.style.left = (st * 100 / d) + "%";
+        draft.style.width = Math.max(0.6, (en - st) * 100 / d) + "%";
+      } else draft.style.display = "none";
+    } catch (e) { $("draftBar").style.display = "none"; }
+  }
+  $("playhead").style.zIndex = 2;
+}
+function renderSegments() {
+  const list = $("segList");
+  list.innerHTML = "";
+  segments.forEach((s, i) => {
+    const row = document.createElement("div");
+    row.className = "seg";
+    row.innerHTML =
+      '<span class="no">Đoạn ' + (i + 1) + '</span>' +
+      '<span class="range">' + fmt(s.start) + " → " + fmt(s.end) + '</span>' +
+      '<span class="len">(' + fmt(s.end - s.start) + ')</span><span class="spacer"></span>';
+    const playBtn = document.createElement("button");
+    playBtn.type = "button"; playBtn.textContent = "▶ Xem đoạn này";
+    playBtn.onclick = () => previewRange(s.start, s.end);
+    const editBtn = document.createElement("button");
+    editBtn.type = "button"; editBtn.textContent = "Sửa";
+    editBtn.onclick = () => {
+      $("segStart").value = fmt(s.start); $("segEnd").value = fmt(s.end);
+      segments.splice(i, 1); renderSegments();
+      setStatus("Đã đưa đoạn " + (i + 1) + " lên ô mốc đầu/cuối, thầy sửa xong bấm THÊM ĐOẠN NÀY.");
+    };
+    const delBtn = document.createElement("button");
+    delBtn.type = "button"; delBtn.textContent = "Xóa"; delBtn.className = "del";
+    delBtn.onclick = () => { segments.splice(i, 1); renderSegments(); };
+    row.append(playBtn, editBtn, delBtn);
+    list.appendChild(row);
+  });
+  $("segEmpty").style.display = segments.length ? "none" : "block";
+  $("segTools").style.display = segments.length ? "flex" : "none";
+  const total = segments.reduce((a, s) => a + s.end - s.start, 0);
+  $("segTotal").style.display = segments.length ? "block" : "none";
+  $("segTotal").textContent = segments.length
+    ? "Tổng " + segments.length + " đoạn = " + fmt(total) + " — tải về sẽ ghép thành 1 video dài " + fmt(total) + "."
+    : "";
+  renderTimeline();
+}
+function previewRange(st, en) {
+  if (!player) { setStatus("Thầy dán link để video hiện lên trước đã.", "err"); return; }
+  previewEnd = en;
+  player.seek(st); player.play();
+  setStatus("Đang xem thử đoạn " + fmt(st) + " → " + fmt(en) + "...");
+}
+function addSegment(st, en) {
+  if (en <= st) { setStatus("Mốc cuối phải lớn hơn mốc đầu. Thầy xem lại 2 ô mốc.", "err"); return false; }
+  const d = duration();
+  if (d && st >= d) { setStatus("Mốc đầu " + fmt(st) + " đã quá độ dài video " + fmt(d) + ".", "err"); return false; }
+  if (d && en > d) en = Math.floor(d);
+  segments.push({ start: Math.floor(st), end: Math.floor(en) });
+  renderSegments();
+  setStatus("Đã thêm đoạn " + segments.length + ": " + fmt(st) + " → " + fmt(en) +
+            ". Thêm đoạn tiếp theo hoặc bấm TẢI VIDEO.", "ok");
+  return true;
+}
+$("markStartBtn").addEventListener("click", () => {
+  if (!player) { setStatus("Thầy dán link để video hiện lên trước đã.", "err"); return; }
+  $("segStart").value = fmt(player.getTime());
+  if (parseTime($("segEnd").value) <= player.getTime())
+    $("segEnd").value = fmt(Math.min(duration() || player.getTime() + 60, player.getTime() + 60));
+  renderTimeline();
+});
+$("markEndBtn").addEventListener("click", () => {
+  if (!player) { setStatus("Thầy dán link để video hiện lên trước đã.", "err"); return; }
+  $("segEnd").value = fmt(player.getTime());
+  renderTimeline();
+});
+$("previewSegBtn").addEventListener("click", () => {
+  try { const [st, en] = draftRange(); previewRange(st, en); }
+  catch (e) { setStatus(e.message, "err"); }
+});
+$("addSegBtn").addEventListener("click", () => {
+  try {
+    const [st, en] = draftRange();
+    if (addSegment(st, en)) {
+      // chuẩn bị sẵn đoạn tiếp theo bắt đầu từ mốc cuối vừa thêm
+      $("segStart").value = fmt(en);
+      $("segEnd").value = fmt(Math.min(duration() || en + 60, en + 60));
+      renderTimeline();
+    }
+  } catch (e) { setStatus(e.message, "err"); }
+});
+document.querySelectorAll("[data-quick]").forEach(btn =>
+  btn.addEventListener("click", () => {
+    if (!player) { setStatus("Thầy dán link để video hiện lên trước đã.", "err"); return; }
+    const st = Math.floor(player.getTime());
+    addSegment(st, st + Number(btn.dataset.quick));
+  }));
+$("sortSegBtn").addEventListener("click", () => {
+  segments.sort((a, b) => a.start - b.start); renderSegments();
+});
+$("clearSegBtn").addEventListener("click", () => { segments = []; renderSegments(); });
+["segStart", "segEnd"].forEach(id => $(id).addEventListener("input", renderTimeline));
+function segmentsText() {
+  return segments.map(s => fmt(s.start) + "-" + fmt(s.end)).join(", ");
+}
+
+/* ---------- tải về ---------- */
 async function downloadBlob(url, filename) {
   const res = await fetch(url);
   if (!res.ok) throw new Error("Máy chủ video trả lỗi " + res.status);
@@ -155,152 +546,91 @@ async function downloadBlob(url, filename) {
       if (total) {
         const pct = done * 100 / total;
         setProgress(pct);
-        setStatus("Đang tải... " + pct.toFixed(1) + "% (" + (done/1048576).toFixed(1) +
-                  (total ? " / " + (total/1048576).toFixed(1) : "") + " MB)");
+        setStatus("Đang tải... " + pct.toFixed(1) + "% (" + (done / 1048576).toFixed(1) +
+                  " / " + (total / 1048576).toFixed(1) + " MB)");
       }
     }
     blob = new Blob(chunks, { type: res.headers.get("content-type") || "video/mp4" });
-  } else {
-    blob = await res.blob();
-  }
+  } else blob = await res.blob();
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
+  a.href = URL.createObjectURL(blob); a.download = filename;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   setProgress(100);
-  setStatus("Tải xong: " + filename + " (" + (blob.size/1048576).toFixed(1) + " MB). Thầy mở thư mục Tải xuống để lấy file.", "ok");
+  setStatus("Tải xong: " + filename + " (" + (blob.size / 1048576).toFixed(1) + " MB). Thầy mở thư mục Tải xuống để lấy file.", "ok");
 }
 
-async function handleTikTok(url) {
-  setStatus("Đang lấy thông tin video TikTok...");
-  setProgress(null); resultEl.style.display = "none";
-  const api = "https://www.tikwm.com/api/?hd=1&url=" + encodeURIComponent(url);
-  const res = await fetch(api);
-  const json = await res.json();
-  if (!json || json.code !== 0 || !json.data) {
-    throw new Error((json && json.msg) || "Không lấy được video. Thầy kiểm tra lại link, hoặc chờ 1 phút rồi thử lại.");
-  }
-  const d = json.data;
-  const title = d.title || "Video TikTok";
-  const dur = d.duration ? Math.floor(d.duration/60) + ":" + String(d.duration%60).padStart(2,"0") : "";
-  const size = d.size ? (d.size/1048576).toFixed(1) + " MB" : "";
-  resultEl.innerHTML =
-    (d.cover ? '<img alt="" src="' + d.cover + '">' : "") +
-    '<div class="title"></div><div class="meta"></div><div class="row" id="dlRow"></div>';
-  resultEl.querySelector(".title").textContent = title;
-  resultEl.querySelector(".meta").textContent =
-    [d.author && d.author.nickname ? "Kênh: " + d.author.nickname : "", dur ? "Dài " + dur : "", size].filter(Boolean).join(" · ");
-  resultEl.style.display = "block";
-  const row = resultEl.querySelector("#dlRow");
-  const wantMp3 = $("quality").value === "mp3";
-  const buttons = [];
-  if (d.play) buttons.push({ label: "Tải video (không logo)", url: d.play, ext: "mp4", primary: !wantMp3 });
-  if (d.hdplay && d.hdplay !== d.play) buttons.push({ label: "Tải bản HD", url: d.hdplay, ext: "mp4", primary: false });
-  if (d.music) buttons.push({ label: "Tải tiếng MP3", url: d.music, ext: "mp3", primary: wantMp3 });
-  for (const b of buttons) {
-    const btn = document.createElement("button");
-    btn.type = "button"; btn.textContent = b.label;
-    if (b.primary) btn.className = "primary";
-    btn.onclick = async () => {
-      btn.disabled = true;
-      try { await downloadBlob(b.url, safeName(title, b.ext)); }
-      catch (e) {
-        setStatus("Tải trực tiếp chưa được (" + e.message + "). Đang mở link file, thầy bấm chuột phải chọn Lưu video.", "err");
-        window.open(b.url, "_blank", "noopener");
-      } finally { btn.disabled = false; }
-    };
-    row.appendChild(btn);
-  }
-  setStatus("Đã thấy video. Thầy bấm nút tải ở dưới, hoặc em tự tải bản chính ngay bây giờ...");
-  const main = buttons.find(b => b.primary) || buttons[0];
-  if (main) {
-    try { await downloadBlob(main.url, safeName(title, main.ext)); }
-    catch (e) { setStatus("Tự tải chưa được (" + e.message + "). Thầy bấm nút tải ở dưới để thử lại.", "err"); }
-  }
-}
-
-function parseSegments(text) {
-  const t = (text || "").trim();
-  if (!t) return [];
-  const toSec = (x) => {
-    const parts = x.trim().split(":").map(Number);
-    if (parts.some(isNaN) || parts.length > 3) throw new Error("Mốc thời gian chưa đúng: " + x);
-    return parts.reduce((a, b) => a * 60 + b, 0);
-  };
-  const segs = [];
-  for (const chunk of t.replace(/[–—]/g, "-").split(/[,;\n]+/)) {
-    const c = chunk.trim(); if (!c) continue;
-    const m = c.match(/^([0-9:]+)\s*-\s*([0-9:]+)$/);
-    if (!m) throw new Error("Đoạn chưa đúng dạng: " + c + ". Ví dụ: 00:00-01:00, 02:03-02:50");
-    const st = toSec(m[1]), en = toSec(m[2]);
-    if (en <= st) throw new Error("Đoạn " + c + ": mốc cuối phải lớn hơn mốc đầu.");
-    segs.push([st, en]);
-  }
-  return segs;
-}
-function fmtSec(sec) {
-  const m = Math.floor(sec / 60), ss = String(Math.floor(sec % 60)).padStart(2, "0");
-  return String(m).padStart(2, "0") + ":" + ss;
-}
-
-async function start() {
+async function startDownload() {
   const url = extractUrl(linkEl.value);
   linkEl.value = url;
-  $("youtubeNote").style.display = "none";
-  resultEl.style.display = "none"; setProgress(null);
+  $("workflowNote").style.display = "none"; setProgress(null);
   if (!url.startsWith("http")) { setStatus("Thầy dán link TikTok hoặc YouTube vào ô trên trước.", "err"); return; }
-  let segs;
-  try { segs = parseSegments($("segments").value); }
-  catch (e) { setStatus(e.message, "err"); return; }
   const kind = kindOf(url);
-  if (kind === "youtube" || (kind === "tiktok" && segs.length)) {
-    const total = segs.reduce((a, [st, en]) => a + en - st, 0);
-    $("noteKind").textContent = segs.length
-      ? "Cắt " + segs.length + " đoạn (" + segs.map(([st, en]) => fmtSec(st) + "-" + fmtSec(en)).join(", ") + "), tổng " + fmtSec(total)
-      : "Link YouTube";
-    $("noteWhy").textContent = segs.length
-      ? "trang tĩnh này không cắt ghép trực tiếp được, bộ tải trên GitHub Actions sẽ chỉ tải các đoạn thầy chọn rồi tự ghép thành 1 video."
-      : "trang GitHub này là trang tĩnh, YouTube chặn trang tĩnh lấy file trực tiếp.";
-    setStatus(segs.length
-      ? "Đã nhận " + segs.length + " đoạn cắt, tổng " + fmtSec(total) + ". Thầy làm theo khung vàng dưới đây, hoặc dán link + đoạn cắt vào cuộc trò chuyện với Lucky để tải gửi file luôn."
-      : "Đây là link YouTube. Thầy xem 2 cách tải ngay ở khung vàng dưới đây, không cần cài đặt.");
-    $("youtubeNote").style.display = "block";
-    $("youtubeNote").scrollIntoView({ behavior: "smooth" });
+  if (!kind) { setStatus("Link này không phải TikTok/YouTube.", "err"); return; }
+
+  // TikTok tải cả video: tải trực tiếp ngay trên trang
+  if (kind === "tiktok" && !segments.length) {
+    const btn = $("downloadBtn"); btn.disabled = true;
+    try {
+      if (!tiktokData || currentUrl !== url) await loadPreview();
+      const d = tiktokData;
+      const wantMp3 = $("quality").value === "mp3";
+      const src = wantMp3 ? d.music : ($("quality").value === "best" && d.hdplay ? d.hdplay : d.play);
+      if (!src) throw new Error("Video này không có bản tải tương ứng.");
+      await downloadBlob(src, safeName(d.title, wantMp3 ? "mp3" : "mp4"));
+    } catch (e) {
+      setStatus("Tải trực tiếp chưa được: " + e.message + " Thầy thử lại, hoặc dán link vào cuộc trò chuyện với Lucky để tải gửi file.", "err");
+    } finally { btn.disabled = false; }
     return;
   }
-  if (kind !== "tiktok") {
-    setStatus("Link này không phải TikTok/YouTube. Trang này tải trực tiếp TikTok; YouTube thì theo khung hướng dẫn sẽ hiện khi dán link YouTube.", "err");
-    return;
-  }
-  const btn = $("downloadBtn"); btn.disabled = true;
-  try { await handleTikTok(url); }
-  catch (e) { setStatus("Tải chưa được: " + e.message, "err"); }
-  finally { btn.disabled = false; }
+
+  // YouTube, hoặc có cắt đoạn: chạy bộ tải + cắt ghép trên GitHub Actions
+  const total = segments.reduce((a, s) => a + s.end - s.start, 0);
+  $("noteKind").textContent = segments.length
+    ? "Cắt " + segments.length + " đoạn (" + segmentsText() + "), tổng " + fmt(total)
+    : "Link YouTube";
+  $("noteWhy").textContent = segments.length
+    ? "trang tĩnh này không cắt ghép trực tiếp được, bộ tải trên GitHub Actions sẽ chỉ tải các đoạn thầy chọn rồi tự ghép thành 1 video."
+    : "trang GitHub này là trang tĩnh, YouTube chặn trang tĩnh lấy file trực tiếp.";
+  setStatus(segments.length
+    ? "Đã nhận " + segments.length + " đoạn cắt, tổng " + fmt(total) + ". Thầy làm theo khung vàng dưới đây, hoặc dán link + đoạn cắt vào cuộc trò chuyện với Lucky để tải cắt ghép gửi file luôn."
+    : "Đây là link YouTube. Thầy xem 2 cách tải ở khung vàng dưới đây, không cần cài đặt.");
+  $("workflowNote").style.display = "block";
+  $("workflowNote").scrollIntoView({ behavior: "smooth" });
 }
 
-$("downloadBtn").addEventListener("click", start);
-linkEl.addEventListener("keydown", (e) => { if (e.key === "Enter") start(); });
+$("downloadBtn").addEventListener("click", startDownload);
+$("loadBtn").addEventListener("click", loadPreview);
+let loadTimer = null;
+linkEl.addEventListener("input", () => {
+  clearTimeout(loadTimer);
+  const url = extractUrl(linkEl.value);
+  if (kindOf(url) && url !== currentUrl) loadTimer = setTimeout(loadPreview, 700);
+});
+linkEl.addEventListener("paste", () => setTimeout(loadPreview, 80));
+linkEl.addEventListener("keydown", (e) => { if (e.key === "Enter") loadPreview(); });
 $("pasteBtn").addEventListener("click", async () => {
   try {
     const txt = await navigator.clipboard.readText();
-    if (txt) { linkEl.value = extractUrl(txt); start(); }
+    if (txt) { linkEl.value = extractUrl(txt); loadPreview(); }
     else setStatus("Bộ nhớ tạm đang trống. Thầy sao chép link video trước.", "err");
   } catch (e) {
-    setStatus("Trình duyệt không cho đọc bộ nhớ tạm. Thầy bấm vào ô link rồi nhấn Ctrl+V.", "err");
+    setStatus("Trình duyệt không cho đọc bộ nhớ tạm. Thầy bấm vào ô link rồi nhấn Ctrl+V, video tự hiện.", "err");
     linkEl.focus();
   }
 });
 $("copyBtn").addEventListener("click", async () => {
-  try { const seg = $("segments").value.trim(); await navigator.clipboard.writeText(extractUrl(linkEl.value) + (seg ? "\n" + seg : "")); setStatus("Đã sao chép link" + (seg ? " + đoạn cắt" : "") + ". Thầy mở trang GitHub, dán link vào ô url" + (seg ? ", đoạn cắt vào ô segments" : "") + ".", "ok"); }
-  catch (e) { linkEl.select(); document.execCommand("copy"); }
+  const seg = segmentsText();
+  try {
+    await navigator.clipboard.writeText(extractUrl(linkEl.value) + (seg ? "\n" + seg : ""));
+    setStatus("Đã sao chép link" + (seg ? " + đoạn cắt" : "") + ". Thầy mở trang GitHub, dán link vào ô url" + (seg ? ", đoạn cắt vào ô segments" : "") + ".", "ok");
+  } catch (e) { linkEl.select(); document.execCommand("copy"); }
 });
-// Mở trang kèm link sẵn: tai-video.html#<link> thì tự chạy
 if (location.hash.length > 8) {
-  try { linkEl.value = extractUrl(decodeURIComponent(location.hash.slice(1))); start(); } catch (e) {}
+  try { linkEl.value = extractUrl(decodeURIComponent(location.hash.slice(1))); } catch (e) {}
 }
 
-// ---- Khóa mật khẩu trang (rào nhẹ phía trình duyệt, mật khẩu lưu dạng băm) ----
+/* ---------- khóa mật khẩu trang (rào nhẹ phía trình duyệt, mật khẩu lưu dạng băm) ---------- */
 const LOCK_HASH = "c85e8dbc980c67fd753d42da8684c40916e53cfa4b310f843d79923656ea89d3";
 async function sha256Hex(text) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
@@ -309,18 +639,15 @@ async function sha256Hex(text) {
 function unlock() {
   document.body.classList.remove("locked");
   $("lock").style.display = "none";
+  if (linkEl.value) loadPreview();
 }
 async function tryUnlock() {
   const pass = $("lockPass").value;
   if (!pass) { $("lockErr").textContent = "Thầy nhập mật khẩu trước."; return; }
   try {
     const h = await sha256Hex("caominh-tai-video:" + pass);
-    if (h === LOCK_HASH) {
-      unlock();
-    } else {
-      $("lockErr").textContent = "Sai mật khẩu, thầy nhập lại.";
-      $("lockPass").select();
-    }
+    if (h === LOCK_HASH) unlock();
+    else { $("lockErr").textContent = "Sai mật khẩu, thầy nhập lại."; $("lockPass").select(); }
   } catch (e) {
     $("lockErr").textContent = "Trình duyệt không kiểm được mật khẩu. Thầy mở trang bằng link https trên GitHub.";
   }
@@ -330,6 +657,7 @@ $("lockPass").addEventListener("keydown", (e) => { if (e.key === "Enter") tryUnl
 $("relockBtn").addEventListener("click", () => location.reload());
 // Mỗi lần mở/tải lại trang đều phải nhập mật khẩu, không nhớ đăng nhập.
 $("lockPass").focus();
+renderSegments();
 </script>
 </body>
 </html>
