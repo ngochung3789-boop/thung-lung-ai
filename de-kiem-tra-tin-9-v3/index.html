@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề Kiểm Tra Học Kì I Tin Học 9 - Mã đề V3 (A4, Xuất Word/PDF)</title>
+    <!-- Xuất PDF bằng hộp thoại in của trình duyệt, chạy offline -->
+
+    <style>
+        :root {
+            --paper-bg: #ffffff;
+            --body-bg: #525659;
+            --ink-color: #000000;
+            --blue-ink: #003399;
+            --red-ink: #cc0000;
+            --correct-bg: #e6f4ea;
+            --correct-border: #1e8e3e;
+            --wrong-bg: #fce8e6;
+            --wrong-border: #d93025;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--body-bg);
+            font-family: "Times New Roman", Times, serif;
+            color: var(--ink-color);
+            font-size: 13pt;
+            line-height: 1.45;
+            overflow-x: hidden; 
+        }
+
+        /* Thanh công cụ điều khiển nổi trên cùng */
+        .control-bar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: #1f2937;
+            color: #ffffff;
+            padding: 10px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.4);
+        }
+
+        .control-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .btn {
+            border: none;
+            padding: 7px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .btn-toggle-on { background-color: #10b981; color: white; }
+        .btn-toggle-off { background-color: #6b7280; color: white; }
+        .btn-action { background-color: #3b82f6; color: white; }
+        .btn-action:hover { background-color: #2563eb; }
+        .btn-word { background-color: #1d4ed8; color: white; border: 1px solid #93c5fd; }
+        .btn-word:hover { background-color: #1e40af; }
+        .btn-submit { background-color: #ef4444; color: white; }
+        .btn-submit:hover { background-color: #dc2626; }
+        .btn-review { background-color: #f59e0b; color: #111; }
+        
+        .btn-pdf { background-color: #9333ea; color: white; border: 1px solid #d8b4fe; }
+        .btn-pdf:hover { background-color: #7e22ce; }
+
+        .badge-info {
+            background: #374151;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            color: #e5e7eb;
+        }
+
+        /* Tờ giấy A4 */
+        .a4-container {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 24px auto;
+            background: var(--paper-bg);
+            padding: 16mm 18mm 20mm 20mm;
+            box-shadow: 0 0 20px rgba(0,0,0,0.65);
+            position: relative;
+        }
+
+        /* Quốc hiệu & Tiêu đề trường */
+        .exam-header-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+
+        .exam-header-table td {
+            vertical-align: top;
+            text-align: center;
+            padding: 2px;
+        }
+
+        .header-left { width: 44%; font-size: 11.5pt; }
+        .header-right { width: 56%; font-size: 11.5pt; }
+
+        .underline-short {
+            display: inline-block;
+            border-bottom: 1px solid #000;
+            padding-bottom: 2px;
+            margin-bottom: 3px;
+        }
+
+        .exam-main-title {
+            text-align: center;
+            margin: 10px 0 12px 0;
+        }
+
+        .exam-main-title h1 {
+            font-size: 13.5pt;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .exam-main-title h2 {
+            font-size: 13pt;
+            margin: 2px 0;
+            text-transform: uppercase;
+        }
+
+        .exam-main-title p {
+            margin: 2px 0;
+            font-style: italic;
+            font-size: 12pt;
+        }
+
+        /* KHUNG THÔNG TIN HỌC SINH & ĐIỂM SỐ */
+        .exam-info-frame {
+            width: 100%;
+            table-layout: fixed;
+            border-collapse: collapse;
+            border: 1.2px solid #000;
+            margin-bottom: 16px;
+            font-size: 13pt;
+        }
+
+        .exam-info-frame td {
+            border: 1.2px solid #000;
+            vertical-align: top;
+            padding: 8px 12px;
+        }
+
+        .info-left-col { width: 62%; }
+        .info-right-col { width: 38%; }
+
+        .info-line {
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 8px;
+            width: 100%;
+        }
+
+        .info-line-split {
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 24px;
+            width: 100%;
+            gap: 12px;
+        }
+
+        .info-label {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .dotted-input {
+            flex: 1;
+            min-width: 0;
+            width: 100%;
+            border: none;
+            border-bottom: 1.5px dotted #000;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 13pt;
+            color: var(--blue-ink);
+            font-weight: bold;
+            padding: 0 4px 1px 4px;
+            background: transparent;
+            outline: none;
+            height: 22px;
+        }
+
+        .dotted-input:focus {
+            background-color: #f0f7ff;
+        }
+
+        .class-group {
+            display: flex;
+            align-items: baseline;
+            width: 36%;
+            flex-shrink: 0;
+        }
+
+        .sbd-group {
+            display: flex;
+            align-items: baseline;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .comment-section {
+            margin-top: 6px;
+        }
+
+        .comment-title {
+            margin-bottom: 14px;
+        }
+
+        .comment-dotted-line {
+            min-height: 26px;
+            border-bottom: 1.5px dotted #000;
+            color: var(--red-ink);
+            font-style: italic;
+            padding: 2px 4px;
+            line-height: 1.35;
+            margin-bottom: 6px;
+        }
+
+        .right-col-wrap {
+            display: flex;
+            flex-direction: column;
+            min-height: 165px;
+        }
+
+        .score-area {
+            height: 82px;
+        }
+
+        .score-value {
+            text-align: center;
+            font-size: 21pt;
+            font-weight: bold;
+            color: var(--red-ink);
+            margin-top: 2px;
+        }
+
+        .score-sub {
+            text-align: center;
+            font-size: 10pt;
+            color: #444;
+        }
+
+        .proctor-area {
+            height: 83px;
+        }
+
+        /* Tiêu đề các phần I, II, III, IV */
+        .section-heading {
+            font-weight: bold;
+            font-size: 13pt;
+            margin-top: 14px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .section-desc {
+            font-style: italic;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-size: 12.5pt;
+        }
+
+        /* Câu hỏi trên giấy */
+        .question-block {
+            position: relative;
+            margin-bottom: 12px;
+            padding: 5px 6px;
+            border-radius: 4px;
+        }
+
+        .question-title {
+            margin-bottom: 6px;
+            text-align: justify;
+        }
+
+        .q-num { font-weight: bold; }
+
+        /* Lưới đáp án A, B, C, D */
+        .mcq-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px 16px;
+            margin-left: 8px;
+        }
+
+        .mcq-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            cursor: pointer;
+            padding: 3px 6px;
+            border-radius: 4px;
+            user-select: none;
+        }
+
+        .mcq-option:hover { background-color: #f3f4f6; }
+
+        .letter-circle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            font-weight: bold;
+            flex-shrink: 0;
+            border: 1.5px solid transparent;
+        }
+
+        .mcq-option.selected .letter-circle {
+            border: 2px solid var(--blue-ink);
+            color: var(--blue-ink);
+            background-color: rgba(0, 51, 153, 0.08);
+        }
+
+        .mcq-option.correct-answer {
+            background-color: var(--correct-bg);
+            border: 1px solid var(--correct-border);
+        }
+
+        .mcq-option.wrong-answer {
+            background-color: var(--wrong-bg);
+            border: 1px solid var(--wrong-border);
+            text-decoration: line-through;
+        }
+
+        /* Phần II: Đúng / Sai */
+        .tf-item {
+            margin: 6px 0 6px 10px;
+            padding: 5px 8px;
+            border-bottom: 1px dashed #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tf-statement { flex: 1; text-align: justify; }
+
+        .tf-choices {
+            display: flex;
+            gap: 12px;
+            white-space: nowrap;
+            font-weight: bold;
+        }
+
+        .tf-box-label {
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 3px;
+            user-select: none;
+        }
+
+        .tf-box-label.selected {
+            color: var(--blue-ink);
+            text-decoration: underline;
+        }
+
+        /* Phần III: Trả lời ngắn */
+        .short-answer-line {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-left: 12px;
+            margin-top: 4px;
+        }
+
+        /* Phần IV: Tự luận có dòng kẻ chấm */
+        .essay-lines-textarea {
+            width: 100%;
+            margin-top: 6px;
+            border: 1px solid #bbb;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 13pt;
+            color: var(--blue-ink);
+            line-height: 28px;
+            padding: 4px 10px;
+            background-image: repeating-linear-gradient(
+                transparent,
+                transparent 27px,
+                #999 28px
+            );
+            resize: vertical;
+            min-height: 112px;
+            outline: none;
+        }
+
+        /* Hộp giải thích */
+        .explanation-box {
+            display: none;
+            margin-top: 6px;
+            padding: 8px 12px;
+            background-color: #f8fafc;
+            border-left: 4px solid #2563eb;
+            font-size: 12pt;
+            color: #1e293b;
+        }
+
+        .explanation-box.show { display: block; }
+
+        /* Bảng tóm tắt kiến thức */
+        .knowledge-modal {
+            display: none;
+            margin-bottom: 18px;
+            border: 2px dashed #1d4ed8;
+            background: #eff6ff;
+            padding: 12px 16px;
+        }
+
+        .knowledge-modal.active { display: block; }
+
+        .knowledge-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11.5pt;
+            background: #fff;
+        }
+
+        .knowledge-table th, .knowledge-table td {
+            border: 1px solid #333;
+            padding: 6px 8px;
+            text-align: left;
+        }
+
+        .knowledge-table th { background: #dbeafe; }
+        /* Góc gợi ý dễ hiểu */
+        .hint-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:10px}
+        .hint-card{background:#fff;border:2px solid #93c5fd;border-radius:14px;padding:14px;text-align:left;box-shadow:0 2px 8px rgba(30,64,175,.12)}
+        .hint-card .hint-icon{font-size:42px;line-height:1.1}
+        .hint-card h4{margin:6px 0 8px;color:#1e40af;font-size:15pt}
+        .hint-card p{margin:6px 0;font-size:12.5pt;line-height:1.5}
+        .hint-card .hint-example{background:#fef9c3;border-left:5px solid #f59e0b;padding:8px 10px;border-radius:8px}
+        .hint-card .hint-remember{background:#dcfce7;border-left:5px solid #16a34a;padding:8px 10px;border-radius:8px;font-weight:700}
+        .hint-card button{margin-top:8px;background:#2563eb;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:12pt;font-weight:700;cursor:pointer}
+        .hint-card button:hover{background:#1d4ed8}
+        body.exam-mode .bubble-sidebar{display:none!important}
+        body.exam-mode #knowledgePanel{display:none!important}
+        body.exam-mode .bubble-tooltip{display:none!important}
+        body.exam-mode .explanation-box{display:none!important}
+        @media print{#knowledgePanel{display:none!important}.bubble-sidebar{display:none!important}}
+
+
+        .footer-sign {
+            margin-top: 24px;
+            width: 100%;
+            border-collapse: collapse;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        /* =========================================================
+           CSS 5 BONG BÓNG: ICON NHỎ (24px), NẰM NGANG Ở LỀ ĐEN
+           ========================================================= */
+        .bubble-sidebar {
+            position: absolute;
+            /* Nằm ngoài mép phải tờ giấy */
+            left: calc(100% + 8px); 
+            top: 5px;
+            display: flex;
+            flex-direction: row; /* Dàn hàng ngang */
+            gap: 4px;
+            z-index: 50;
+        }
+
+        .bubble-btn {
+            position: relative; 
+            width: 24px;  
+            height: 24px; 
+            border-radius: 50%;
+            background: #fff;
+            border: 1.5px solid #3b82f6;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+        }
+
+        .bubble-btn:hover { background: #eff6ff; transform: scale(1.1); }
+        .bubble-btn.book { border-color: #10b981; }
+        .bubble-btn.memory { border-color: #f59e0b; }
+        .bubble-btn.logic { border-color: #8b5cf6; }
+        .bubble-btn.quiz { border-color: #ec4899; } 
+        /* Thêm màu viền Đỏ cho nút Đáp án */
+        .bubble-btn.answer { border-color: #ef4444; } 
+
+        .bubble-tooltip {
+            display: none;
+            position: absolute;
+            /* Mở rộng vào phía trong giấy để không bị khuất màn hình */
+            right: 0; 
+            top: 30px; 
+            width: 280px;
+            background: #fff;
+            padding: 10px 14px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            font-size: 11pt;
+            font-family: Arial, sans-serif;
+            color: #1e293b;
+            z-index: 60;
+            text-align: justify;
+            border-top: 4px solid #ccc;
+        }
+
+        .bubble-tooltip.active { display: block; }
+        .bubble-tooltip.book { border-top-color: #10b981; }
+        .bubble-tooltip.memory { border-top-color: #f59e0b; }
+        .bubble-tooltip.logic { border-top-color: #8b5cf6; }
+        .bubble-tooltip.quiz { border-top-color: #ec4899; } 
+        .bubble-tooltip.answer { border-top-color: #ef4444; } 
+
+        .bubble-tooltip strong {
+            color: #000; font-size: 11pt; text-transform: uppercase; margin-bottom: 4px; display: block; border-bottom: 1px dashed #ccc; padding-bottom: 3px;
+        }
+
+        /* Ẩn bong bóng khi in và xuất PDF */
+        .hide-for-pdf .bubble-sidebar { display: none !important; }
+
+        @media (max-width: 1050px) {
+            .bubble-sidebar { display: none !important; } 
+            .a4-container { width: 98%; padding: 12px; margin: 10px auto; }
+            .mcq-grid { grid-template-columns: 1fr; }
+            .tf-item { flex-direction: column; align-items: flex-start; }
+        }
+
+        @page { size: A4; margin: 12mm; }
+        @media print {
+            body { background: #fff; }
+            .control-bar { display: none !important; }
+            .a4-container { box-shadow: none; margin: 0; width: 100%; padding: 10mm; }
+            .bubble-sidebar { display: none !important; }
+        }
+    </style>
+
+<style>
+.sgk-ref{background:#ecfdf5;border:1.5px solid #10b981;color:#065f46;border-radius:999px;
+ padding:1px 10px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
+.sgk-ref:hover{background:#10b981;color:#fff}
+#sgkViewer{display:none;position:fixed;inset:0;z-index:5000;background:rgba(15,23,42,.94);
+ font-family:Arial,sans-serif}
+#sgkViewer.open{display:flex;flex-direction:column}
+.sgk-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;
+ padding:10px 14px;color:#fff;background:#1f2937}
+.sgk-title{font-size:19px;font-weight:800}
+.sgk-tools{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.sgk-tools button,.sgk-tools select{border:none;border-radius:6px;padding:9px 14px;font-size:16px;
+ font-weight:700;cursor:pointer;background:#374151;color:#fff}
+.sgk-tools button:hover{background:#10b981}
+.sgk-tools .sgk-close{background:#dc2626}
+.sgk-body{flex:1;overflow:auto;text-align:center;padding:14px}
+.sgk-body img{max-width:100%;background:#fff;box-shadow:0 6px 30px rgba(0,0,0,.6)}
+.sgk-loading{color:#fff;font-size:20px;padding:40px}
+
+.sgk-page-wrap{position:relative;display:inline-block;line-height:0}
+.sgk-highlight{position:absolute;background:rgba(255,235,59,.42);border:3px solid rgba(245,158,11,.95);
+ border-radius:8px;box-shadow:0 0 0 3px rgba(255,235,59,.35);pointer-events:none;z-index:2}
+.sgk-highlight-label{position:absolute;left:0;top:-34px;background:#f59e0b;color:#111827;font:700 15px Arial;
+ padding:5px 10px;border-radius:999px;line-height:1.2;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+@media print{#sgkViewer{display:none!important}.sgk-ref{border:none;background:none;color:inherit;padding:0}}
+</style>
+</head>
+<body>
+
+    <!-- THANH ĐIỀU KHIỂN -->
+    <div class="control-bar">
+        <div class="control-group" aria-label="Mã đề duy nhất">
+            <span style="font-weight:700">Mã đề: V3 (đề ôn tập)</span>
+        </div>
+        <div class="control-group">
+            <button id="btnToggleShuffle" class="btn btn-toggle-off" onclick="toggleShuffleMode()">
+                🔀 Đảo từ đề gốc duy nhất mã 101: TẮT (Đề gốc)
+            </button>
+            <button id="btnReshuffle" class="btn btn-action" style="display:none" onclick="reshuffleExam()">
+                🎲 Đảo bộ đề mới
+            </button>
+            <button id="btnInstantExplain" class="btn btn-toggle-on" onclick="toggleInstantExplain()">
+                💡 Giải thích khi chọn: BẬT
+            </button>
+        </div>
+        <div class="control-group">
+            <span class="badge-info" id="shuffleCounterBadge">Thứ tự: Đề gốc</span>
+            <button class="btn btn-review" id="btnHintCorner" onclick="toggleKnowledgePanel()" title="9 thẻ gợi ý dễ hiểu theo từng bài, có ví dụ và nút mở sách">
+                🌟 Góc gợi ý dễ hiểu
+            </button>
+            <button class="btn btn-review" onclick="sgkHighlight=null;openSGK('1',5)" title="Mở sách giáo khoa Tin học 9 Bài 1 đến Bài 9a (trang 5 đến 40)">
+                📚 Mở sách SGK
+            </button>
+            <button class="btn btn-submit" onclick="gradeExam()">
+                ✅ Nộp bài & Chấm điểm
+            </button>
+            <button class="btn btn-review" onclick="showAnswers()">
+                🔑 Xem đáp án
+            </button>
+            <button class="btn btn-word" onclick="exportToWord(false)" title="Xuất đề trống theo đúng thứ tự đang đảo kèm Bảng đáp án ở trang cuối">
+                📄 Xuất Word
+            </button>
+            <button class="btn btn-pdf" onclick="exportToPDF()" title="Mở hộp thoại in A4, chọn Lưu dưới dạng PDF, chạy offline">
+                📥 Xuất PDF
+            </button>
+            <button class="btn btn-action" onclick="window.print()">
+                🖨️ In A4
+            </button>
+        </div>
+    </div>
+
+    <!-- TỜ ĐỀ THI GIẤY A4 -->
+    <div class="a4-container" id="examPaperA4">
+
+        <!-- SƠ ĐỒ KIẾN THỨC -->
+        <div id="knowledgePanel" class="knowledge-modal">
+            <h3 style="margin-top:0; color:#1e40af;">🌟 GÓC GỢI Ý DỄ HIỂU - TIN HỌC 9 BÀI 1 ĐẾN BÀI 9A</h3>
+            <p style="margin:4px 0 8px;">Mỗi thẻ có một hình gợi nhớ, một ví dụ đời thường, một câu nhớ nhanh và nút mở đúng trang sách của bài. Khi kiểm tra thật, thầy tắt “Giải thích khi chọn” là góc gợi ý và bong bóng gợi ý từng câu đều ẩn.</p>
+            <div class="hint-grid">
+<div class="hint-card"><div class="hint-icon">🌍</div><h4>Bài 1. Thế giới kĩ thuật số</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> Ti vi ở phòng khách, máy giặt, ATM, bảng điện tử sân bay đều có bộ xử lí bên trong: bấm điều khiển là ti vi đổi kênh, quẹt thẻ là máy nhả tiền.</p><p class="hint-remember">Nhớ nhanh: Bộ xử lí ở khắp nơi; máy tính nhanh, bền, chính xác, chứa nhiều, nối toàn cầu.</p><button onclick="sgkHighlight=null;openSGK('1',5)">📖 Mở sách Bài 1 trang 5</button></div>
+<div class="hint-card"><div class="hint-icon">🧭</div><h4>Bài 2. Thông tin trong giải quyết vấn đề</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> Chọn trường mà xem trang giới thiệu từ năm học 2001–2002 thì như xem lịch xe buýt cũ: tin có thể đã lỗi thời, quyết định dễ sai.</p><p class="hint-remember">Nhớ nhanh: Bốn thước đo thông tin: mới, chính xác, đầy đủ, sử dụng được.</p><button onclick="sgkHighlight=null;openSGK('2',9)">📖 Mở sách Bài 2 trang 9</button></div>
+<div class="hint-card"><div class="hint-icon">🔎</div><h4>Bài 3. Thực hành: Đánh giá chất lượng thông tin</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> Lịch tuyển sinh lớp 10 xem trên trang Sở Giáo dục và Đào tạo dạng edu.vn; hoạt động ngoại khoá xem trên trang của trường; tin đồn phải đối chiếu nhiều nguồn.</p><p class="hint-remember">Nhớ nhanh: Xác định mục đích, yêu cầu, từ khoá; xét thẩm quyền nguồn; đối chiếu trước khi tin.</p><button onclick="sgkHighlight=null;openSGK('3',12)">📖 Mở sách Bài 3 trang 12</button></div>
+<div class="hint-card"><div class="hint-icon">⚖️</div><h4>Bài 4. Một số vấn đề pháp lí về sử dụng dịch vụ Internet</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> Đăng tin sai sự thật, lộ thông tin cá nhân, dùng ảnh của người khác không xin phép, giả danh ngân hàng lừa đảo đều là hành vi bị cấm trên mạng.</p><p class="hint-remember">Nhớ nhanh: Dùng mạng có trách nhiệm: không vi phạm pháp luật, ứng xử có văn hoá, cảnh giác liên kết lạ.</p><button onclick="sgkHighlight=null;openSGK('4',15)">📖 Mở sách Bài 4 trang 15</button></div>
+<div class="hint-card"><div class="hint-icon">🎨</div><h4>Bài 5. Tìm hiểu phần mềm mô phỏng</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> Pha màu trên màn hình thử sai thoải mái không tốn màu vẽ; thí nghiệm hoá học, vật lí nguy hiểm làm ảo trước khi làm thật.</p><p class="hint-remember">Nhớ nhanh: Mô phỏng: trực quan, tương tác, an toàn, chi phí thấp; chọn phần mềm chất lượng, đúng bản quyền.</p><button onclick="sgkHighlight=null;openSGK('5',20)">📖 Mở sách Bài 5 trang 20</button></div>
+<div class="hint-card"><div class="hint-icon">⭐</div><h4>Bài 6. Thực hành: Khai thác phần mềm mô phỏng</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> Trên PhET, đạp xe quay máy phát điện đun nước; ampe kế mắc nối tiếp đo dòng điện; ngôi sao năm cánh luôn giữ tỉ lệ vàng xấp xỉ 1,62.</p><p class="hint-remember">Nhớ nhanh: Khai thác mô phỏng để khám phá tri thức: chuyển hoá năng lượng, đo dòng điện, tỉ lệ vàng.</p><button onclick="sgkHighlight=null;openSGK('6',23)">📖 Mở sách Bài 6 trang 23</button></div>
+<div class="hint-card"><div class="hint-icon">🌿</div><h4>Bài 7. Trình bày thông tin trong trao đổi và hợp tác</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> Sơ đồ tư duy triển lãm gắn kèm ảnh Pascaline, bảng kinh phí, văn bản tiểu sử và liên kết video; cả nhóm sửa chung trực tuyến, mở kênh hội thoại trao đổi.</p><p class="hint-remember">Nhớ nhanh: Bốn cách chia sẻ; đúng công cụ trực quan, đảm bảo chất lượng dữ liệu.</p><button onclick="sgkHighlight=null;openSGK('7',27)">📖 Mở sách Bài 7 trang 27</button></div>
+<div class="hint-card"><div class="hint-icon">🗓️</div><h4>Bài 8. Thực hành: Sử dụng công cụ trực quan trình bày thông tin</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> MindMaple Lite đính kèm tệp bằng Insert/Attachment, chèn liên kết bằng Insert/Hyperlink; bài trình chiếu dùng sơ đồ dòng thời gian kể lịch sử công cụ tính toán.</p><p class="hint-remember">Nhớ nhanh: Đính kèm đúng nhánh, chèn ảnh, video hợp lí, trình bày để thảo luận bổ sung.</p><button onclick="sgkHighlight=null;openSGK('8',30)">📖 Mở sách Bài 8 trang 30</button></div>
+<div class="hint-card"><div class="hint-icon">✅</div><h4>Bài 9a. Sử dụng công cụ xác thực dữ liệu</h4><p class="hint-example"><b>Ví dụ dễ hiểu:</b> Cột Khoản chi chỉ chọn trong danh sách thả xuống ở cột F; cột Số tiền chỉ nhận số nguyên lớn hơn 0, nhập sai hiện thông báo lỗi.</p><p class="hint-remember">Nhớ nhanh: Data, Data Tools, Data Validation: Settings đặt luật, Input Message nhắc trước, Error Alert báo lỗi.</p><button onclick="sgkHighlight=null;openSGK('9a',34)">📖 Mở sách Bài 9a trang 34</button></div>
+            </div>
+        </div>
+
+        <!-- QUỐC HIỆU & TIÊU ĐỀ TRƯỜNG -->
+        <table class="exam-header-table">
+            <tr>
+                <td class="header-left">
+                    <div>UBND XÃ CAO MINH</div>
+                    <div class="underline-short"><b>TRƯỜNG PTDTBT THCS CAO MINH</b></div>
+                </td>
+                <td class="header-right">
+                    <div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b></div>
+                    <div class="underline-short"><b>Độc lập - Tự do - Hạnh phúc</b></div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="exam-main-title">
+            <h1>ĐỀ KIỂM TRA HỌC KÌ I</h1>
+            <h2>MÔN: TIN HỌC LỚP 9 - NĂM HỌC 2026 - 2027</h2>
+            <p><b>Mã đề: <span id="examCodeDisplay">101</span></b></p>
+            <p>Thời gian làm bài: 45 phút (Không kể thời gian phát đề)</p>
+        </div>
+
+        <!-- BẢNG THÔNG TIN -->
+        <table class="exam-info-frame">
+            <colgroup>
+                <col class="info-left-col">
+                <col class="info-right-col">
+            </colgroup>
+            <tr>
+                <td>
+                    <div class="info-line">
+                        <span class="info-label">Họ và tên học sinh:&nbsp;</span>
+                        <input type="text" id="studentName" class="dotted-input" placeholder="">
+                    </div>
+                    <div class="info-line-split">
+                        <div class="class-group">
+                            <span class="info-label">Lớp: 9</span>
+                            <input type="text" id="studentClass" class="dotted-input" placeholder="">
+                        </div>
+                        <div class="sbd-group">
+                            <span class="info-label">Số báo danh:&nbsp;</span>
+                            <input type="text" id="studentSBD" class="dotted-input" placeholder="">
+                        </div>
+                    </div>
+                    <div class="comment-section">
+                        <div class="comment-title">Lời phê của thầy/cô giáo:</div>
+                        <div id="teacherComment" class="comment-dotted-line"></div>
+                    </div>
+                </td>
+
+                <td>
+                    <div class="right-col-wrap">
+                        <div class="score-area">
+                            <div>Điểm số:</div>
+                            <div id="scoreDisplay" class="score-value"></div>
+                            <div id="scoreDetailDisplay" class="score-sub"></div>
+                        </div>
+                        <div class="proctor-area">
+                            <div>Chữ ký giám thị:</div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+        <!-- PHẦN I: TRẮC NGHIỆM NHIỀU LỰA CHỌN -->
+        <div class="section-heading">PHẦN I. CÂU HỎI NHIỀU LỰA CHỌN (3,0 điểm)</div>
+        <p class="section-desc">Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi chỉ chọn một phương án trả lời đúng (Mỗi câu đúng được 0,25 điểm).</p>
+        <div id="mcqContainer"></div>
+
+        <!-- PHẦN II: TRẮC NGHIỆM ĐÚNG - SAI -->
+        <div class="section-heading">PHẦN II. CÂU HỎI TRẮC NGHIỆM ĐÚNG - SAI (2,0 điểm)</div>
+        <p class="section-desc">Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn Đúng (Đ) hoặc Sai (S).</p>
+        <div id="tfContainer"></div>
+
+        <!-- PHẦN III: TRẮC NGHIỆM TRẢ LỜI NGẮN -->
+        <div class="section-heading">PHẦN III. CÂU HỎI TRẢ LỜI NGẮN (2,0 điểm)</div>
+        <p class="section-desc">Mỗi câu trả lời đúng được 0,5 điểm:</p>
+        <div id="saContainer"></div>
+
+        <!-- PHẦN IV: TỰ LUẬN -->
+        <div class="section-heading">PHẦN IV. CÂU HỎI TỰ LUẬN (3,0 điểm)</div>
+        <div id="essayContainer"></div>
+
+        <!-- CHỮ KÝ CUỐI ĐỀ -->
+        <table class="footer-sign">
+            <tr>
+                <td style="width:50%;">
+                    DUYỆT CỦA BAN GIÁM HIỆU<br>
+                    <span style="font-weight:normal; font-style:italic; font-size:11pt;">(Ký, ghi rõ họ tên và đóng dấu)</span>
+                    <div style="margin-top:45px;"></div>
+                </td>
+                <td style="width:50%;">
+                    GIÁO VIÊN RA ĐỀ KIỂM TRA<br>
+                    <span style="font-weight:normal; font-style:italic; font-size:11pt;">(Ký và ghi rõ họ tên)</span>
+                    <div style="margin-top:45px;">............................................</div>
+                </td>
+            </tr>
+        </table>
+
+    </div>
+
+    <script>
+        // ================= DỮ LIỆU TIN HỌC LỚP 9 - CÓ 5 BONG BÓNG =================
+        const EXAMS = [{"code": "V3", "mcq": [{"id": 1, "question": "Bộ xử lí thông tin làm việc với dữ liệu được biểu diễn dưới dạng nào sau đây?", "options": [{"text": "Dãy bit", "isCorrect": true}, {"text": "Văn bản giấy", "isCorrect": false}, {"text": "Hình vẽ tay", "isCorrect": false}, {"text": "Âm thanh nổi", "isCorrect": false}], "explanation": "Bài 1 (tr. 5): đáp án đúng là Dãy bit. Máy tính chỉ hiểu dãy 0 và 1.", "ref": "Bài 1 (tr. 5)", "bubbles": {"book": "Xem SGK Bài 1 (tr. 5)", "memory": "Máy tính chỉ hiểu dãy 0 và 1.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "🔢"}, "level": "NB"}, {"id": 2, "question": "Thiết bị nào sau đây không có gắn bộ xử lí thông tin?", "options": [{"text": "Máy rút tiền tự động (ATM)", "isCorrect": false}, {"text": "Rô-bốt quét nhà", "isCorrect": false}, {"text": "Thước kẻ nhựa thông thường", "isCorrect": true}, {"text": "Ti vi kĩ thuật số", "isCorrect": false}], "explanation": "Bài 1 (tr. 5): đáp án đúng là Thước kẻ nhựa thông thường. Thước nhựa không có bộ não điện tử.", "ref": "Bài 1 (tr. 5)", "bubbles": {"book": "Xem SGK Bài 1 (tr. 5)", "memory": "Thước nhựa không có bộ não điện tử.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "📏"}, "level": "NB"}, {"id": 3, "question": "Nhờ khả năng nổi bật nào sau đây mà máy tính giúp em truy cập Internet, xem phim và trò chuyện với bạn bè ở xa?", "options": [{"text": "Tự tạo ra điện năng khi sử dụng", "isCorrect": false}, {"text": "Kết nối toàn cầu với tốc độ cao", "isCorrect": true}, {"text": "Hoạt động không cần nguồn điện", "isCorrect": false}, {"text": "Tự động thay thế hoàn toàn sách vở", "isCorrect": false}], "explanation": "Bài 1 (tr. 6): đáp án đúng là Kết nối toàn cầu với tốc độ cao. Máy tính nối cả thế giới lại gần nhau.", "ref": "Bài 1 (tr. 6)", "bubbles": {"book": "Xem SGK Bài 1 (tr. 6)", "memory": "Máy tính nối cả thế giới lại gần nhau.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "🌐"}, "level": "NB"}, {"id": 4, "question": "Địa chỉ trang web chính thức của các Sở Giáo dục và Đào tạo thường có đuôi tên miền dạng nào sau đây?", "options": [{"text": "com.vn", "isCorrect": false}, {"text": "net.vn", "isCorrect": false}, {"text": "org.vn", "isCorrect": false}, {"text": "edu.vn", "isCorrect": true}], "explanation": "Bài 3 (tr. 12): đáp án đúng là edu.vn. edu là education, giáo dục.", "ref": "Bài 3 (tr. 12)", "bubbles": {"book": "Xem SGK Bài 3 (tr. 12)", "memory": "edu là education, giáo dục.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "🎓"}, "level": "NB"}, {"id": 5, "question": "Để tìm thông tin đáng tin cậy về các hoạt động ngoại khoá của một trường THPT, em nên tìm trên nguồn nào sau đây?", "options": [{"text": "Các bình luận ẩn danh trên mạng", "isCorrect": false}, {"text": "Website chính thức của nhà trường", "isCorrect": true}, {"text": "Các bài quảng cáo không rõ nguồn", "isCorrect": false}, {"text": "Tin đồn truyền miệng chưa kiểm chứng", "isCorrect": false}], "explanation": "Bài 3 (tr. 12): đáp án đúng là Website chính thức của nhà trường. Tin chính thức xem trang chính thức của trường, Sở GD&ĐT edu.vn.", "ref": "Bài 3 (tr. 12)", "bubbles": {"book": "Xem SGK Bài 3 (tr. 12)", "memory": "Tin chính thức xem trang chính thức của trường, Sở GD&ĐT edu.vn.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "🏫"}, "level": "NB"}, {"id": 6, "question": "Để kiểm tra tính chính xác của một thông tin tìm được trên Internet, em nên làm cách nào sau đây?", "options": [{"text": "Đối chiếu thông tin qua nhiều nguồn khác nhau", "isCorrect": true}, {"text": "Đếm số lượng hình ảnh có trong bài viết", "isCorrect": false}, {"text": "Chỉ đọc nhanh tiêu đề của bài viết", "isCorrect": false}, {"text": "Chia sẻ ngay bài viết cho bạn bè xem", "isCorrect": false}], "explanation": "Bài 3 (tr. 14): đáp án đúng là Đối chiếu thông tin qua nhiều nguồn khác nhau. Một nguồn chưa chắc, nhiều nguồn đối chiếu mới chắc.", "ref": "Bài 3 (tr. 14)", "bubbles": {"book": "Xem SGK Bài 3 (tr. 14)", "memory": "Một nguồn chưa chắc, nhiều nguồn đối chiếu mới chắc.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "🔍"}, "level": "NB"}, {"id": 7, "question": "Trong học tập, phần mềm mô phỏng GeoGebra giúp em thực hiện công việc nào sau đây?", "options": [{"text": "Nghe nhạc và xem phim giải trí", "isCorrect": false}, {"text": "Soạn thảo văn bản và gửi thư điện tử", "isCorrect": false}, {"text": "Quản lí thu chi tài chính gia đình", "isCorrect": false}, {"text": "Vẽ các hình hình học và giải toán", "isCorrect": true}], "explanation": "Bài 5 (tr. 21): đáp án đúng là Vẽ các hình hình học và giải toán. GeoGebra là hình học trên máy tính.", "ref": "Bài 5 (tr. 21)", "bubbles": {"book": "Xem SGK Bài 5 (tr. 21)", "memory": "GeoGebra là hình học trên máy tính.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "📐"}, "level": "NB"}, {"id": 8, "question": "Phương án nào sau đây là một lợi ích của phần mềm mô phỏng?", "options": [{"text": "Làm tăng chi phí khi thực hiện thí nghiệm", "isCorrect": false}, {"text": "Gây hư hỏng nhanh các thiết bị trong phòng học", "isCorrect": false}, {"text": "Giúp nghiên cứu đối tượng an toàn, chi phí thấp", "isCorrect": true}, {"text": "Chỉ dùng được để chơi trò chơi giải trí", "isCorrect": false}], "explanation": "Bài 5 (tr. 22): đáp án đúng là Giúp nghiên cứu đối tượng an toàn, chi phí thấp. Mô phỏng: rẻ, an toàn, không hỏng thiết bị.", "ref": "Bài 5 (tr. 22)", "bubbles": {"book": "Xem SGK Bài 5 (tr. 22)", "memory": "Mô phỏng: rẻ, an toàn, không hỏng thiết bị.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "🧪"}, "level": "NB"}, {"id": 9, "question": "Sử dụng phần mềm mô phỏng pha màu trước khi pha màu vẽ thật mang lại lợi ích nào sau đây?", "options": [{"text": "Tạo ra hộp màu vẽ thật để in trực tiếp lên giấy", "isCorrect": false}, {"text": "Giúp người dùng không cần tìm hiểu về màu sắc", "isCorrect": false}, {"text": "Thay thế hoàn toàn giấy vẽ và bút lông khi vẽ", "isCorrect": false}, {"text": "Tiết kiệm thời gian, vật liệu và tránh làm hỏng màu", "isCorrect": true}], "explanation": "Bài 5 (tr. 20): đáp án đúng là Tiết kiệm thời gian, vật liệu và tránh làm hỏng màu. Pha thử trên máy trước, đỡ tốn màu thật.", "ref": "Bài 5 (tr. 20)", "bubbles": {"book": "Xem SGK Bài 5 (tr. 20)", "memory": "Pha thử trên máy trước, đỡ tốn màu thật.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "🎨"}, "level": "TH"}, {"id": 10, "question": "Trong Microsoft Excel, công cụ xác thực dữ liệu (Data Validation) nằm trên dải lệnh nào sau đây?", "options": [{"text": "Home", "isCorrect": false}, {"text": "Data", "isCorrect": true}, {"text": "Insert", "isCorrect": false}, {"text": "View", "isCorrect": false}], "explanation": "Bài 9a (tr. 38): đáp án đúng là Data. Data Validation nằm trong Data Tools của dải lệnh Data.", "ref": "Bài 9a (tr. 38)", "bubbles": {"book": "Xem SGK Bài 9a (tr. 38)", "memory": "Data Validation nằm trong Data Tools của dải lệnh Data.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "📊"}, "level": "TH"}, {"id": 11, "question": "Tại ô Allow trong hộp thoại Data Validation, để chọn dữ liệu từ một danh sách thả xuống, em chọn mục nào sau đây?", "options": [{"text": "List", "isCorrect": true}, {"text": "Date", "isCorrect": false}, {"text": "Time", "isCorrect": false}, {"text": "Any value", "isCorrect": false}], "explanation": "Bài 9a (tr. 38): đáp án đúng là List. List là danh sách chọn sẵn.", "ref": "Bài 9a (tr. 38)", "bubbles": {"book": "Xem SGK Bài 9a (tr. 38)", "memory": "List là danh sách chọn sẵn.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "📋"}, "level": "TH"}, {"id": 12, "question": "Trên trang tính Chi tiêu, em muốn cột Ngày chỉ chấp nhận dữ liệu ngày tháng. Tại ô Allow trong hộp thoại Data Validation, em chọn mục nào sau đây?", "options": [{"text": "Whole number", "isCorrect": false}, {"text": "List", "isCorrect": false}, {"text": "Date", "isCorrect": true}, {"text": "Time", "isCorrect": false}], "explanation": "Bài 9a (tr. 37): đáp án đúng là Date. Date là ngày tháng.", "ref": "Bài 9a (tr. 37)", "bubbles": {"book": "Xem SGK Bài 9a (tr. 37)", "memory": "Date là ngày tháng.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "📅"}, "level": "TH"}], "tf": [{"id": 13, "stem": "Khi tìm hiểu thông tin để chọn trường THPT, hai bạn An và Minh trao đổi về chất lượng thông tin. Mỗi nhận định sau Đúng hay Sai?", "items": [{"text": "Chất lượng thông tin được đánh giá qua bốn tiêu chí: tính mới, tính chính xác, tính đầy đủ và tính sử dụng được.", "correct": true, "explain": "Bài 2 (tr. 10): bốn tiêu chí như tính mới, tính chính xác, tính đầy đủ, tính sử dụng được, Hình 2.2.", "level": "NB"}, {"text": "Số lượng bản tin tìm được càng nhiều thì thông tin càng chắc chắn hữu ích, không cần quan tâm đến chất lượng thông tin.", "correct": false, "explain": "Bài 2 (tr. 10): kho thông tin khổng lồ, chất lượng thông tin mới quyết định hữu ích.", "level": "NB"}, {"text": "Khi thấy một người có ảnh hưởng (KOL) quảng cáo sản phẩm trên mạng, em vẫn cần cân nhắc, đánh giá chất lượng thông tin trước khi sử dụng.", "correct": true, "explain": "Bài 2 (tr. 10): hộp câu hỏi KOL quảng cáo sản phẩm trên mạng, cân nhắc trước khi quyết định.", "level": "TH"}, {"text": "Bạn An đang tìm trường THPT công lập gần nhà nhưng lại chỉ tìm thấy bài viết về du học nước ngoài; thông tin này vi phạm tính mới của thông tin.", "correct": false, "explain": "Bài 2 (tr. 11): thông tin không đúng nhu cầu là yếu tính sử dụng được, không phải tính mới.", "level": "VD"}]}, {"id": 14, "stem": "Trong buổi sinh hoạt lớp tìm hiểu về sử dụng dịch vụ Internet an toàn và đúng luật, giáo viên đưa ra các nhận định sau. Mỗi nhận định Đúng hay Sai?", "items": [{"text": "Luật Công nghệ thông tin (năm 2006) và Nghị định số 72/2013/NĐ-CP không quy định các hành vi bị cấm.", "correct": false, "explain": "Bài 4 (tr. 17): hành vi vi phạm pháp luật, trái đạo đức, thiếu văn hoá khi hoạt động trong môi trường số bị quy định rõ.", "level": "NB"}, {"text": "Sử dụng phần mềm không có bản quyền là hành vi vi phạm pháp luật.", "correct": true, "explain": "Bài 4 (tr. 17): sử dụng dữ liệu của người khác không xin phép, phần mềm không có bản quyền là vi phạm.", "level": "NB"}, {"text": "Gửi nhiều tin nhắn quảng cáo dù người nhận đã có phản ứng không muốn nhận được xem là hành vi quấy nhiễu.", "correct": true, "explain": "Bài 4 (tr. 17): thư rác, tin nhắn rác gửi tiếp thành hành vi quấy nhiễu.", "level": "TH"}, {"text": "Bạn Nam tải một bức ảnh của người khác trên Internet khi chưa xin phép rồi dùng như là của mình. Hành vi này chỉ thiếu văn hoá chứ không vi phạm pháp luật.", "correct": false, "explain": "Bài 4 (tr. 17): tải về một hình ảnh trên Internet khi chưa có sự cho phép rồi dùng như của mình là vi phạm.", "level": "VD"}]}], "sa": [{"id": 15, "question": "Cho danh sách: (1) Ti vi kĩ thuật số; (2) Máy rút tiền tự động (ATM); (3) Thước kẻ nhựa; (4) Rô-bốt quét nhà; (5) Hệ thống thu phí tự động. Có bao nhiêu thiết bị có gắn bộ xử lí thông tin?", "acceptedKeywords": ["4"], "sampleAnswer": "4", "explanation": "Bài 1 (tr. 5): đáp án 4. Trừ thước kẻ nhựa, còn 4 thiết bị có bộ não.", "ref": "Bài 1 (tr. 5)", "bubbles": {"book": "Xem SGK Bài 1 (tr. 5)", "memory": "Trừ thước kẻ nhựa, còn 4 thiết bị có bộ não.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "✏️"}, "level": "NB"}, {"id": 16, "question": "Bạn Minh kiểm tra ngày đăng bài để xem thông tin có bị lỗi thời hay không. Việc làm đó nhằm đánh giá tiêu chí nào?", "acceptedKeywords": ["tinh moi", "tinh cap nhat"], "sampleAnswer": "Tính mới", "explanation": "Bài 3 (tr. 14): đáp án Tính mới. Xem ngày đăng là kiểm tra tính mới.", "ref": "Bài 3 (tr. 14)", "bubbles": {"book": "Xem SGK Bài 3 (tr. 14)", "memory": "Xem ngày đăng là kiểm tra tính mới.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "✏️"}, "level": "NB"}, {"id": 17, "question": "Cho danh sách: (1) GeoGebra; (2) ChemLab; (3) Phần mềm soạn thảo văn bản; (4) Phần mềm trình chiếu. Có bao nhiêu phần mềm là phần mềm mô phỏng?", "acceptedKeywords": ["2"], "sampleAnswer": "2", "explanation": "Bài 5 (tr. 21): đáp án 2. GeoGebra hình học, ChemLab hoá học.", "ref": "Bài 5 (tr. 21)", "bubbles": {"book": "Xem SGK Bài 5 (tr. 21)", "memory": "GeoGebra hình học, ChemLab hoá học.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "✏️"}, "level": "NB"}, {"id": 18, "question": "Data Validation cho cột Số tiền chỉ chấp nhận số nguyên lớn hơn 0. Trong năm giá trị 500; -20; abc; 1200; 350, có bao nhiêu giá trị hợp lệ?", "acceptedKeywords": ["3"], "sampleAnswer": "3 (500; 1200; 350)", "explanation": "Bài 9a (tr. 38): đáp án 3 (500; 1200; 350). Chỉ số nguyên dương mới qua được cổng.", "ref": "Bài 9a (tr. 38)", "bubbles": {"book": "Xem SGK Bài 9a (tr. 38)", "memory": "Chỉ số nguyên dương mới qua được cổng.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "✏️"}, "level": "VD"}], "essay": [{"id": 19, "question": "Phòng thí nghiệm ảo Bộ lắp ráp mạch điện DC trên PhET, đo cường độ dòng điện qua bóng đèn: a) Dùng thiết bị nào, mắc nối tiếp hay song song? b) Có được mắc trực tiếp vào hai cực nguồn điện không? Nêu 01 lợi ích của mô phỏng nếu mắc sai.", "rubric": "<b>Hướng dẫn chấm:</b><br>• a) Ampe kế, mắc nối tiếp với bóng đèn (Bài 6 (tr. 24)).<br>• b) Không mắc trực tiếp vào hai cực nguồn điện; mô phỏng hạn chế hỏng thiết bị, gây nguy hiểm cho con người (Bài 5 (tr. 22)).", "bubbles": {"book": "Xem SGK Bài 6 (tr. 24)", "memory": "Ampe kế mắc nối tiếp, không mắc thẳng vào nguồn.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "🔌"}, "level": "TH"}, {"id": 20, "question": "Nhóm chuẩn bị Lược sử công cụ tính toán bằng sơ đồ tư duy nhưng ở xa nhau: a) Nêu 02 cách chia sẻ sơ đồ tư duy không trình bày trực tiếp. b) Đính kèm loại dữ liệu nào cho hình Pascaline và cho bảng dự kiến thu chi?", "rubric": "<b>Hướng dẫn chấm:</b><br>• a) Chia sẻ để xem độc lập; chia sẻ để cập nhật độc lập; cộng tác theo thời gian thực (Bài 7 (tr. 28)).<br>• b) Pascaline đính kèm hình ảnh, bảng thu chi đính kèm trang tính; sơ đồ tư duy đính kèm văn bản, ảnh, video, trang tính (Bài 7 (tr. 27)).", "bubbles": {"book": "Xem SGK Bài 7 (tr. 28)", "memory": "Ở xa nhau: xem độc lập, sửa độc lập, hoặc cùng sửa một lúc.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "🗺️"}, "level": "VD"}, {"id": 21, "question": "Triển lãm Tin học: a) Đính kèm tệp KinhPhi.xlsx vào nhánh Dự kiến thu chi của sơ đồ tư duy MindMaple Lite. b) Chèn tệp video vào một trang chiếu.", "rubric": "<b>Hướng dẫn chấm:</b><br>• a) Chọn nhánh, Insert/Attachment/Attachment, chọn KinhPhi.xlsx, Open (Bài 8 (tr. 30)).<br>• b) Chọn trang chiếu, Insert/Video/Insert Video from This Device, chọn tệp, Insert (Bài 8 (tr. 32)).", "bubbles": {"book": "Xem SGK Bài 8 (tr. 30)", "memory": "Gắn tệp: Insert rồi Attachment.", "logic": "Nhớ lại đúng đoạn sách của câu này.", "quiz": "Đáp án nào khớp sách nhất?", "answer": "<b>Đáp án:</b> xem giải thích", "icon": "📎"}, "level": "VD"}]}];
+        let currentExamCode = 101;
+        let ORIGINAL_MCQ = EXAMS[0].mcq;
+        let ORIGINAL_TF = EXAMS[0].tf;
+        let ORIGINAL_SA = EXAMS[0].sa;
+        let ORIGINAL_ESSAY = EXAMS[0].essay;
+        function selectExam(code) {
+            const exam = EXAMS.find(e => e.code === code);
+            if (!exam) return;
+            currentExamCode = code;
+            ORIGINAL_MCQ = exam.mcq; ORIGINAL_TF = exam.tf; ORIGINAL_SA = exam.sa; ORIGINAL_ESSAY = exam.essay;
+            document.getElementById('examCodeDisplay').textContent = code;
+            document.querySelectorAll('.exam-code-btn').forEach(b => b.style.outline = Number(b.dataset.code) === code ? '3px solid #facc15' : 'none');
+            shuffleCount = isShuffleEnabled ? shuffleCount + 1 : 0; updateCounterBadge(); buildExamData(); renderPaperExam();
+            window.scrollTo({top:0, behavior:'smooth'});
+        }
+        function showAnswers() { gradeExam(); }
+        function normalizeAnswer(v) { return v.toLowerCase().replace(/đ/g,'d').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/,/g,'.').trim(); }
+
+        let isShuffleEnabled = false;
+        let isInstantExplain = true;
+        let shuffleCount = 0;
+        let activeBubble = null; 
+
+        let currentMCQ = [];
+        let currentTF = [];
+        let currentSA = [];
+        let userMCQAnswers = {};
+        let userTFAnswers = {};
+
+        function fisherYatesShuffle(arr) {
+            const copy = JSON.parse(JSON.stringify(arr));
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function buildExamData() {
+            userMCQAnswers = {}; userTFAnswers = {};
+            const clone = x => JSON.parse(JSON.stringify(x));
+            if (isShuffleEnabled) {
+                currentMCQ = fisherYatesShuffle(clone(ORIGINAL_MCQ)).map(q => { q.options = fisherYatesShuffle(q.options); return q; });
+                currentTF = fisherYatesShuffle(clone(ORIGINAL_TF)).map(q => { q.items = fisherYatesShuffle(q.items); return q; });
+                currentSA = fisherYatesShuffle(clone(ORIGINAL_SA));
+            } else {
+                currentMCQ = clone(ORIGINAL_MCQ); currentTF = clone(ORIGINAL_TF); currentSA = clone(ORIGINAL_SA);
+            }
+        }
+
+        // ================= HÀM RENDER 5 BONG BÓNG ĐẨY RA LỀ NGOÀI =================
+        function buildBubblesHTML(bubbleData, qID) {
+            if(!bubbleData) return "";
+            return `
+                <div class="bubble-sidebar">
+                    <div class="bubble-btn book" title="Trang SGK" onclick="toggleBubble(event, 'bubble-book-${qID}')">📖
+                        <div class="bubble-tooltip book" id="bubble-book-${qID}"><strong>📖 Gợi ý Trang SGK</strong>${bubbleData.book}</div>
+                    </div>
+                    <div class="bubble-btn memory" title="Gợi ý dễ hiểu" onclick="toggleBubble(event, 'bubble-memory-${qID}')">${bubbleData.icon || "💡"}
+                        <div class="bubble-tooltip memory" id="bubble-memory-${qID}"><strong>${bubbleData.icon || "💡"} Gợi ý dễ hiểu</strong>${bubbleData.memory}</div>
+                    </div>
+                    <div class="bubble-btn logic" title="Cách nghĩ" onclick="toggleBubble(event, 'bubble-logic-${qID}')">🧭
+                        <div class="bubble-tooltip logic" id="bubble-logic-${qID}"><strong>🧭 Cách nghĩ từng bước</strong>${bubbleData.logic}</div>
+                    </div>
+                    <div class="bubble-btn quiz" title="Câu Hỏi Khắc Sâu" onclick="toggleBubble(event, 'bubble-quiz-${qID}')">❓
+                        <div class="bubble-tooltip quiz" id="bubble-quiz-${qID}"><strong>❓ Tự hỏi để nhớ lâu</strong>${bubbleData.quiz}</div>
+                    </div>
+                    <div class="bubble-btn answer" title="Đáp Án & Giải Thích" onclick="toggleBubble(event, 'bubble-answer-${qID}')">🔑
+                        <div class="bubble-tooltip answer" id="bubble-answer-${qID}"><strong>🔑 Đáp Án & Giải Thích</strong>${bubbleData.answer}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleBubble(e, popupId) {
+            e.stopPropagation();
+            const popup = document.getElementById(popupId);
+            
+            if (popup.classList.contains('active')) {
+                popup.classList.remove('active');
+                activeBubble = null;
+                return;
+            }
+
+            document.querySelectorAll('.bubble-tooltip').forEach(b => b.classList.remove('active'));
+            popup.classList.add('active');
+            activeBubble = popup;
+        }
+
+        document.addEventListener('click', function(event) {
+            if (activeBubble) {
+                document.querySelectorAll('.bubble-tooltip').forEach(b => b.classList.remove('active'));
+                activeBubble = null;
+            }
+        });
+
+        // ================= HÀM RENDER CHÍNH (Đã loại bỏ chữ in nghiêng phân loại câu) =================
+        function renderPaperExam() {
+            const letters = ["A", "B", "C", "D"];
+            const subLetters = ["a", "b", "c", "d"];
+
+            // 1. Render Phần I
+            const mcqContainer = document.getElementById("mcqContainer");
+            mcqContainer.innerHTML = "";
+            currentMCQ.forEach((q, qIdx) => {
+                const displayNum = qIdx + 1;
+                const block = document.createElement("div");
+                block.className = "question-block";
+
+                let optionsHTML = "";
+                q.options.forEach((opt, optIdx) => {
+                    optionsHTML += `
+                        <div class="mcq-option" id="mcq-opt-${qIdx}-${optIdx}" onclick="selectMCQ(${qIdx}, ${optIdx})">
+                            <span class="letter-circle">${letters[optIdx]}.</span>
+                            <span>${opt.text}</span>
+                        </div>
+                    `;
+                });
+
+                block.innerHTML = `
+                    ${buildBubblesHTML(q.bubbles, `mcq-${qIdx}`)}
+                    <div class="question-title">
+                        <span class="q-num">Câu ${displayNum}:</span>
+                        ${q.question}
+                    </div>
+                    <div class="mcq-grid">${optionsHTML}</div>
+                    <div class="explanation-box" id="mcq-exp-${qIdx}"></div>
+                `;
+                mcqContainer.appendChild(block);
+            });
+
+            // 2. Render Phần II
+            const tfContainer = document.getElementById("tfContainer");
+            tfContainer.innerHTML = "";
+            currentTF.forEach((q, tfIdx) => {
+                const displayNum = 13 + tfIdx;
+                const block = document.createElement("div");
+                block.className = "question-block";
+
+                let itemsHTML = "";
+                q.items.forEach((item, itemIdx) => {
+                    const key = `${tfIdx}_${itemIdx}`;
+                    itemsHTML += `
+                        <div class="tf-item" id="tf-row-${key}">
+                            <div class="tf-statement">
+                                ${subLetters[itemIdx]}) ${item.text}
+                            </div>
+                            <div class="tf-choices">
+                                <span class="tf-box-label" id="tf-true-${key}" onclick="selectTF(${tfIdx}, ${itemIdx}, true)">[ &nbsp;&nbsp; ] Đúng</span>
+                                <span class="tf-box-label" id="tf-false-${key}" onclick="selectTF(${tfIdx}, ${itemIdx}, false)">[ &nbsp;&nbsp; ] Sai</span>
+                            </div>
+                        </div>
+                        <div class="explanation-box" id="tf-exp-${key}"></div>
+                    `;
+                });
+
+                block.innerHTML = `
+                    ${buildBubblesHTML(q.bubbles, `tf-${tfIdx}`)}
+                    <div class="question-title">
+                        <span class="q-num">Câu ${displayNum}:</span>
+                        ${q.stem}
+                    </div>
+                    ${itemsHTML}
+                `;
+                tfContainer.appendChild(block);
+            });
+
+            // 3. Render Phần III
+            const saContainer = document.getElementById("saContainer");
+            saContainer.innerHTML = "";
+            currentSA.forEach((q, saIdx) => {
+                const displayNum = 15 + saIdx;
+                const block = document.createElement("div");
+                block.className = "question-block";
+                block.innerHTML = `
+                    ${buildBubblesHTML(q.bubbles, `sa-${saIdx}`)}
+                    <div class="question-title">
+                        <span class="q-num">Câu ${displayNum}:</span>
+                        ${q.question}
+                    </div>
+                    <div class="short-answer-line">
+                        <span>👉 Trả lời:</span>
+                        <input type="text" id="sa-input-${saIdx}" class="dotted-input" placeholder="">
+                    </div>
+                    <div class="explanation-box" id="sa-exp-${saIdx}"></div>
+                `;
+                saContainer.appendChild(block);
+            });
+
+            // 4. Render Phần IV
+            const essayContainer = document.getElementById("essayContainer");
+            essayContainer.innerHTML = "";
+            ORIGINAL_ESSAY.forEach((q, esIdx) => {
+                const displayNum = 19 + esIdx;
+                const block = document.createElement("div");
+                block.className = "question-block";
+                block.innerHTML = `
+                    ${buildBubblesHTML(q.bubbles, `essay-${esIdx}`)}
+                    <div class="question-title">
+                        <span class="q-num">Câu ${displayNum}:</span>
+                        ${q.question}
+                    </div>
+                    <textarea id="essay-input-${esIdx}" class="essay-lines-textarea" placeholder=""></textarea>
+                    <div class="explanation-box" id="essay-exp-${esIdx}">${q.rubric}</div>
+                `;
+                essayContainer.appendChild(block);
+            });
+
+            document.getElementById("scoreDisplay").textContent = "";
+            document.getElementById("scoreDetailDisplay").textContent = "";
+            document.getElementById("teacherComment").textContent = "";
+        }
+
+        function selectMCQ(qIdx, optIdx) {
+            userMCQAnswers[qIdx] = optIdx;
+            const q = currentMCQ[qIdx];
+
+            for (let i = 0; i < 4; i++) {
+                const el = document.getElementById(`mcq-opt-${qIdx}-${i}`);
+                el.classList.remove("selected", "correct-answer", "wrong-answer");
+            }
+
+            const chosenEl = document.getElementById(`mcq-opt-${qIdx}-${optIdx}`);
+            chosenEl.classList.add("selected");
+
+            const expEl = document.getElementById(`mcq-exp-${qIdx}`);
+            if (isInstantExplain) {
+                if (q.options[optIdx].isCorrect) {
+                    chosenEl.classList.add("correct-answer");
+                    expEl.innerHTML = `✅ <b>Chính xác!</b> ${q.explanation}`;
+                } else {
+                    chosenEl.classList.add("wrong-answer");
+                    expEl.innerHTML = `❌ <b>Chưa đúng!</b> ${q.explanation}`;
+                }
+                expEl.classList.add("show");
+            } else {
+                expEl.classList.remove("show");
+            }
+        }
+
+        function selectTF(tfIdx, itemIdx, val) {
+            const key = `${tfIdx}_${itemIdx}`;
+            userTFAnswers[key] = val;
+
+            const trueBtn = document.getElementById(`tf-true-${key}`);
+            const falseBtn = document.getElementById(`tf-false-${key}`);
+
+            if (val === true) {
+                trueBtn.innerHTML = "[ X ] Đúng";
+                trueBtn.classList.add("selected");
+                falseBtn.innerHTML = "[ &nbsp;&nbsp; ] Sai";
+                falseBtn.classList.remove("selected");
+            } else {
+                falseBtn.innerHTML = "[ X ] Sai";
+                falseBtn.classList.add("selected");
+                trueBtn.innerHTML = "[ &nbsp;&nbsp; ] Đúng";
+                trueBtn.classList.remove("selected");
+            }
+
+            const expEl = document.getElementById(`tf-exp-${key}`);
+            const item = currentTF[tfIdx].items[itemIdx];
+            if (isInstantExplain) {
+                if (val === item.correct) {
+                    expEl.innerHTML = `✅ <b>Chính xác!</b> ${item.explain}`;
+                } else {
+                    expEl.innerHTML = `❌ <b>Chưa chính xác!</b> ${item.explain}`;
+                }
+                expEl.classList.add("show");
+            } else {
+                expEl.classList.remove("show");
+            }
+        }
+
+        function gradeExam() {
+            const studentName = document.getElementById("studentName").value.trim() || "Học sinh";
+            const studentClassSuffix = document.getElementById("studentClass").value.trim();
+            const fullClass = "9" + studentClassSuffix;
+
+            let mcqScore = 0;
+            currentMCQ.forEach((q, qIdx) => {
+                const chosen = userMCQAnswers[qIdx];
+                const expEl = document.getElementById(`mcq-exp-${qIdx}`);
+                q.options.forEach((opt, optIdx) => {
+                    const el = document.getElementById(`mcq-opt-${qIdx}-${optIdx}`);
+                    el.classList.remove("correct-answer", "wrong-answer");
+                    if (opt.isCorrect) {
+                        el.classList.add("correct-answer");
+                    } else if (chosen === optIdx && !opt.isCorrect) {
+                        el.classList.add("wrong-answer");
+                    }
+                });
+
+                if (chosen !== undefined && q.options[chosen].isCorrect) {
+                    mcqScore += 0.25;
+                    expEl.innerHTML = `✅ <b>Đúng (+0,25đ):</b> ${q.explanation}`;
+                } else {
+                    expEl.innerHTML = `❌ <b>Sai (0đ):</b> ${q.explanation}`;
+                }
+                expEl.classList.add("show");
+            });
+
+            let tfScore = 0;
+            const cv7991Scale = { 0: 0, 1: 0.1, 2: 0.25, 3: 0.5, 4: 1.0 };
+
+            currentTF.forEach((q, tfIdx) => {
+                let correctSubCount = 0;
+                q.items.forEach((item, itemIdx) => {
+                    const key = `${tfIdx}_${itemIdx}`;
+                    const userVal = userTFAnswers[key];
+                    const expEl = document.getElementById(`tf-exp-${key}`);
+                    if (userVal === item.correct) {
+                        correctSubCount++;
+                        expEl.innerHTML = `✅ <b>Đúng:</b> ${item.explain}`;
+                    } else {
+                        expEl.innerHTML = `❌ <b>Sai:</b> ${item.explain}`;
+                    }
+                    expEl.classList.add("show");
+                });
+                tfScore += cv7991Scale[correctSubCount];
+            });
+
+            let saScore = 0;
+            currentSA.forEach((q, saIdx) => {
+                const rawVal = document.getElementById(`sa-input-${saIdx}`).value.trim().toLowerCase();
+                const expEl = document.getElementById(`sa-exp-${saIdx}`);
+                const matched = rawVal.length > 0 && q.acceptedKeywords.some(kw => normalizeAnswer(rawVal).includes(normalizeAnswer(kw)));
+
+                if (matched) {
+                    saScore += 0.5;
+                    expEl.innerHTML = `✅ <b>Đúng (+0,5đ)!</b> Đáp án chuẩn: <b>${q.sampleAnswer}</b>. ${q.explanation}`;
+                } else {
+                    expEl.innerHTML = `💡 <b>Đáp án chuẩn cần nhớ:</b> <span style="color:#cc0000;font-weight:bold;">${q.sampleAnswer}</span>. ${q.explanation}`;
+                }
+                expEl.classList.add("show");
+            });
+
+            ORIGINAL_ESSAY.forEach((q, esIdx) => {
+                document.getElementById(`essay-exp-${esIdx}`).classList.add("show");
+            });
+
+            const totalObjective = (mcqScore + tfScore + saScore).toFixed(2);
+            document.getElementById("scoreDisplay").textContent = `${totalObjective.replace(".",",")} / 7,0đ`;
+            document.getElementById("scoreDetailDisplay").textContent = `(TN: ${totalObjective.replace(".",",")}đ + TL: 3,0đ)`;
+
+            const numScore = parseFloat(totalObjective);
+            let comment = "";
+            if (numScore >= 6.0) {
+                comment = `Khen ngợi ${studentName} (Lớp ${fullClass})! Em nắm vững kiến thức rất tốt.`;
+            } else if (numScore >= 4.0) {
+                comment = `${studentName} (Lớp ${fullClass}) đã có cố gắng, xem kỹ lời giải các câu sai nhé!`;
+            } else {
+                comment = `${studentName} (Lớp ${fullClass}) cần xem lại Góc gợi ý dễ hiểu và ôn tập thêm!`;
+            }
+            document.getElementById("teacherComment").textContent = comment;
+
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // ================= XUẤT FILE PDF =================
+        function exportToPDF() { window.print(); }
+
+        // ================= XUẤT FILE WORD =================
+        function exportToWord(includeStudentWork) {
+            const letters = ["A", "B", "C", "D"];
+            const subLetters = ["a", "b", "c", "d"];
+
+            const studentName = includeStudentWork && document.getElementById("studentName").value.trim()
+                ? document.getElementById("studentName").value.trim()
+                : "....................................................................";
+            const studentClass = includeStudentWork && document.getElementById("studentClass").value.trim()
+                ? "9" + document.getElementById("studentClass").value.trim()
+                : "6..................";
+            const studentSBD = includeStudentWork && document.getElementById("studentSBD").value.trim()
+                ? document.getElementById("studentSBD").value.trim()
+                : "......................................";
+            const teacherComment = includeStudentWork && document.getElementById("teacherComment").textContent.trim()
+                ? document.getElementById("teacherComment").textContent.trim()
+                : "........................................................................................................................";
+            const scoreVal = includeStudentWork && document.getElementById("scoreDisplay").textContent.trim()
+                ? document.getElementById("scoreDisplay").textContent.trim()
+                : "";
+
+            let wordMCQ = "";
+            let answerKeyMCQCells = "";
+            currentMCQ.forEach((q, qIdx) => {
+                const displayNum = qIdx + 1;
+                const chosen = userMCQAnswers[qIdx];
+                let correctLetter = "A";
+
+                const optFormatted = q.options.map((opt, optIdx) => {
+                    if (opt.isCorrect) correctLetter = letters[optIdx];
+                    const isSelected = includeStudentWork && chosen === optIdx;
+                    const prefix = isSelected ? `<b>[${letters[optIdx]}]</b>.` : `<b>${letters[optIdx]}.</b>`;
+                    return `${prefix} ${opt.text}`;
+                });
+
+                answerKeyMCQCells += `<td style="border:1px solid #000; padding:4pt; text-align:center;"><b>C${displayNum}: ${correctLetter}</b></td>`;
+                if (displayNum === 6) answerKeyMCQCells += `</tr><tr>`;
+
+                wordMCQ += `
+                    <p style="margin:6pt 0 3pt 0; text-align:justify;">
+                        <b>Câu ${displayNum}:</b> ${q.question}
+                    </p>
+                    <table style="width:100%; border-collapse:collapse; margin-bottom:6pt; font-size:13pt;">
+                        <tr>
+                            <td style="width:50%; padding:2pt 6pt 2pt 12pt; vertical-align:top;">${optFormatted[0]}</td>
+                            <td style="width:50%; padding:2pt 6pt 2pt 12pt; vertical-align:top;">${optFormatted[1]}</td>
+                        </tr>
+                        <tr>
+                            <td style="width:50%; padding:2pt 6pt 2pt 12pt; vertical-align:top;">${optFormatted[2]}</td>
+                            <td style="width:50%; padding:2pt 6pt 2pt 12pt; vertical-align:top;">${optFormatted[3]}</td>
+                        </tr>
+                    </table>
+                `;
+            });
+
+            let wordTF = "";
+            let answerKeyTF = "";
+            currentTF.forEach((q, tfIdx) => {
+                const displayNum = 13 + tfIdx;
+                let subLines = "";
+                let keyLine = `<b>Câu ${displayNum} (1,0 điểm):</b> `;
+
+                q.items.forEach((item, itemIdx) => {
+                    const key = `${tfIdx}_${itemIdx}`;
+                    const userVal = userTFAnswers[key];
+                    const trueMark = (includeStudentWork && userVal === true) ? "[ X ] Đúng" : "[ &nbsp;&nbsp; ] Đúng";
+                    const falseMark = (includeStudentWork && userVal === false) ? "[ X ] Sai" : "[ &nbsp;&nbsp; ] Sai";
+
+                    subLines += `
+                        <p style="margin:4pt 0 4pt 10pt; text-align:justify;">
+                            ${subLetters[itemIdx]}) ${item.text}
+                            &nbsp;&nbsp;&nbsp; <b>${trueMark} &nbsp;&nbsp; ${falseMark}</b>
+                        </p>
+                    `;
+                    keyLine += `${subLetters[itemIdx]}) <b>${item.correct ? "Đúng" : "Sai"}</b> &nbsp;&nbsp;&nbsp; `;
+                });
+
+                answerKeyTF += `<p style="margin:4pt 0;">${keyLine}</p>`;
+                wordTF += `
+                    <p style="margin:8pt 0 4pt 0; text-align:justify;">
+                        <b>Câu ${displayNum}:</b> ${q.stem}
+                    </p>
+                    ${subLines}
+                `;
+            });
+
+            let wordSA = "";
+            let answerKeySA = "";
+            currentSA.forEach((q, saIdx) => {
+                const displayNum = 15 + saIdx;
+                const val = includeStudentWork && document.getElementById(`sa-input-${saIdx}`).value.trim()
+                    ? `<b>${document.getElementById(`sa-input-${saIdx}`).value.trim()}</b>`
+                    : ".......................................................................................................................................................";
+
+                wordSA += `
+                    <p style="margin:8pt 0 3pt 0; text-align:justify;">
+                        <b>Câu ${displayNum}:</b> ${q.question}
+                    </p>
+                    <p style="margin:2pt 0 6pt 12pt;">👉 Trả lời: ${val}</p>
+                `;
+                answerKeySA += `<p style="margin:4pt 0;"><b>Câu ${displayNum}:</b> ${q.sampleAnswer}</p>`;
+            });
+
+            let wordEssay = "";
+            ORIGINAL_ESSAY.forEach((q, esIdx) => {
+                const displayNum = 19 + esIdx;
+                const val = includeStudentWork && document.getElementById(`essay-input-${esIdx}`).value.trim()
+                    ? `<p style="margin:4pt 0 8pt 12pt; color:#003399;"><b>Bài làm:</b><br>${document.getElementById(`essay-input-${esIdx}`).value.replace(/\n/g, "<br>")}</p>`
+                    : `
+                        <p style="margin:4pt 0;">..........................................................................................................................................................................</p>
+                        <p style="margin:4pt 0;">..........................................................................................................................................................................</p>
+                        <p style="margin:4pt 0;">..........................................................................................................................................................................</p>
+                    `;
+
+                wordEssay += `
+                    <p style="margin:8pt 0 4pt 0; text-align:justify;">
+                        <b>Câu ${displayNum}:</b> ${q.question}
+                    </p>
+                    ${val}
+                `;
+            });
+
+            const wordHTML = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                      xmlns:w="urn:schemas-microsoft-com:office:word"
+                      xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta charset="utf-8">
+                    <title>Đề Kiểm Tra Tin Học 9</title>
+                    <style>
+                        @page WordSection1 {
+                            size: 210mm 297mm;
+                            margin: 15mm 15mm 18mm 20mm;
+                            mso-header-margin: 10mm;
+                            mso-footer-margin: 10mm;
+                        }
+                        div.WordSection1 {
+                            page: WordSection1;
+                        }
+                        body {
+                            font-family: "Times New Roman", Times, serif;
+                            font-size: 13pt;
+                            line-height: 1.35;
+                            color: #000000;
+                        }
+                        table {
+                            border-collapse: collapse;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="WordSection1">
+                        <!-- QUỐC HIỆU & TIÊU ĐỀ -->
+                        <table style="width:100%; border-collapse:collapse; margin-bottom:8pt;">
+                            <tr>
+                                <td style="width:44%; text-align:center; vertical-align:top; font-size:11.5pt;">
+                                    <div>UBND XÃ CAO MINH</div>
+                                    <div><b><u>SỞ GIÁO DỤC VÀ ĐÀO TẠO</u></b></div>
+                                </td>
+                                <td style="width:56%; text-align:center; vertical-align:top; font-size:11.5pt;">
+                                    <div><b>CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</b></div>
+                                    <div><b><u>Độc lập - Tự do - Hạnh phúc</u></b></div>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <div style="text-align:center; margin:10pt 0;">
+                            <div style="font-size:13.5pt; font-weight:bold;">ĐỀ KIỂM TRA ĐỊNH KÌ GIỮA HỌC KỲ I</div>
+                            <div style="font-size:13pt; font-weight:bold;">MÔN: TIN HỌC LỚP 9 - NĂM HỌC 2026 - 2027</div>
+                            <div style="font-size:12pt; font-style:italic;">Thời gian làm bài: 45 phút (Không kể thời gian phát đề) — Mã đề: ${currentExamCode}${isShuffleEnabled ? ` — Lượt đảo: #${shuffleCount}` : ""}</div>
+                        </div>
+
+                        <!-- KHUNG THÔNG TIN -->
+                        <table style="width:100%; border-collapse:collapse; border:1px solid #000; margin-bottom:12pt; font-size:13pt;">
+                            <tr>
+                                <td style="width:62%; border:1px solid #000; padding:6pt 10pt; vertical-align:top;">
+                                    <p style="margin:4pt 0 8pt 0;">Họ và tên học sinh: ${studentName}</p>
+                                    <p style="margin:4pt 0 18pt 0;">Lớp: ${studentClass} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Số báo danh: ${studentSBD}</p>
+                                    <p style="margin:8pt 0 6pt 0;">Lời phê của thầy/cô giáo:</p>
+                                    <p style="margin:4pt 0 6pt 0; font-style:italic; color:#cc0000;">${teacherComment}</p>
+                                </td>
+                                <td style="width:38%; border:1px solid #000; padding:6pt 10pt; vertical-align:top;">
+                                    <p style="margin:4pt 0 6pt 0;">Điểm số:</p>
+                                    <p style="margin:4pt 0 28pt 0; text-align:center; font-size:18pt; font-weight:bold; color:#cc0000;">${scoreVal}</p>
+                                    <p style="margin:14pt 0 42pt 0;">Chữ ký giám thị:</p>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <p style="font-weight:bold; margin:10pt 0 2pt 0;">PHẦN I. CÂU HỎI NHIỀU LỰA CHỌN (3,0 điểm)</p>
+                        <p style="font-style:italic; margin:0 0 6pt 0;">Thí sinh trả lời từ câu 1 đến câu 12. Mỗi câu hỏi chỉ chọn một phương án trả lời đúng (Mỗi câu đúng được 0,25 điểm).</p>
+                        ${wordMCQ}
+
+                        <p style="font-weight:bold; margin:12pt 0 2pt 0;">PHẦN II. CÂU HỎI TRẮC NGHIỆM ĐÚNG - SAI (2,0 điểm)</p>
+                        <p style="font-style:italic; margin:0 0 6pt 0;">Trong mỗi ý a), b), c), d) ở mỗi câu, thí sinh chọn Đúng (Đ) hoặc Sai (S).</p>
+                        ${wordTF}
+
+                        <p style="font-weight:bold; margin:12pt 0 2pt 0;">PHẦN III. CÂU HỎI TRẢ LỜI NGẮN (2,0 điểm)</p>
+                        <p style="font-style:italic; margin:0 0 6pt 0;">Mỗi câu trả lời đúng được 0,5 điểm:</p>
+                        ${wordSA}
+
+                        <p style="font-weight:bold; margin:12pt 0 4pt 0;">PHẦN IV. CÂU HỎI TỰ LUẬN (3,0 điểm)</p>
+                        ${wordEssay}
+
+                        <table style="width:100%; border-collapse:collapse; margin-top:18pt; text-align:center; font-weight:bold;">
+                            <tr>
+                                <td style="width:50%; vertical-align:top;">
+                                    DUYỆT CỦA BAN GIÁM HIỆU<br>
+                                    <span style="font-weight:normal; font-style:italic; font-size:11pt;">(Ký, ghi rõ họ tên và đóng dấu)</span>
+                                    <p style="margin-top:40pt;">&nbsp;</p>
+                                </td>
+                                <td style="width:50%; vertical-align:top;">
+                                    GIÁO VIÊN RA ĐỀ KIỂM TRA<br>
+                                    <span style="font-weight:normal; font-style:italic; font-size:11pt;">(Ký và ghi rõ họ tên)</span>
+                                    <p style="margin-top:40pt;">............................................</p>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <br clear="all" style="page-break-before:always" />
+                        <div style="text-align:center; font-weight:bold; font-size:13.5pt; margin-bottom:10pt;">
+                            HƯỚNG DẪN CHẤM VÀ ĐÁP ÁN CHI TIẾT (MÃ ĐỀ ${currentExamCode}${isShuffleEnabled ? ` - LƯỢT ĐẢO #${shuffleCount}` : ""})
+                        </div>
+
+                        <p style="font-weight:bold; margin:8pt 0 4pt 0;">1. Đáp án Trắc nghiệm nhiều lựa chọn (3,0 điểm) - Mỗi câu đúng 0,25 điểm:</p>
+                        <table style="width:100%; border-collapse:collapse; border:1px solid #000; margin-bottom:10pt;">
+                            <tr>${answerKeyMCQCells}</tr>
+                        </table>
+
+                        <p style="font-weight:bold; margin:8pt 0 4pt 0;">2. Đáp án Trắc nghiệm Đúng - Sai (2,0 điểm) - Thang điểm Công văn 7991:</p>
+                        ${answerKeyTF}
+
+                        <p style="font-weight:bold; margin:8pt 0 4pt 0;">3. Đáp án Trắc nghiệm trả lời ngắn (2,0 điểm) - Mỗi câu đúng 0,5 điểm:</p>
+                        ${answerKeySA}
+
+                        <p style="font-weight:bold; margin:8pt 0 4pt 0;">4. Hướng dẫn chấm Tự luận (3,0 điểm):</p>
+                        <p style="margin:4pt 0;"><b>Câu 19 (1,0 điểm):</b> ${ORIGINAL_ESSAY[0].rubric}</p>
+                        <p style="margin:6pt 0;"><b>Câu 20 (2,0 điểm):</b> ${ORIGINAL_ESSAY[1].rubric}</p>
+                    </div>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff', wordHTML], {
+                type: 'application/msword;charset=utf-8'
+            });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            const fileTag = includeStudentWork ? `Ma_${currentExamCode}_Bai_Lam_HS` : `Ma_De_${currentExamCode}`;
+            link.href = url;
+            link.download = `De_Kiem_Tra_Tin_9_CV7991_${fileTag}.doc`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        function toggleShuffleMode() {
+            isShuffleEnabled = !isShuffleEnabled;
+            const btn = document.getElementById("btnToggleShuffle");
+            const reshuffleBtn = document.getElementById("btnReshuffle");
+
+            if (isShuffleEnabled) {
+                btn.className = "btn btn-toggle-on";
+                btn.innerHTML = "🔀 Đảo từ đề gốc duy nhất mã 101: BẬT";
+                reshuffleBtn.style.display = "inline-flex";
+                shuffleCount++;
+            } else {
+                btn.className = "btn btn-toggle-off";
+                btn.innerHTML = "🔀 Đảo từ đề gốc duy nhất mã 101: TẮT (Đề gốc)";
+                reshuffleBtn.style.display = "none";
+            }
+            updateCounterBadge();
+            buildExamData();
+            renderPaperExam();
+        }
+
+        function reshuffleExam() {
+            if (!isShuffleEnabled) {
+                isShuffleEnabled = true;
+                const btn = document.getElementById("btnToggleShuffle");
+                btn.className = "btn btn-toggle-on";
+                btn.innerHTML = "🔀 Đảo từ đề gốc duy nhất mã 101: BẬT";
+            document.getElementById("btnReshuffle").style.display = "inline-flex";
+            }
+            shuffleCount++;
+            updateCounterBadge();
+            buildExamData();
+            renderPaperExam();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function updateCounterBadge() {
+            const badge = document.getElementById("shuffleCounterBadge");
+            badge.textContent = isShuffleEnabled
+                ? `Lượt đảo: #${shuffleCount}`
+                : "Thứ tự: Đề gốc";
+        }
+
+        function toggleInstantExplain() {
+            isInstantExplain = !isInstantExplain;
+            const btn = document.getElementById("btnInstantExplain");
+            const hintBtn = document.getElementById("btnHintCorner");
+            document.body.classList.toggle("exam-mode", !isInstantExplain);
+            if (isInstantExplain) {
+                btn.className = "btn btn-toggle-on";
+                btn.innerHTML = "💡 Giải thích khi chọn: BẬT";
+                if (hintBtn) hintBtn.innerHTML = "🌟 Góc gợi ý dễ hiểu";
+            } else {
+                btn.className = "btn btn-toggle-off";
+                btn.innerHTML = "💡 Giải thích khi chọn: TẮT";
+                if (hintBtn) hintBtn.innerHTML = "🌟 Góc gợi ý: TẮT khi kiểm tra";
+                document.getElementById("knowledgePanel").classList.remove("active");
+                document.querySelectorAll('.bubble-tooltip').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.explanation-box.show').forEach(b => b.classList.remove('show'));
+                document.querySelectorAll('.correct-answer, .wrong-answer').forEach(b => b.classList.remove('correct-answer', 'wrong-answer'));
+                closeSGK();
+            }
+        }
+
+        function toggleKnowledgePanel() {
+            if (!isInstantExplain) { alert("Đang ở chế độ kiểm tra thật: Góc gợi ý đã tắt. Thầy bật lại Giải thích khi chọn để ôn tập."); return; }
+            const panel = document.getElementById("knowledgePanel");
+            panel.classList.toggle("active");
+            if (panel.classList.contains("active")) panel.scrollIntoView({behavior:"smooth", block:"start"});
+        }
+
+        window.onload = function() {
+            document.querySelectorAll('.exam-code-btn').forEach(b => b.style.outline = Number(b.dataset.code) === currentExamCode ? '3px solid #facc15' : 'none');
+            buildExamData();
+            renderPaperExam();
+        };
+    </script>
+
+<div id="sgkViewer" role="dialog" aria-label="Sách giáo khoa Tin học 9">
+  <div class="sgk-head">
+    <div class="sgk-title" id="sgkTitle">Sách giáo khoa</div>
+    <div class="sgk-tools">
+      <select id="sgkBaiSelect" onchange="sgkHighlight=null;openSGK(this.value, SGK_BAI[this.value].first)"></select>
+      <button onclick="sgkGo(-1)">◀ Trang trước</button>
+      <button onclick="sgkGo(1)">Trang sau ▶</button>
+      <button onclick="sgkZoom(-1)">Thu nhỏ −</button>
+      <button onclick="sgkZoom(1)">Phóng to +</button>
+      <button class="sgk-close" onclick="closeSGK()">✕ Đóng sách</button>
+    </div>
+  </div>
+  <div class="sgk-body" id="sgkBody"><div class="sgk-loading">Đang tải trang sách…</div></div>
+</div>
+<script>
+var SGK_BAI = {
+ "1":{name:"Thế giới kĩ thuật số",first:5,last:8},
+ "2":{name:"Thông tin trong giải quyết vấn đề",first:9,last:11},
+ "3":{name:"Thực hành: Đánh giá chất lượng thông tin",first:12,last:14},
+ "4":{name:"Một số vấn đề pháp lí về sử dụng dịch vụ Internet",first:15,last:19},
+ "5":{name:"Tìm hiểu phần mềm mô phỏng",first:20,last:22},
+ "6":{name:"Thực hành: Khai thác phần mềm mô phỏng",first:23,last:26},
+ "7":{name:"Trình bày thông tin trong trao đổi và hợp tác",first:27,last:29},
+ "8":{name:"Thực hành: Sử dụng công cụ trực quan trình bày thông tin",first:30,last:33},
+ "9a":{name:"Sử dụng công cụ xác thực dữ liệu",first:34,last:40}
+};
+window.SGK_PAGES = window.SGK_PAGES || {};
+var sgkPage = 5, sgkZoomLevel = 100, sgkLoaded = {};
+var SGK_BAI_KEYS = ['1','2','3','4','5','6','7','8','9a'];
+function sgkBaiOf(page){ for (var i=0;i<SGK_BAI_KEYS.length;i++){ var b=SGK_BAI_KEYS[i]; if(page>=SGK_BAI[b].first && page<=SGK_BAI[b].last) return b; } return '1'; }
+function sgkLoadBai(bai, cb){
+  if (sgkLoaded[bai]) { cb(); return; }
+  var s = document.createElement('script');
+  s.src = '../de-kiem-tra-tin-9/sach-bai-' + bai + '.js';
+  s.onload = function(){ sgkLoaded[bai]=true; cb(); };
+  s.onerror = function(){ document.getElementById('sgkBody').innerHTML =
+    '<div class="sgk-loading">Không tải được dữ liệu sách Bài ' + bai + '. Thầy kiểm tra kết nối mạng rồi bấm lại.</div>'; };
+  document.head.appendChild(s);
+}
+var SGK_HIGHLIGHTS = {"5": [["ti vi kĩ thuật số|hình 1.1|thông tin đầu vào|bộ điều khiển", 12.5, 53.2, 76.5, 14.4, "Hoạt động 1: Tìm hiểu ti vi kĩ thuật số (Hình 1.1)"], ["chuyển kênh|điều khiển từ xa", 12.5, 68.8, 37.0, 12.4, "Nhấn nút chuyển kênh: ti vi nhận và xử lí thông tin"], ["dãy bit|bộ xử lí làm việc với dữ liệu", 12.5, 81.3, 37.0, 10.6, "Bộ xử lí làm việc với dữ liệu dạng dãy bit"], ["tủ lạnh|máy giặt|nồi cơm điện|bếp điện|đèn, quạt", 51.5, 76.1, 37.5, 14.1, "Thiết bị điện trong nhà được gắn bộ xử lí"], ["bộ não|rô bốt quét nhà|chỉ máy tính mới có", 12.5, 36.1, 76.5, 12.5, "Hội thoại An–Khoa: bộ xử lí không chỉ ở máy tính"], ["thế giới kĩ thuật số|bộ xử lí", 12.5, 68.0, 76.5, 23.9, "1. Thế giới kĩ thuật số: thiết bị gắn bộ xử lí quanh ta"]], "6": [["nhận dạng khuôn mặt|máy rút tiền tự động|thu phí tự động|bảng điện tử hiển thị", 10.5, 9.4, 37.0, 14.1, "Thiết bị gắn bộ xử lí: khuôn mặt, ATM, thu phí tự động"], ["thanh toán trong siêu thị|băng chuyền tự động|phun tưới|lắp ráp tự động", 10.5, 23.7, 37.0, 7.3, "Thiết bị gắn bộ xử lí trong thương mại, công nghiệp, nông nghiệp"], ["tạo nên thế giới kĩ thuật số|vật dụng cá nhân|thiết bị chuyên dụng", 51.0, 15.0, 36.5, 15.9, "Sự đa dạng của thiết bị tạo nên thế giới kĩ thuật số"], ["tự động hoá một phần|hiện diện xung quanh ta", 10.5, 31.3, 77.0, 6.8, "Hộp đúc kết: thiết bị gắn bộ xử lí hiện diện quanh ta"], ["hình 1.2|máy chụp cắt lớp|ô tô lái tự động|rô-bốt lắp ráp", 10.5, 39.1, 77.0, 22.2, "Câu hỏi và Hình 1.2: thiết bị có bộ xử lí"], ["khả năng của máy tính|tính toán nhanh, chính xác|kết nối toàn cầu với tốc độ cao", 10.5, 77.3, 37.0, 12.4, "a) Khả năng của máy tính"], ["hàng tỉ phép tính|bài toán phức tạp", 51.0, 76.9, 36.5, 7.3, "Máy tính thực hiện hàng tỉ phép tính trong một giây"], ["lưu trữ và xử lí nhiều loại dữ liệu|truy xuất nhanh chóng|dung lượng lớn", 51.0, 84.3, 36.5, 7.4, "Máy tính lưu trữ dữ liệu dung lượng lớn, truy xuất nhanh"], ["máy tính thật là cần thiết|ứng dụng thực tế của máy tính", 10.5, 63.1, 77.0, 28.6, "2. Ứng dụng thực tế của máy tính (khả năng của máy tính)"]], "7": [["mạng máy tính toàn cầu|kết nối với nhau tạo thành mạng", 12.5, 9.2, 37.0, 7.4, "Máy tính kết nối tạo mạng toàn cầu Internet"], ["máy tính hiệu năng cao|mô phỏng dòng chảy", 12.5, 28.5, 37.0, 8.7, "Máy tính hiệu năng cao trong khoa học kĩ thuật"], ["siêu máy tính|dự báo thời tiết", 12.5, 37.6, 37.0, 7.1, "Siêu máy tính: hoá học, vật lí, dự báo thời tiết"], ["kính viễn vọng|hubble|vệ tinh nhân tạo", 12.5, 45.1, 37.0, 9.0, "Vệ tinh và kính viễn vọng không gian Hubble"], ["hình 1.4|ô tô tự động lái do máy tính điều khiển", 58.0, 54.2, 25.0, 15.0, "Hình 1.4: Ô tô tự động lái do máy tính điều khiển"], ["chẩn đoán|quản lí dữ liệu người bệnh|trong y tế", 51.5, 9.2, 37.5, 9.1, "Ứng dụng máy tính trong y tế"], ["kho dữ liệu được số hoá|tài liệu tham khảo", 51.5, 18.4, 37.5, 7.1, "Ứng dụng máy tính trong nghiên cứu"], ["điều khiển xe tự động lái|đèn tín hiệu|trong giao thông", 51.5, 25.9, 37.5, 7.0, "Ứng dụng máy tính trong giao thông"], ["gửi hàng, di chuyển, mua thực phẩm|làm việc tại nhà", 51.5, 33.4, 37.5, 9.6, "Ứng dụng máy tính trong đời sống hằng ngày"], ["nghe nhạc, xem phim|chơi trò chơi|giải trí", 51.5, 43.5, 37.5, 9.8, "Ứng dụng máy tính trong giải trí"], ["ứng dụng của máy tính|máy tính được ứng dụng hiệu quả", 12.5, 69.4, 76.5, 8.7, "Hộp đúc kết: khả năng và ứng dụng của máy tính"]], "8": [["phương tiện giao tiếp|thư điện tử, tin nhắn, mạng xã hội|giảm phụ thuộc vào không gian", 10.5, 27.0, 37.0, 15.9, "CNTT đem đến phương tiện giao tiếp hiệu quả"], ["chuyển giao và tiếp cận thông tin", 10.5, 43.0, 37.0, 3.9, "CNTT giúp chuyển giao và tiếp cận thông tin"], ["trong giáo dục, công nghệ thông tin|chia sẻ kiến thức|dữ liệu trên internet là miễn phí", 51.0, 9.4, 36.5, 13.8, "CNTT trong giáo dục: chia sẻ kiến thức mọi nơi, mọi lúc"], ["mặt trái|không đúng cách, thiếu trách nhiệm|sức khoẻ thể chất và tinh thần", 51.0, 23.7, 36.5, 9.0, "Mặt trái: dùng công nghệ không đúng cách hại sức khoẻ"], ["cách sử dụng công nghệ thông tin sẽ quyết định|tích cực nhiều hơn tiêu cực", 51.0, 32.9, 36.5, 10.4, "Cách sử dụng CNTT quyết định tác động có lợi hay có hại"], ["đồng hồ thông minh", 10.5, 79.4, 77.0, 11.4, "Vận dụng: đồng hồ thông minh và bộ xử lí"], ["bộ xử lí biến mất|một ngày các bộ xử lí", 10.5, 66.5, 77.0, 12.8, "Luyện tập: một ngày các bộ xử lí biến mất"], ["tác động của công nghệ thông tin", 10.5, 47.7, 77.0, 8.9, "Hộp đúc kết: tác động của CNTT lên giáo dục và xã hội"]], "9": [["trường công lập|trường dân lập|học phí thấp", 12.5, 36.2, 76.5, 25.8, "Hội thoại Minh–An: chọn trường công lập hay dân lập"], ["hình 2.1|năm học 2001|nguyện vọng duy nhất|chưa tìm hiểu kĩ", 12.5, 69.5, 76.5, 21.3, "Hoạt động 1: Chọn trường và Hình 2.1 (năm học 2001–2002)"], ["vai trò của chất lượng thông tin|chất lượng thông tin trong giải quyết vấn đề", 12.5, 64.0, 76.5, 26.8, "1. Vai trò của chất lượng thông tin trong giải quyết vấn đề"]], "10": [["nguồn đáng tin cậy|sở giáo dục và đào tạo, ý kiến giáo viên", 10.5, 24.0, 37.0, 8.0, "Nguồn đáng tin cậy: Sở GD&ĐT, giáo viên, người thân"], ["vội vàng ra quyết định|chưa được kiểm chứng|chỉ đăng kí một nguyện vọng", 10.5, 7.4, 37.0, 24.6, "An quyết định vội trên thông tin chưa kiểm chứng"], ["kho thông tin khổng lồ|số lượng bản tin", 51.0, 15.1, 36.5, 17.6, "Internet là kho thông tin khổng lồ, chất lượng mới hữu ích"], ["key opinion leader|quảng cáo sản phẩm trên mạng|kol quảng cáo|tin một kol|người quảng cáo nổi tiếng|quảng cáo trước khi quyết định", 10.5, 40.3, 77.0, 15.2, "Hộp câu hỏi KOL: cân nhắc chất lượng thông tin quảng cáo"], ["mức độ đáp ứng|thông tin trở nên hữu ích", 10.5, 70.6, 37.0, 12.4, "Chất lượng thông tin là mức độ đáp ứng yêu cầu"], ["các tiêu chí như tính mới|hình 2.2", 10.5, 82.5, 37.0, 8.0, "Bốn tiêu chí đánh giá chất lượng thông tin (Hình 2.2)"], ["tính mới|tính cập nhật|lỗi thời", 51.0, 70.6, 36.5, 9.4, "Tính mới (tính cập nhật) của thông tin"], ["tính chính xác|sai điểm tuyển sinh|có cách xác minh", 51.0, 80.5, 36.5, 10.0, "Tính chính xác, đúng đắn của thông tin"], ["thông tin là cơ sở để đưa ra các quyết định|quan tâm đến chất lượng thông tin", 10.5, 32.6, 77.0, 6.8, "Hộp đúc kết: quan tâm chất lượng thông tin khi quyết định"]], "11": [["tính đầy đủ|bao quát nhiều khía cạnh|nhìn tổng thể|thiếu chi tiết về học phí", 12.5, 13.5, 37.0, 12.4, "Tính đầy đủ của thông tin"], ["tính sử dụng được|tính liên quan, phù hợp|du học nước ngoài", 12.5, 26.0, 37.0, 14.1, "Tính sử dụng được (liên quan, phù hợp) của thông tin"], ["hình 2.2|sơ đồ chất lượng thông tin", 52.5, 9.6, 36.5, 30.4, "Hình 2.2: Sơ đồ chất lượng thông tin (4 tính chất)"], ["không để ý đến thời gian đăng kí|thời gian đăng kí nguyện vọng|mốc thời gian đăng kí|thông tin có thể đã lỗi thời", 12.5, 51.1, 76.5, 9.1, "Câu hỏi: An không để ý thời gian đăng kí nguyện vọng"], ["nông trại|số điện thoại trên trang web|đầu số đã thay đổi", 12.5, 63.1, 76.5, 15.4, "Luyện tập: số điện thoại nông trại chưa cập nhật"], ["máy tính điện tử kĩ thuật số đầu tiên", 12.5, 78.9, 76.5, 8.0, "Vận dụng: máy tính điện tử kĩ thuật số đầu tiên"], ["chất lượng thông tin được đánh giá qua|bốn tính chất|4 tính chất", 12.5, 41.0, 76.5, 8.5, "Hộp đúc kết: đánh giá chất lượng thông tin qua 4 tính chất"]], "12": [["mục đích: tìm thông tin về các trường thpt|nguyện vọng đăng kí", 10.5, 56.9, 77.0, 8.5, "a) Mục đích tìm kiếm: chọn nguyện vọng trường THPT"], ["điểm chuẩn và chỉ tiêu tuyển sinh|tỉ lệ học sinh tốt nghiệp|khoảng cách từ nhà đến trường|hoạt động ngoại khoá", 10.5, 65.6, 77.0, 11.7, "Yêu cầu tìm kiếm cụ thể về trường THPT"], ["máy tìm kiếm và các từ khoá|olympic tin học 2023", 10.5, 77.7, 77.0, 5.8, "b) Dùng máy tìm kiếm và từ khoá (Hình 3.1)"], ["lưu trữ tóm tắt|địa chỉ trang web) của thông tin|lưu lại nội dung tóm tắt|tóm tắt và địa chỉ trang web được lưu|đánh giá ở bước tiếp theo", 10.5, 83.6, 77.0, 4.1, "Lưu trữ tóm tắt thông tin tìm được vào tệp"], ["tìm kiếm theo mục đích, yêu cầu|nhiệm vụ 1", 10.5, 41.2, 77.0, 46.5, "Nhiệm vụ 1: Tìm kiếm theo mục đích, yêu cầu"]], "13": [["công cụ hội thoại thông minh|khoanh vùng phạm vi tìm kiếm|trí tuệ nhân tạo", 12.5, 9.2, 76.5, 7.4, "Công cụ hội thoại thông minh khoanh vùng tìm kiếm"], ["hình 3.1|79 giải học sinh giỏi", 12.5, 17.7, 76.5, 11.4, "Hình 3.1: Kết quả tìm kiếm từ khoá Olympic Tin học 2023"], ["hình 3.2|gần vĩnh tường|lê xoay|nguyễn viết xuân", 12.5, 30.6, 76.5, 23.1, "Hình 3.2: Hội thoại thông minh liệt kê trường gần Vĩnh Tường"], ["thẩm quyền để đảm bảo tính tin cậy|độ tin cậy thông tin trên internet", 12.5, 54.7, 76.5, 11.5, "Xem xét thẩm quyền của nguồn để đảm bảo tin cậy"], ["edu.vn|vinhphuc.edu.vn|tuyển sinh vào lớp 10 cần tìm|hình 3.3", 12.5, 67.0, 76.5, 17.0, "Thông tin tuyển sinh lớp 10 trên website Sở GD&ĐT (edu.vn, Hình 3.3)"], ["website của nhà trường|đối chiếu, kiểm chứng trước khi sử dụng", 12.5, 84.5, 76.5, 7.0, "Ngoại khoá xem website trường; đối chiếu, kiểm chứng thông tin"], ["nguồn thông tin cần được xem xét|tìm thông tin từ nhiều nguồn", 12.5, 54.7, 76.5, 36.8, "Tìm từ nhiều nguồn, xét thẩm quyền và kiểm chứng"]], "14": [["kiểm tra ngày đăng bài|ngày cuối cùng được đề cập|cập nhật gần nhất|kiểm tra ngày đăng để xét", 10.5, 25.5, 77.0, 5.6, "Kiểm tra tính mới: ngày đăng bài, ngày cuối đề cập"], ["đối chiếu thông tin từ những nguồn khác nhau|đánh giá tiêu cực về một trường|kiểm tra tính chính xác bằng đối chiếu", 10.5, 31.3, 77.0, 5.6, "Kiểm tra tính chính xác: đối chiếu nhiều nguồn"], ["bức tranh tổng thể|thiếu bất kì thông tin nào như điểm chuẩn", 10.5, 37.1, 77.0, 7.0, "Kiểm tra tính đầy đủ: bức tranh tổng thể về trường"], ["tiêu đề và nội dung bài viết|thu hút sự chú ý của người xem|thông tin chỉ thu hút chú ý|không liên quan mục đích tìm kiếm thì thiếu", 10.5, 44.5, 77.0, 5.7, "Kiểm tra tính sử dụng được qua tiêu đề, nội dung"], ["sắp xếp các trường được chọn|danh sách ưu tiên|tính khả thi", 10.5, 52.8, 77.0, 8.1, "b) Lựa chọn và sắp xếp thứ tự ưu tiên các trường"], ["môn học được dạy ở bậc thpt|dự kiến chọn các môn học", 10.5, 67.1, 77.0, 5.3, "Luyện tập: tìm thông tin môn học bậc THPT"], ["chọn môi trường học tập|bài trình chiếu chủ đề", 10.5, 77.9, 77.0, 4.2, "Vận dụng: trình chiếu Chọn môi trường học tập"], ["đánh giá thông tin|quyết định dựa trên chất lượng thông tin", 10.5, 20.5, 77.0, 29.7, "a) Đánh giá thông tin theo 4 tiêu chí"]], "15": [["quyền riêng tư dễ bị ảnh hưởng|dữ liệu tài khoản ngân hàng bị đánh cắp|ô nhiễm do rác thải|giao dịch trong thương mại tăng nhanh", 12.5, 59.0, 76.5, 18.1, "Hoạt động 1: Mặt trái của công nghệ kĩ thuật số (A–D)"], ["nghiện internet, ít giao tiếp, mất ngủ|sức khoẻ thể chất và tinh thần như gây nghiện", 51.5, 79.4, 37.5, 11.4, "Tác động tiêu cực đến sức khoẻ: nghiện Internet, mất ngủ"], ["hầu hết thông tin đều ở dạng số|đời sống xã hội thay đổi toàn diện", 12.5, 43.6, 76.5, 11.9, "Mở đầu: thời đại kĩ thuật số, tác động tích cực và tiêu cực"], ["tác động tiêu cực của công nghệ kĩ thuật số", 12.5, 77.6, 76.5, 13.2, "1. Một số tác động tiêu cực của công nghệ kĩ thuật số"]], "16": [["quyền riêng tư như: thông tin cá nhân có thể bị rò rỉ|dữ liệu số bị đánh cắp dễ dàng", 10.5, 9.4, 37.0, 7.3, "Quyền riêng tư: thông tin cá nhân bị rò rỉ, đánh cắp"], ["tệ nạn trên mạng|lừa đảo, tổ chức đánh bạc trực tuyến|nguy cơ thất nghiệp|người già, người khuyết tật", 10.5, 16.9, 37.0, 23.4, "Tệ nạn mạng, thất nghiệp, người yếu thế tụt hậu"], ["rác thải điện tử|thiết bị số nhanh chóng trở nên lỗi thời", 10.5, 40.3, 37.0, 7.5, "Thiết bị số lỗi thời tạo rác thải điện tử nguy hại"], ["chơi game quá nhiều|gây nghiện; không được chơi sẽ", 10.5, 47.5, 37.0, 7.6, "Ví dụ: chơi game quá nhiều gây nghiện"], ["quá lệ thuộc vào công nghệ|nhờ trí tuệ nhân tạo làm bài tập", 51.0, 9.4, 36.5, 7.5, "Ví dụ: lệ thuộc công nghệ, nhờ AI làm bài tập"], ["ẩn danh hay mạo danh|trò chuyện trực tuyến với đối tượng|đối tượng ẩn danh, mạo danh có thể dụ|giao tiếp trên mạng với đối tượng ẩn danh", 51.0, 16.9, 36.5, 7.4, "Ví dụ: trò chuyện với đối tượng ẩn danh, mạo danh"], ["thông tin số có thể bị đánh cắp, gây thiệt hại|lộ thông tin tài khoản ngân hàng", 51.0, 24.3, 36.5, 6.6, "Ví dụ: thông tin số bị đánh cắp, mất tiền ngân hàng"], ["giả danh liên hệ để lừa cha mẹ|số điện thoại, địa chỉ nhà của học sinh", 51.0, 30.9, 36.5, 9.0, "Ví dụ: đánh cắp thông tin học sinh, giả danh lừa cha mẹ"], ["hình 4.1", 51.0, 39.6, 36.5, 13.8, "Hình 4.1: Thông tin số có thể bị đánh cắp"], ["phương án nào sau đây không phải|soạn thảo văn bản để làm báo cáo|vừa ăn vừa xem video", 10.5, 63.9, 77.0, 26.2, "Hộp câu hỏi: tác động tiêu cực đến con người và xã hội"], ["tác động tiêu cực lên đời sống con người và xã hội|ngoài các tác động tích cực", 10.5, 56.1, 77.0, 5.6, "Hộp đúc kết: tác động tiêu cực của công nghệ kĩ thuật số"]], "17": [["tải về một hình ảnh trên internet khi chưa có sự cho phép|ngôn ngữ phản cảm|bôi nhọ, xúc phạm", 12.5, 12.5, 76.5, 21.4, "Hoạt động 2: Sử dụng dịch vụ Internet đúng luật (A–D)"], ["viết bài, đăng tin tức hoặc chia sẻ bài đăng sai sự thật", 12.5, 65.9, 37.0, 7.6, "Hành vi: viết, đăng, chia sẻ nội dung sai sự thật"], ["làm lộ thông tin của cá nhân hay tổ chức|uy tín và danh dự|làm lộ thông tin cá nhân của người khác|ảnh hưởng đến uy tín, danh dự", 12.5, 73.5, 37.0, 8.9, "Hành vi: làm lộ thông tin cá nhân, tổ chức"], ["thư rác|tin nhắn rác|hành vi quấy nhiễu", 51.5, 37.1, 37.5, 10.4, "Hành vi: gửi thư rác, tin nhắn rác thành quấy nhiễu"], ["sử dụng dữ liệu của người khác không xin phép|phần mềm không có bản quyền", 51.5, 47.8, 37.5, 10.8, "Hành vi: dùng dữ liệu, phần mềm không bản quyền"], ["lời nói xúc phạm|bình luận đả kích|kêu gọi tẩy chay|hạ nhục người khác", 51.5, 58.8, 37.5, 7.4, "Hành vi: xúc phạm, đả kích, bắt nạt qua mạng"], ["giả mạo ngân hàng|trúng thưởng, từ thiện|lừa đảo chiếm tài khoản|tống tiền|giả danh ngân hàng|liên kết trúng thưởng", 51.5, 66.2, 37.5, 11.0, "Hành vi: giả mạo, lừa đảo chiếm tài khoản, tài sản"], ["ứng xử thiếu văn hoá|tranh luận thiếu văn hoá|từ ngữ phản cảm", 51.5, 77.2, 37.5, 7.3, "Hành vi: ứng xử thiếu văn hoá trên diễn đàn, mạng xã hội"], ["hành vi vi phạm pháp luật, trái đạo đức, thiếu văn hoá khi hoạt động", 12.5, 34.9, 76.5, 51.6, "a) Hành vi vi phạm pháp luật, trái đạo đức, thiếu văn hoá"]], "18": [["hình 4.2|tám hành vi|8 hành vi", 10.5, 10.3, 77.0, 25.6, "Hình 4.2: Một số hành vi vi phạm trong môi trường số (8 ô)"], ["luật công nghệ thông tin số 67/2006|năm 2006, quốc hội ban hành|năm 2006 luật này|luật công nghệ thông tin được quốc hội ban hành", 10.5, 49.9, 37.0, 10.7, "Luật Công nghệ thông tin số 67/2006/QH11 (2006)"], ["nghị định số 72/2013|năm 2013, chính phủ ban hành", 10.5, 60.6, 37.0, 17.7, "Nghị định số 72/2013/NĐ-CP về dịch vụ Internet (2013)"], ["luật an ninh mạng|năm 2018, quốc hội ban hành", 10.5, 78.5, 37.0, 12.4, "Luật An ninh mạng (2018)"], ["an ninh quốc gia, trật tự, an toàn xã hội|tiếp tay cho kẻ xấu", 51.0, 50.2, 36.5, 12.4, "Hành vi cần tránh: vi phạm an ninh quốc gia, trật tự xã hội"], ["quyền nhân thân, uy tín|đăng hình ảnh, địa chỉ nhà, biển số xe", 51.0, 62.8, 36.5, 12.4, "Hành vi cần tránh: vi phạm quyền nhân thân, uy tín"], ["sở hữu trí tuệ, sở hữu tài sản, đánh bạc|đoạn văn, bài thơ, bức ảnh|quyền sở hữu trí tuệ|tuỳ tiện chia sẻ đoạn văn", 51.0, 75.4, 36.5, 14.0, "Hành vi cần tránh: sở hữu trí tuệ, tài sản, đánh bạc"], ["sử dụng dịch vụ internet đúng luật|hành vi cần tránh", 10.5, 36.5, 77.0, 54.4, "b) Sử dụng dịch vụ Internet đúng luật, hành vi cần tránh"]], "19": [["phát tán virus|liên kết lừa đảo nhận thưởng|bảo đảm an toàn thông tin trên không gian mạng", 12.5, 9.1, 37.0, 9.2, "Hành vi cần tránh: phát tán virus qua liên kết lừa đảo"], ["quảng cáo vũ khí|buôn bán động vật quý hiếm|thuần phong, mĩ tục", 12.5, 18.4, 37.0, 11.5, "Hành vi cần tránh: quảng cáo trái pháp luật, thuần phong mĩ tục"], ["xuyên tạc lịch sử|phủ nhận thành tựu cách mạng|phân biệt đối xử về tôn giáo", 51.5, 14.9, 37.5, 9.1, "Hành vi cần tránh: xuyên tạc lịch sử, phân biệt đối xử"], ["liên kết lạ|chia sẻ liên kết này cho 5 bạn|chiếc ba lô", 12.5, 49.2, 76.5, 7.2, "Câu hỏi: liên kết lạ hứa tặng ba lô, có nên làm theo"], ["không vi phạm pháp luật, trái đạo đức, thiếu văn hoá?|gây mâu thuẫn vùng miền|chia sẻ thông tin về lớp học ngôn ngữ lập trình", 12.5, 37.1, 76.5, 12.1, "Câu hỏi: hành vi nào không vi phạm trong môi trường số"], ["tránh được các tác động tiêu cực|không sử dụng thiết bị số trong thời gian dài|luyện tập thể dục thể thao", 12.5, 59.4, 76.5, 21.4, "Luyện tập: cách tránh tác động tiêu cực của công nghệ số"], ["hành vi bị cấm trong luật công nghệ thông tin|hai văn bản này giống và khác nhau", 12.5, 82.6, 76.5, 7.8, "Vận dụng: hành vi bị cấm trong Luật CNTT và Nghị định 72"], ["sử dụng không gian mạng có trách nhiệm|ứng xử lành mạnh, có văn hoá|cảnh giác với các giao tiếp trên mạng", 12.5, 24.8, 76.5, 10.9, "Hộp đúc kết: dùng Internet có trách nhiệm, có văn hoá"]], "20": [["pha màu|màu cánh sen|xỉn đục|tiết kiệm được thời gian và màu vẽ", 10.5, 46.3, 77.0, 18.3, "Hoạt động 1: Pha màu bằng phần mềm mô phỏng"], ["mixing colors simulator|trycolors.com|thay đổi tỉ lệ của các màu đã cho", 10.5, 64.7, 37.0, 14.5, "Tìm phần mềm pha màu: mixing colors simulator, trycolors.com"], ["tiết kiệm vật liệu, thời gian|hệ thống màu khác nhau|tập pha màu hiệu quả", 10.5, 79.3, 37.0, 10.7, "Tạo màu mới dễ dàng, tiết kiệm vật liệu và thời gian"], ["hình 5.1|trycolour.com", 53.0, 74.5, 36.0, 16.4, "Hình 5.1: Phần mềm mô phỏng pha màu"], ["phần mềm mô phỏng pha màu|1. phần mềm mô phỏng", 10.5, 43.3, 77.0, 21.3, "1. Phần mềm mô phỏng (pha màu)"]], "21": [["quan sát và hình dung|không thể trải nghiệm trong thực tế|phương tiện giúp em", 12.5, 9.2, 37.0, 8.4, "Định nghĩa phần mềm mô phỏng"], ["crocodile physics|phet.colorado.edu|thí nghiệm vật lí", 12.5, 17.6, 37.0, 5.4, "Mô phỏng thí nghiệm vật lí: Crocodile Physics, PhET"], ["crocodile chemistry|chemlab|thí nghiệm hoá học", 12.5, 23.0, 37.0, 3.2, "Mô phỏng thí nghiệm hoá học: Crocodile Chemistry, ChemLab"], ["geogebra|cabri|geometer's sketchpad|vẽ các hình hình học", 12.5, 26.2, 37.0, 9.4, "Mô phỏng hình học: GeoGebra, Cabri, Geometer's Sketchpad"], ["flowgorithm|chạy thử thuật toán dạng sơ đồ khối", 51.5, 9.3, 37.5, 5.6, "Flowgorithm: chạy thử thuật toán dạng sơ đồ khối"], ["chuyển động và tương tác giữa các phân tử|physics.weber.edu", 51.5, 19.3, 37.5, 6.7, "Mô phỏng chuyển động, tương tác giữa các phân tử"], ["tắc nghẽn giao thông|traffic-simulation.de|giải pháp giao thông", 51.5, 26.0, 37.5, 9.6, "Mô phỏng giao thông giảm tắc nghẽn"], ["hình 5.2|lắp ráp mạch điện đơn giản|linh kiện để lắp mạch|công tắc được bật", 12.5, 36.6, 76.5, 19.0, "Hình 5.2: Thí nghiệm ảo lắp ráp mạch điện trên PhET"], ["phần mềm mô phỏng là|thể hiện trực quan sự vận động", 12.5, 56.4, 76.5, 5.1, "Hộp đúc kết: phần mềm mô phỏng thể hiện trực quan, tương tác"]], "22": [["hệ màu|rgb|cmyk|ryb|đỏ, lục, lam", 10.5, 9.2, 37.0, 5.7, "Các hệ màu cơ bản RGB, CMYK, RYB"], ["lợi ích của phần mềm mô phỏng", 10.5, 32.8, 77.0, 5.5, "Hộp đúc kết: lợi ích của phần mềm mô phỏng"], ["chi phí thấp|làm quen, tìm hiểu, nghiên cứu hoạt động của một đối tượng", 10.5, 19.2, 37.0, 5.6, "Lợi ích: nghiên cứu đối tượng với chi phí thấp"], ["trực quan, sinh động bằng cách tương tác|nội dung lí thuyết", 10.5, 25.0, 37.0, 7.0, "Lợi ích: học lí thuyết trực quan, sinh động, tương tác"], ["tạo ra nhiều tình huống để luyện tập|nghiên cứu đối tượng một cách đầy đủ hơn", 51.0, 9.3, 36.5, 5.3, "Lợi ích: tạo nhiều tình huống luyện tập, nghiên cứu"], ["hạn chế những tình huống có thể làm hỏng thiết bị|gây nguy hiểm cho con người|hoá chất độc hoặc mạch điện nguy hiểm|gây nguy hiểm cho người làm thí nghiệm|hạn chế nguy hiểm cho con người", 51.0, 15.1, 36.5, 5.6, "Lợi ích: hạn chế hỏng thiết bị, nguy hiểm cho người"], ["chất lượng cao và không vi phạm bản quyền|các phần mềm mô phỏng có chất lượng khác nhau", 51.0, 20.9, 36.5, 7.3, "Lưu ý: dùng phần mềm mô phỏng chất lượng cao, không vi phạm bản quyền"], ["cyan + yellow|cyan + magenta|magenta + yellow|hệ màu cmyk|hình 5.3", 10.5, 62.2, 77.0, 27.4, "Vận dụng: pha màu hệ CMYK (Hình 5.3)"]], "23": [["sử dụng phần mềm mô phỏng quá trình năng lượng|kể tên một số dạng năng lượng", 12.5, 38.8, 76.5, 13.8, "Nhiệm vụ 1: Chuyển hoá năng lượng, yêu cầu"], ["khởi động trình duyệt web|phet.colorado.edu/ vào thanh địa chỉ|chọn ngôn ngữ hiển thị là tiếng việt", 12.5, 55.1, 76.5, 4.9, "Mở PhET, chọn ngôn ngữ tiếng Việt (Hình 6.1)"], ["chọn mục các mô phỏng|chọn hoá học", 12.5, 60.1, 76.5, 4.5, "Chọn CÁC MÔ PHỎNG, chọn Hoá học (Hình 6.2)"], ["các dạng và sự chuyển hoá năng lượng|nháy chuột vào nút play", 12.5, 64.9, 76.5, 3.9, "Chọn nội dung chuyển hoá năng lượng, nháy nút play (Hình 6.3)"], ["hình 6.1|hình 6.2|hình 6.3", 12.5, 69.7, 76.5, 16.7, "Hình 6.1–6.3: chọn ngôn ngữ, lĩnh vực, nội dung mô phỏng"], ["truy cập trực tiếp mô phỏng|energy-forms-and-changes", 12.5, 86.9, 76.5, 3.9, "Lưu ý: link trực tiếp mô phỏng chuyển hoá năng lượng"], ["chuyển hoá năng lượng|nhiệm vụ 1. chuyển hoá", 12.5, 52.8, 76.5, 33.6, "Hướng dẫn mở mô phỏng chuyển hoá năng lượng"]], "24": [["thay đổi nguồn năng lượng|người đạp xe, ánh sáng mặt trời, vòi nước chảy, ấm nước sôi", 10.5, 17.6, 77.0, 3.8, "Thay đổi nguồn năng lượng trong mô phỏng"], ["thiết bị chuyển hoá năng lượng thành điện năng|pin mặt trời và máy phát điện|pin mặt trời chuyển hoá thành điện năng|thay nguồn người đạp xe bằng ánh sáng mặt trời", 10.5, 21.4, 77.0, 4.9, "Thiết bị chuyển hoá thành điện năng: pin mặt trời, máy phát điện"], ["thiết bị tiêu thụ điện|bếp điện, bóng đèn sợi đốt, bóng đèn compact, quạt điện", 10.5, 26.5, 77.0, 2.1, "Thiết bị tiêu thụ điện: bếp, bóng đèn, quạt điện"], ["dạng năng lượng nào|tình huống năng lượng được chuyển hoá|kiến thức thu nhận được", 10.5, 28.6, 77.0, 5.1, "c) Nêu kiến thức thu nhận được về chuyển hoá năng lượng"], ["hình 6.4|cơ, điện, nhiệt, quang, hoá", 10.5, 34.7, 77.0, 20.5, "Hình 6.4: Mô phỏng các dạng và sự chuyển hoá năng lượng"], ["bộ lắp ráp mạch điện: dc|phòng thí nghiệm ảo|chọn vật lý", 10.5, 73.0, 77.0, 6.3, "Truy cập Bộ lắp ráp mạch điện DC – Phòng thí nghiệm ảo"], ["kéo các biểu tượng pin, đèn tròn, ampe kế, công tắc và dây nối|vẽ mạch điện", 10.5, 79.8, 77.0, 5.2, "b) Vẽ mạch điện: kéo Pin, Đèn, Ampe kế, Công tắc, Dây nối"], ["ampe kế cần mắc nối tiếp|không mắc trực tiếp vào hai cực của nguồn điện|ampe kế phải nằm trên cùng đường đi|mắc nối tiếp hay mắc song song|không mắc trực tiếp vào hai cực nguồn", 10.5, 85.0, 77.0, 6.0, "Lưu ý: Ampe kế mắc nối tiếp, không mắc trực tiếp vào nguồn"], ["nhiệm vụ 2. đo cường độ dòng điện|đo cường độ dòng điện đi qua một điện trở", 10.5, 55.0, 77.0, 36.0, "Nhiệm vụ 2: Đo cường độ dòng điện"]], "25": [["hình 6.5|lắp ampe kế đúng cách|sự cố có thể xảy ra khi lắp ampe kế", 12.5, 7.9, 76.5, 20.7, "Hình 6.5: Lắp Ampe kế đúng cách, không để xảy ra sự cố"], ["thiết bị đó được nối song song hay nối tiếp|giải pháp đo cường độ dòng điện", 12.5, 29.1, 76.5, 11.3, "c) Trình bày giải pháp đo cường độ dòng điện"], ["công cụ đo và tính toán trong phần mềm mô phỏng hình học|ngôi sao có năm cánh cách đều nhau", 12.5, 41.6, 76.5, 9.8, "Nhiệm vụ 3: Tỉ lệ vàng trong ngôi sao năm cánh, yêu cầu"], ["tylevang.gsp|ctrl + o|file/open|geometer's sketchpad để minh hoạ", 12.5, 51.6, 76.5, 12.0, "Mở tệp TyLeVang.gsp trong Geometer's Sketchpad"], ["di chuyển ngôi sao|kéo thả điểm p hoặc điểm q|độ dài đoạn thẳng pq", 12.5, 64.3, 76.5, 5.8, "Di chuyển ngôi sao, kéo điểm P/Q đổi kích thước"], ["hình 6.6|m ab = 2.52|2.52 cm|1.56 cm|4.07 cm|6.59 cm", 12.5, 71.6, 76.5, 19.4, "Hình 6.6: Đo độ dài các đoạn thẳng của ngôi sao năm cánh"], ["tỉ lệ vàng trong ngôi sao|nhiệm vụ 3", 12.5, 41.6, 76.5, 49.4, "Nhiệm vụ 3: Tỉ lệ vàng trong ngôi sao năm cánh"]], "26": [["measure/length|công cụ chọn đối tượng|đo độ dài đoạn ab", 10.5, 8.1, 37.0, 11.8, "b) Đo độ dài bằng Measure/Length"], ["alt + =|number/calculate|measure/calculate|công cụ tính", 10.5, 20.1, 37.0, 13.6, "c) Tính tỉ lệ bằng công cụ Calculate (Alt + =)"], ["hình 6.7|1.61803|new calculation", 50.5, 9.8, 37.0, 21.9, "Hình 6.7: Tính tỉ lệ các đoạn thẳng (1.61803)"], ["tỉ lệ giữa chúng không thay đổi|xấp xỉ 1,62|1,618034", 10.5, 40.1, 77.0, 8.1, "Tỉ lệ các đoạn thẳng không đổi, xấp xỉ 1,62"], ["hình chữ nhật tỉ lệ vàng|cắt bỏ một hình vuông", 10.5, 48.7, 77.0, 7.3, "Hình chữ nhật tỉ lệ vàng"], ["hình 6.8", 10.5, 57.4, 77.0, 14.8, "Hình 6.8: Ngôi sao năm cánh và hình chữ nhật tỉ lệ vàng"], ["đo điện áp giữa hai đầu một điện trở|vôn kế", 10.5, 76.7, 77.0, 5.8, "Luyện tập: giải pháp đo điện áp hai đầu điện trở"], ["quy luật phụ thuộc lẫn nhau giữa điện trở, cường độ dòng điện|thay đổi trị số các linh kiện", 10.5, 82.5, 77.0, 8.0, "Vận dụng: khám phá quan hệ điện trở, cường độ, điện áp"], ["khám phá tri thức|tỉ lệ vàng", 10.5, 33.9, 77.0, 38.3, "d) Khám phá tri thức: tỉ lệ vàng"]], "27": [["khả năng đính kèm văn bản|đính kèm văn bản, ảnh, video, trang tính|sau bài học này em sẽ", 12.5, 16.2, 76.5, 13.8, "Sau bài học: đính kèm văn bản, ảnh, video, trang tính vào sơ đồ tư duy"], ["triển lãm tin học|lược sử công cụ tính toán|sổ lưu niệm|clb tin học", 12.5, 31.8, 76.5, 30.3, "Dự án Triển lãm tin học, nội dung Lược sử công cụ tính toán"], ["hoạt động 1|sử dụng sơ đồ tư duy hoặc bài trình chiếu để chia sẻ thông tin", 12.5, 67.1, 76.5, 10.6, "Hoạt động 1: Dùng sơ đồ tư duy, bài trình chiếu chia sẻ thông tin"], ["trình bày trực tiếp|diễn giải bức tranh toàn cảnh|trực tiếp trả lời các câu hỏi", 51.5, 80.3, 37.5, 10.8, "Cách 1: Trình bày trực tiếp bằng sơ đồ tư duy, bài trình chiếu"], ["trình bày thông tin trong trao đổi và hợp tác", 12.5, 63.5, 76.5, 14.2, "1. Trình bày thông tin trong trao đổi và hợp tác"]], "28": [["các thành viên khác xem|không có điều kiện trình bày trực tiếp|trình bày trong một trang|đính kèm văn bản, hình ảnh, video, trang tính để trình bày chi tiết", 10.5, 9.3, 37.0, 19.3, "Cách 2: Chia sẻ để các thành viên khác xem"], ["chủ động cập nhật|chỉnh sửa theo thời gian phù hợp với mình", 10.5, 28.7, 37.0, 13.8, "Cách 3: Chia sẻ để thành viên chủ động cập nhật"], ["cộng tác theo thời gian thực|kênh hội thoại|cùng làm việc trực tuyến", 10.5, 42.9, 37.0, 7.4, "Cách 4: Chia sẻ để cộng tác theo thời gian thực"], ["sử dụng đúng công cụ trực quan|đơn giản và rõ ràng|sơ đồ dòng thời gian", 51.0, 25.8, 36.5, 12.3, "Sử dụng đúng công cụ trực quan: đơn giản, rõ ràng"], ["đảm bảo chất lượng dữ liệu|xem được từ khoảng cách xa|hình ảnh phải sắc nét", 51.0, 38.3, 36.5, 12.7, "Đảm bảo chất lượng dữ liệu: sắc nét, xem từ xa được"], ["bốn cách|4 cách|cách sử dụng bài trình chiếu và sơ đồ tư duy", 10.5, 52.7, 77.0, 21.9, "Hộp đúc kết: 4 cách dùng bài trình chiếu, sơ đồ tư duy"]], "29": [["đính kèm tệp văn bản, hình ảnh, video và trang tính|khi tạo sơ đồ tư duy bằng phần mềm|gắn kèm nhiều loại tệp|đính kèm những loại dữ liệu nào", 12.5, 8.9, 76.5, 15.8, "2. Khả năng đính kèm văn bản, ảnh, video, trang tính"], ["hình 7.1|pascaline|analytical engine|dự kiến thu chi|triển lãm tin học của nhóm", 12.5, 25.4, 76.5, 24.6, "Hình 7.1: Sơ đồ tư duy Triển lãm tin học, nhánh có đính kèm"], ["có thể đính kèm văn bản, hình ảnh, video, trang tính vào sơ đồ tư duy giúp", 12.5, 51.4, 76.5, 5.5, "Hộp đúc kết: đính kèm dữ liệu vào sơ đồ tư duy"], ["tính hợp lí và lợi ích của dữ liệu đính kèm|những cách mà nhóm các bạn an, minh và khoa sử dụng sơ đồ tư duy", 12.5, 65.7, 76.5, 14.1, "Luyện tập: lợi ích dữ liệu đính kèm, cách nhóm sử dụng sơ đồ"], ["tạo sơ đồ tư duy trình bày nội dung mà em muốn trưng bày|chia sẻ sơ đồ tư duy với các bạn cùng nhóm", 12.5, 79.9, 76.5, 11.4, "Vận dụng: tạo và chia sẻ sơ đồ tư duy Triển lãm tin học"], ["khả năng đính kèm", 12.5, 8.9, 76.5, 41.1, "2. Khả năng đính kèm vào sơ đồ tư duy (Hình 7.1)"]], "30": [["insert/attachment/attachment|chọn nhánh của sơ đồ tư duy cần đính kèm tệp", 10.5, 84.6, 77.0, 6.4, "b) Đính kèm tệp: Insert/Attachment/Attachment"], ["kinhphi.xlsx", 10.5, 48.9, 77.0, 2.4, "Tệp bảng tính KinhPhi.xlsx tính chi phí triển lãm"], ["pascaline.png", 10.5, 51.3, 77.0, 2.3, "Tệp hình ảnh Pascaline.png"], ["charlesbabbage.docx", 10.5, 53.6, 77.0, 2.4, "Tệp văn bản CharlesBabbage.docx tiểu sử Babbage"], ["đường liên kết đến video về nhà khoa học charles babbage", 10.5, 56.0, 77.0, 2.3, "Đường liên kết đến video về Charles Babbage"], ["hình 8.1|122,000|bảng tính chi phí|in ảnh màu kích thước 30 x 45", 10.5, 58.7, 77.0, 13.6, "Hình 8.1: Bảng tính chi phí Lược sử công cụ tính toán (tổng 122,000)"], ["mindmaple lite|luocsu.emm|tạo một sơ đồ tư duy mới với chủ đề chính", 10.5, 72.6, 77.0, 11.3, "a) Tạo sơ đồ tư duy bằng MindMaple Lite, lưu LuocSu.emm"], ["sơ đồ tư duy có đính kèm dữ liệu|nhiệm vụ 1: sử dụng phần mềm tạo sơ đồ tư duy", 10.5, 37.4, 77.0, 53.6, "Nhiệm vụ 1: Tạo sơ đồ tư duy có đính kèm dữ liệu"]], "31": [["hình 8.2|thanh công cụ mindmaple|manage attachments", 12.5, 9.3, 76.5, 14.2, "Hình 8.2: Đính kèm tệp vào sơ đồ tư duy"], ["biểu tượng tệp đính kèm xuất hiện ở nhánh", 12.5, 48.7, 76.5, 10.1, "Biểu tượng tệp đính kèm xuất hiện ở nhánh sơ đồ"], ["hình 8.3|hộp thoại mở tệp|chọn tệp cần chèn|nháy chuột chọn open", 12.5, 24.4, 76.5, 34.4, "Hình 8.3: Chọn tệp từ thư mục để chèn vào sơ đồ tư duy"], ["insert/hyperlink|ô link to:|đính kèm đường liên kết", 12.5, 59.6, 76.5, 6.3, "c) Đính kèm đường liên kết: Insert/Hyperlink, ô Link to:"], ["hình 8.4|youtube.com/watch|chèn đường liên kết đến video", 12.5, 66.3, 76.5, 23.0, "Hình 8.4: Chèn đường liên kết đến video trên Internet"], ["đính kèm tệp vào sơ đồ tư duy|đính kèm dữ liệu vào sơ đồ", 12.5, 9.3, 76.5, 82.6, "Đính kèm tệp và đường liên kết vào sơ đồ tư duy"]], "32": [["trình bày sơ đồ tư duy trước nhóm|trưởng nhóm trình bày|phân công công việc|thảo luận bổ sung nội dung", 10.5, 8.8, 77.0, 24.3, "Nhiệm vụ 2: Trình bày sơ đồ tư duy trước nhóm"], ["tạo bài trình chiếu chủ đề lược sử công cụ tính toán có sử dụng hình ảnh, sơ đồ, video hợp lí", 10.5, 34.4, 77.0, 14.4, "Nhiệm vụ 3: Tạo bài trình chiếu, yêu cầu"], ["trang tiêu đề|trang dàn ý|sơ đồ dòng thời gian về lược sử công cụ tính toán", 10.5, 48.9, 77.0, 10.4, "Hướng dẫn: trang tiêu đề, trang dàn ý, sơ đồ dòng thời gian"], ["hình 8.5|nội dung trang dàn ý|blaise pascal và máy tính cơ học đầu tiên", 10.5, 60.3, 77.0, 28.2, "Hình 8.5: Nội dung trang dàn ý bài trình chiếu"], ["tạo bài trình chiếu có sử dụng hình ảnh", 10.5, 34.4, 77.0, 54.1, "Nhiệm vụ 3: Tạo bài trình chiếu dùng hình ảnh, sơ đồ, video hợp lí"]], "33": [["hình 8.6|eniac|ibm 7090|ibm system/360|micral|iphone|1642|1833|1945|2007", 12.5, 9.3, 76.5, 29.7, "Hình 8.6: Sơ đồ dòng thời gian Lược sử công cụ tính toán"], ["chèn hình ảnh minh hoạ máy tính pascaline|trang chiếu để trình bày nội dung về blaise pascal|chèn hình ảnh pascaline vào trang chiếu|chèn ảnh pascaline vào trang về pascal", 12.5, 40.3, 76.5, 3.6, "Trang chiếu Blaise Pascal, chèn ảnh Pascaline"], ["insert video from this device|video minh hoạ đã chuẩn bị|charles babbage và máy tính đa năng", 12.5, 44.4, 76.5, 5.6, "Trang chiếu Charles Babbage, chèn video từ thiết bị"], ["luocsumaytinh|lưu bài trình chiếu với tên", 12.5, 50.2, 76.5, 2.0, "Lưu bài trình chiếu với tên LuocSuMayTinh"], ["rà soát nội dung bài trình chiếu|chỉnh sửa bài trình chiếu theo kết quả thảo luận", 12.5, 54.0, 76.5, 16.9, "Luyện tập: trình bày, rà soát, chỉnh sửa bài trình chiếu"], ["đặc điểm của máy tính từng thế hệ|công cụ trực quan một cách hợp lí|chia sẻ bài trình chiếu với các bạn khác", 12.5, 72.1, 76.5, 11.3, "Vận dụng: bổ sung đặc điểm máy tính từng thế hệ, chia sẻ"], ["sơ đồ dòng thời gian lược sử", 12.5, 9.3, 76.5, 29.7, "Hình 8.6: Sơ đồ dòng thời gian Lược sử công cụ tính toán"]], "34": [["dự án quản lí tài chính gia đình|xây dựng cấu trúc của bảng tính|hoàn thành một dự án nhỏ", 10.5, 32.3, 77.0, 20.1, "Mở đầu: dự án Quản lí tài chính gia đình"], ["tài chính gia đình gồm những khoản mục gì|cấu trúc một bảng tính điện tử quản lí tài chính", 10.5, 56.2, 77.0, 12.0, "Hoạt động 1: Xây dựng cấu trúc bảng tính"], ["xử lí dữ liệu tự động|kiểm soát tình hình chi tiêu|điều chỉnh chi tiêu sao cho phù hợp", 10.5, 74.6, 37.0, 16.2, "Ưu điểm bảng tính: xử lí tự động, kiểm soát chi tiêu"], ["phân thành hai loại là thu và chi|khoản mục thu, chi|hình 9a.1", 51.0, 71.5, 36.5, 19.2, "Khoản mục tài chính phân thành Thu và Chi (Hình 9a.1)"], ["công cụ xác thực dữ liệu|quản lí tài chính gia đình", 10.5, 68.3, 77.0, 22.5, "a) Sử dụng bảng tính để quản lí tài chính gia đình"]], "35": [["danh sách các khoản chi được lưu ở cột f|chỉ cần chọn trong danh sách đã có|dữ liệu ở cột b", 12.5, 9.3, 37.0, 21.5, "Danh sách khoản chi ở cột F, cột B chọn trong danh sách"], ["hình 9a.1|khoản thu|lương, thưởng, làm thêm|khoản chi", 53.0, 9.7, 36.0, 21.5, "Hình 9a.1: Khoản mục thu, chi gia đình"], ["hình 9a.2|trang tính ghi thông tin chi tiêu|danh sách thả xuống", 12.5, 32.3, 76.5, 21.6, "Hình 9a.2: Trang tính Chi tiêu, cột B lấy từ cột F"], ["hạn chế loại dữ liệu hoặc giá trị của dữ liệu khi nhập vào ô tính", 12.5, 54.7, 76.5, 5.9, "Định nghĩa công cụ xác thực dữ liệu (Data Validation)"], ["hình 9a.3|số tiền (nghìn đồng) phải là dữ liệu kiểu số|giá trị lớn hơn 0", 12.5, 61.6, 76.5, 24.7, "Hình 9a.3: Cột Số tiền là kiểu số, giá trị lớn hơn 0"], ["công cụ xác thực dữ liệu (data validation)|data validation là", 12.5, 54.7, 76.5, 31.6, "Công cụ xác thực dữ liệu (Data Validation)"]], "36": [["nhóm lệnh data tools của dải lệnh data|tại ô allow trong thẻ settings|nhóm công cụ dữ liệu của dải lệnh data|chọn lệnh data validation trong nhóm lệnh", 10.5, 9.2, 77.0, 7.5, "Mở Data Validation trong Data Tools, ô Allow thẻ Settings"], ["hình 9a.4|nút lệnh data validation trong nhóm lệnh data tools", 10.5, 17.1, 77.0, 18.1, "Hình 9a.4: Nút lệnh Data Validation trong Data Tools"], ["hình 9a.5|ignore blank|in-cell dropdown|lựa chọn kiểu dữ liệu hoặc giá trị dữ liệu", 10.5, 36.5, 77.0, 23.1, "Hình 9a.5: Lựa chọn kiểu dữ liệu, giá trị dữ liệu (Allow)"], ["whole number|decimal|text length|custom|any value|bảng 9a.1|kiểu dữ liệu list|dữ liệu ngày tháng|kiểu date|kiểu time", 10.5, 60.6, 77.0, 21.8, "Bảng 9a.1: Các kiểu dữ liệu, giá trị dữ liệu cho phép"], ["hạn chế kiểu dữ liệu hoặc giá trị dữ liệu nhập vào ô tính, giúp cho việc nhập dữ liệu được chính xác", 10.5, 83.0, 77.0, 6.6, "Hộp đúc kết: công cụ xác thực dữ liệu giúp nhập chính xác"], ["các kiểu dữ liệu hoặc giá trị dữ liệu cho phép", 10.5, 60.6, 77.0, 21.8, "Bảng 9a.1: Các kiểu dữ liệu, giá trị dữ liệu cho phép"]], "37": [["trang tính thu nhập trong hình 9a.6|hình 9a.6|dữ liệu ở cột b cần được thiết lập", 12.5, 8.9, 76.5, 21.9, "Câu hỏi và Hình 9a.6: trang tính Thu nhập, cột B"], ["nhiệm vụ 1: tạo bảng tính có trang tính chi tiêu|microsoft excel phiên bản 2016", 12.5, 34.1, 76.5, 14.2, "Nhiệm vụ 1: tạo trang tính Chi tiêu (Excel 2016)"], ["đặt tên cho trang tính hiện hành là chi tiêu|nhập dữ liệu khoản chi (cột f)", 12.5, 48.5, 76.5, 7.0, "a) Tạo trang tính Chi tiêu, nhập khoản chi cột F"], ["hình 9a.7|trang tính lưu các khoản chi", 12.5, 55.6, 76.5, 20.7, "Hình 9a.7: Trang tính lưu các khoản chi"], ["b3 đến b10|chọn các ô của cột b|thuộc danh sách cho trước ở cột f|ở ô source của thẻ settings|source trỏ tới đúng vùng|danh sách khoản thu ở cột f|b3:b10|chọn khoản chi từ danh sách|chọn khoản thu từ danh sách", 12.5, 77.2, 76.5, 13.3, "b) Chọn ô B3:B10, mở Data Validation cho danh sách cột F"], ["sử dụng công cụ xác thực dữ liệu thuộc danh sách cho trước", 12.5, 77.2, 76.5, 13.3, "b) Xác thực dữ liệu thuộc danh sách cho trước"]], "38": [["chọn giá trị là list|dữ liệu nhập vào cột khoản chi cần thuộc danh sách cho trước", 10.5, 9.4, 77.0, 6.2, "Allow: chọn List cho cột Khoản chi"], ["source: là vùng dữ liệu chứa danh sách|f2:f10|địa chỉ của vùng được đưa vào ô source", 10.5, 15.6, 77.0, 5.4, "Source: vùng danh sách khoản chi F2:F10"], ["hình 9a.8|=$f$2:$f$10|chọn vùng dữ liệu chứa danh sách các khoản chi", 10.5, 22.1, 77.0, 28.2, "Hình 9a.8: Chọn vùng danh sách khoản chi, Source =$F$2:$F$10"], ["taichinhgiadinh.xlsx|lưu tệp bảng tính với tên|dữ liệu cột b được lấy từ danh sách thả xuống|mũi tên thả xuống hiện trong ô|in-cell dropdown", 10.5, 51.2, 77.0, 6.3, "Nhập dữ liệu cột B từ danh sách thả xuống, lưu TaiChinhGiaDinh.xlsx"], ["nhiệm vụ 2|chỉ chấp nhận kiểu số lớn hơn 0|hiển thị trên màn hình khi nhập dữ liệu", 10.5, 57.8, 77.0, 8.1, "Nhiệm vụ 2: xác thực cột Số tiền kiểu số lớn hơn 0"], ["d3:d10|chọn vùng sẽ nhập liệu của cột số tiền|chọn trang tính chi tiêu", 10.5, 66.3, 37.0, 15.8, "Hướng dẫn: chọn vùng D3:D10 cột Số tiền, mở Data Validation"], ["hình 9a.9|whole number, data = greater than|minimum = 0|greater than, minimum", 51.0, 66.0, 36.5, 24.9, "Hình 9a.9: Whole number, greater than, Minimum 0"], ["allow: list|source là vùng dữ liệu|thẻ settings, nhập yêu cầu xác thực", 10.5, 9.4, 77.0, 40.9, "Thẻ Settings: Allow List, Source F2:F10 (Hình 9a.8)"]], "39": [["input message|dữ liệu kiểu số|show input message when cell is selected|hình 9a.10", 12.5, 9.5, 76.5, 28.6, "Thẻ Input Message: Dữ liệu kiểu số, Giá trị lớn hơn 0 (Hình 9a.10)"], ["error alert|dữ liệu nhập sai|hãy nhập lại dữ liệu kiểu số và lớn hơn 0|style: stop|hình 9a.11", 12.5, 39.3, 76.5, 31.0, "Thẻ Error Alert: Style Stop, Dữ liệu nhập sai (Hình 9a.11)"], ["hình 9a.12|retry, cancel, help|không đúng với yêu cầu xác thực của ô", 12.5, 71.3, 76.5, 15.9, "Hình 9a.12: Thông báo khi nhập sai kiểu, giá trị (Retry/Cancel/Help)"], ["thông báo khi nhập dữ liệu|input message và error alert", 12.5, 9.5, 76.5, 60.8, "Input Message và Error Alert khi nhập dữ liệu"]], "40": [["tạo thêm một trang tính mới, đặt tên là thu nhập|khoản thu ở cột b được lấy từ danh sách ở cột f|trang tính thu nhập: cột b|chọn khoản thu từ danh sách thả xuống", 10.5, 9.6, 77.0, 13.8, "Luyện tập 1: tạo trang Thu nhập, cột B lấy từ cột F"], ["hạn chế kiểu dữ liệu và giá trị dữ liệu cho cột số tiền|nhập thêm ít nhất ba hàng dữ liệu", 10.5, 23.4, 77.0, 7.5, "Luyện tập 2: hạn chế cột Số tiền trang Thu nhập"], ["hình 9a.13|trang tính lưu các khoản thu", 10.5, 31.2, 77.0, 14.5, "Hình 9a.13: Trang tính lưu các khoản thu"], ["kinhphitrienlam.xlsx|quản lí tài chính cho dự án triển lãm tin học|kinh phí tài trợ, quỹ lớp", 10.5, 45.7, 77.0, 15.1, "Vận dụng: bảng tính Triển lãm Tin học, lưu KinhPhiTrienLam.xlsx"], ["hình 9a.14|các khoản thu của triển lãm tin học|quỹ, tài trợ", 10.5, 61.4, 77.0, 13.9, "Hình 9a.14: Trang tính lưu các khoản thu triển lãm"], ["hình 9a.15|các khoản chi cho triển lãm tin học|văn phòng phẩm, in tài liệu", 10.5, 75.8, 77.0, 15.0, "Hình 9a.15: Trang tính lưu các khoản chi triển lãm"], ["quản lí tài chính cho dự án triển lãm", 10.5, 45.7, 77.0, 45.1, "Vận dụng: quản lí tài chính dự án Triển lãm Tin học"]]};
+var sgkHighlight = null;
+function sgkPickHighlight(page, context, localContext){
+  var list = SGK_HIGHLIGHTS[page] || [];
+  if (!list.length) return null;
+  var ctx = (context || '').toLowerCase();
+  var local = (localContext || '').toLowerCase();
+  // 1) Ngữ cảnh riêng của ý được bấm thắng trước, theo thứ tự vùng đặc trưng.
+  // 2) Không khớp ngữ cảnh riêng thì xét toàn khối câu hỏi, vẫn theo thứ tự vùng.
+  var scopes = local ? [local, ctx] : [ctx];
+  for (var s=0;s<scopes.length;s++){
+    for (var i=0;i<list.length;i++){
+      var keys = list[i][0].split('|');
+      for (var j=0;j<keys.length;j++){
+        var k = keys[j].trim().toLowerCase();
+        if (k && scopes[s].indexOf(k) >= 0) return list[i];
+      }
+    }
+  }
+  return list[list.length-1];
+}
+function openSGKRef(btn, bai, page){
+  var block = btn.closest('.question-block');
+  var context = block ? block.textContent : (btn.parentElement ? btn.parentElement.textContent : '');
+  // Ngữ cảnh riêng của ý được bấm: hộp giải thích của ý đúng-sai + dòng ý đó,
+  // hoặc bong bóng gợi ý chứa nút, để hai ý cùng trang khoanh hai vùng khác nhau.
+  var local = '';
+  var exp = btn.closest('.explanation-box');
+  if (exp) {
+    local = exp.textContent;
+    var m = (exp.id || '').match(/^tf-exp-(\d+)_(\d+)$/);
+    if (m) {
+      var row = document.getElementById('tf-row-' + m[1] + '_' + m[2]);
+      if (row) local += ' ' + row.textContent;
+      var title = block ? block.querySelector('.question-title') : null;
+      if (title) local += ' ' + title.textContent;
+    }
+  } else {
+    var bubble = btn.closest('.bubble-tooltip, .bubble-content, .hint-bubble');
+    if (bubble) {
+      local = bubble.textContent;
+      if (bubble.classList.contains('book') && block) {
+        var titleEl = block.querySelector('.question-title');
+        if (titleEl) local += ' ' + titleEl.textContent;
+        block.querySelectorAll('.explanation-box').forEach(function(e){ local += ' ' + e.textContent; });
+        var ansEl = block.querySelector('.bubble-tooltip.answer');
+        if (ansEl) local += ' ' + ansEl.textContent;
+      }
+    }
+    else if (btn.parentElement) local = btn.parentElement.textContent;
+  }
+  sgkHighlight = sgkPickHighlight(page, context, local);
+  openSGK(bai, page);
+}
+function openSGK(bai, page){
+  sgkPage = Math.max(5, Math.min(40, page));
+  var b = sgkBaiOf(sgkPage);
+  document.getElementById('sgkViewer').classList.add('open');
+  document.getElementById('sgkTitle').textContent =
+    '📖 Bài ' + b + '. ' + SGK_BAI[b].name + ' — Trang ' + sgkPage + ' sách giáo khoa' +
+    (sgkHighlight ? '  🖍️ Chỗ bôi vàng: ' + sgkHighlight[5] : '');
+  var sel = document.getElementById('sgkBaiSelect');
+  if (!sel.options.length) {
+    for (var i=0;i<SGK_BAI_KEYS.length;i++){
+      var k=SGK_BAI_KEYS[i];
+      var o=document.createElement('option'); o.value=k;
+      o.textContent='Bài '+k+'. '+SGK_BAI[k].name+' (tr. '+SGK_BAI[k].first+'–'+SGK_BAI[k].last+')';
+      sel.appendChild(o);
+    }
+  }
+  sel.value = b;
+  document.getElementById('sgkBody').innerHTML = '<div class="sgk-loading">Đang tải trang ' + sgkPage + '…</div>';
+  sgkLoadBai(b, function(){
+    if (sgkBaiOf(sgkPage) !== b) return;
+    var wrap = document.createElement('div'); wrap.className='sgk-page-wrap';
+    wrap.style.width = sgkZoomLevel + '%';
+    var img = document.createElement('img');
+    img.alt = 'Bài ' + b + ' trang ' + sgkPage + ' sách giáo khoa Tin học 9';
+    img.src = window.SGK_PAGES[sgkPage];
+    img.style.width = '100%'; img.style.maxWidth = 'none'; img.style.display='block';
+    wrap.appendChild(img);
+    if (sgkHighlight) {
+      var hl = document.createElement('div'); hl.className='sgk-highlight';
+      hl.style.left = sgkHighlight[1]+'%'; hl.style.top = sgkHighlight[2]+'%';
+      hl.style.width = sgkHighlight[3]+'%'; hl.style.height = sgkHighlight[4]+'%';
+      var lab = document.createElement('div'); lab.className='sgk-highlight-label';
+      lab.textContent = '🖍️ ' + sgkHighlight[5];
+      hl.appendChild(lab); wrap.appendChild(hl);
+    }
+    var body = document.getElementById('sgkBody');
+    body.innerHTML = ''; body.appendChild(wrap);
+    if (sgkHighlight) {
+      setTimeout(function(){
+        var y = wrap.offsetTop + wrap.offsetHeight * sgkHighlight[2]/100 - 150;
+        body.scrollTop = Math.max(0, y);
+      }, 60);
+    } else body.scrollTop = 0;
+  });
+}
+function sgkGo(d){ var p = sgkPage + d; if (p>=5 && p<=40){ sgkHighlight=null; openSGK(sgkBaiOf(p), p); } }
+function sgkZoom(d){
+  sgkZoomLevel = Math.max(50, Math.min(250, sgkZoomLevel + d*25));
+  var wrap = document.querySelector('#sgkBody .sgk-page-wrap');
+  if (wrap) wrap.style.width = sgkZoomLevel + '%';
+}
+function closeSGK(){ document.getElementById('sgkViewer').classList.remove('open'); }
+document.addEventListener('keydown', function(e){
+  if (!document.getElementById('sgkViewer').classList.contains('open')) return;
+  if (e.key === 'Escape') closeSGK();
+  if (e.key === 'ArrowRight') sgkGo(1);
+  if (e.key === 'ArrowLeft') sgkGo(-1);
+});
+// Gắn nút bấm vào mọi căn cứ "Bài X (tr. Y)" xuất hiện trên trang
+var SGK_REF_RE = /Bài ([1-9]a?) \(tr\. ([0-9]+)(?:, [0-9]+)*(?: – [^)]*)?\)/g;
+var sgkScanning = false;
+function sgkLinkify(root){
+  if (sgkScanning) return; sgkScanning = true;
+  try {
+    var walker = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: function(node){
+        if (!node.nodeValue || node.nodeValue.indexOf('Bài ') < 0) return NodeFilter.FILTER_REJECT;
+        var p = node.parentElement;
+        if (!p || p.closest('#sgkViewer, script, style, .sgk-ref, textarea, input, select, .control-bar'))
+          return NodeFilter.FILTER_REJECT;
+        SGK_REF_RE.lastIndex = 0;
+        return SGK_REF_RE.test(node.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      }
+    });
+    var nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push(n);
+    nodes.forEach(function(node){
+      var text = node.nodeValue, frag = document.createDocumentFragment(), last = 0, m;
+      SGK_REF_RE.lastIndex = 0;
+      while ((m = SGK_REF_RE.exec(text))) {
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'sgk-ref';
+        btn.textContent = '📖 ' + m[0];
+        btn.title = 'Bấm để mở sách đúng trang, chỗ kiến thức được bôi vàng';
+        (function(bai, page){ btn.onclick = function(ev){ ev.stopPropagation(); openSGKRef(btn, bai, page); }; })
+          (m[1], Number(m[2]));
+        frag.appendChild(btn);
+        last = m.index + m[0].length;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  } finally { sgkScanning = false; }
+}
+new MutationObserver(function(){ sgkLinkify(document.body); })
+  .observe(document.body, {childList:true, subtree:true});
+document.addEventListener('DOMContentLoaded', function(){ sgkLinkify(document.body); });
+</script>
+</body>
+</html>
