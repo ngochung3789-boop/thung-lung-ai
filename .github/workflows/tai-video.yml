@@ -26,7 +26,7 @@ on:
       - "tai-video-tiktok-youtube/link-can-tai.txt"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   tai-video:
@@ -232,6 +232,38 @@ jobs:
                       f.unlink(missing_ok=True)
               print("FILE DA CAT GHEP:", final.name, round(final.stat().st_size / 1048576, 1), "MB")
           PY
+
+      - name: Dua ket qua len trang tai video (trang tu lay ve)
+        env:
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          python3 - << 'PY'
+          import json, os, shutil, time
+          from pathlib import Path
+          files = [f for f in Path("video-tai-ve").glob("*") if f.is_file()]
+          if not files:
+              raise SystemExit("Khong co file ket qua")
+          src = max(files, key=lambda f: f.stat().st_mtime)
+          out = Path("tai-video-output")
+          shutil.rmtree(out, ignore_errors=True)
+          out.mkdir()
+          dest = out / ("result" + src.suffix.lower())
+          shutil.copy2(src, dest)
+          meta = {
+              "run_id": int(os.environ["RUN_ID"]),
+              "filename": src.name,
+              "path": "tai-video-output/" + dest.name,
+              "size": dest.stat().st_size,
+              "finished_at": int(time.time()),
+          }
+          (out / "result.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+          print("KET QUA:", meta)
+          PY
+          git config user.name "tai-video-bot"
+          git config user.email "tai-video-bot@users.noreply.github.com"
+          git add tai-video-output
+          git commit -m "Ket qua tai cat video $RUN_ID" || echo "Khong co thay doi"
+          git push
 
       - name: Dua file video len de tai ve (giu 1 ngay)
         uses: actions/upload-artifact@v4
