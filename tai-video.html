@@ -159,9 +159,8 @@
     <div id="status"></div>
     <div class="bar" id="barWrap"><div id="bar"></div></div>
     <div class="note" id="workflowNote">
-      <b>Link YouTube:</b> YouTube chặn trang web lấy file nên trang không cắt trực tiếp được như TikTok.
-      Thầy bấm nút dưới, trang sao chép sẵn link kèm các dòng đoạn cắt, thầy dán vào cuộc trò chuyện với Lucky,
-      Lucky cắt ghép rồi gửi lại đúng 1 file MP4 cho thầy.
+      <b>Máy chủ lấy YouTube đang bận.</b> Thầy bấm nút dưới, trang sao chép sẵn link kèm các dòng đoạn cắt,
+      thầy dán vào cuộc trò chuyện với Lucky, Lucky cắt ghép rồi gửi lại đúng 1 file MP4 cho thầy.
       <div class="row">
         <button id="copyBtn" type="button" class="primary big" style="flex:1">Sao chép link + các dòng đoạn cắt</button>
       </div>
@@ -460,6 +459,7 @@ async function cutMergeInPage(srcUrl, title) {
   const totalSec = segments.reduce((a, x) => a + x.end - x.start, 0);
   const ff = await loadFfmpeg();
   const srcBlob = await fetchBlobWithProgress(srcUrl, "Đang lấy video gốc về trang để cắt...");
+  if (srcBlob.size < 100000) throw new Error("Máy chủ trả file rỗng.");
   await ff.writeFile("input.mp4", new Uint8Array(await srcBlob.arrayBuffer()));
   const ext = wantMp3 ? "mp3" : "mp4";
   const parts = [];
@@ -522,6 +522,65 @@ async function cutMergeInPage(srcUrl, title) {
   }
 }
 
+/* ---------- YouTube: không cần mã, máy chủ cộng đồng lấy file, trang tự cắt ghép ---------- */
+const COBALT_SERVERS = [
+  "https://rue-cobalt.xenon.zone",
+  "https://api.cobalt.liubquanti.click",
+  "https://cobaltapi.kittycat.boo",
+  "https://cobaltapi.squair.xyz",
+  "https://cobaltapi.cjs.nz",
+  "https://dog.kittycat.boo"
+];
+async function youtubeViaCobalt(url) {
+  const quality = $("quality").value;
+  const wantMp3 = quality === "mp3";
+  const body = {
+    url,
+    videoQuality: quality === "1080" ? "1080" : quality === "best" ? "max" : "720",
+    downloadMode: wantMp3 ? "audio" : "auto",
+    audioFormat: "mp3",
+    filenameStyle: "basic"
+  };
+  let lastErr = "";
+  for (let i = 0; i < COBALT_SERVERS.length; i++) {
+    const server = COBALT_SERVERS[i];
+    try {
+      setStatus("Đang lấy video YouTube qua máy chủ " + (i + 1) + "/" + COBALT_SERVERS.length +
+                ", thầy chờ một chút...");
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 30000);
+      const res = await fetch(server + "/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(body),
+        signal: ctrl.signal
+      });
+      clearTimeout(timer);
+      const data = await res.json().catch(() => null);
+      if (!data || (data.status !== "tunnel" && data.status !== "redirect") || !data.url) {
+        lastErr = (data && data.error && data.error.code) || ("lỗi " + res.status);
+        continue;
+      }
+      const title = (data.filename || "video-youtube").replace(/\.[a-z0-9]+$/i, "");
+      if (segments.length) {
+        await cutMergeInPage(data.url, title);
+      } else {
+        const blob = await fetchBlobWithProgress(data.url, "Đang tải video về máy...");
+        if (blob.size < 100000) throw new Error("Máy chủ trả file rỗng.");
+        const filename = safeName(title, wantMp3 ? "mp3" : "mp4");
+        saveBlob(blob, filename);
+        setProgress(100);
+        setStatus("Xong! Đã tải " + filename + " (" + (blob.size / 1048576).toFixed(1) +
+                  " MB). Thầy mở thư mục Tải xuống để lấy file.", "ok");
+      }
+      return;
+    } catch (e) {
+      lastErr = e.message;
+    }
+  }
+  throw new Error("Các máy chủ lấy YouTube đều đang bận (" + lastErr + ").");
+}
+
 async function startDownload() {
   if (!refreshSegments()) { setStatus($("segInfo").textContent, "err"); $("segLines").focus(); return; }
   const url = extractUrl(linkEl.value);
@@ -553,12 +612,16 @@ async function startDownload() {
     return;
   }
 
-  // YouTube, hoặc có cắt đoạn: chạy bộ tải + cắt ghép trên GitHub Actions
-  const total = segments.reduce((a, s) => a + s.end - s.start, 0);
-  setStatus("Link YouTube" + (segments.length ? ", " + segments.length + " đoạn, tổng " + fmt(total) : "") +
-            ". Thầy bấm nút sao chép ở khung vàng rồi dán vào cuộc trò chuyện với Lucky.");
-  $("workflowNote").style.display = "block";
-  $("workflowNote").scrollIntoView({ behavior: "smooth" });
+  // YouTube: không cần mã, trang tự lấy file rồi cắt ghép ngay tại đây
+  const btn = $("downloadBtn"); btn.disabled = true;
+  try {
+    await youtubeViaCobalt(url);
+  } catch (e) {
+    setStatus("Chưa lấy được video YouTube lúc này: " + e.message +
+              " Thầy bấm nút sao chép ở khung vàng rồi dán vào cuộc trò chuyện với Lucky, Lucky cắt ghép gửi file ngay.", "err");
+    $("workflowNote").style.display = "block";
+    $("workflowNote").scrollIntoView({ behavior: "smooth" });
+  } finally { btn.disabled = false; }
 }
 
 $("downloadBtn").addEventListener("click", startDownload);
