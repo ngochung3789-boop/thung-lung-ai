@@ -15,6 +15,14 @@ MẶC ĐỊNH
 - Mở công cụ mà bộ nhớ tạm đang có link TikTok/YouTube thì tự dán sẵn.
 - Link video nằm trong danh sách phát YouTube vẫn chỉ tải đúng 1 video đó.
 
+CẮT ĐOẠN RỒI TỰ GHÉP THÀNH 1 VIDEO
+- Nhập vào ô "Cắt đoạn" các đoạn muốn lấy, ví dụ: 00:00-01:00, 02:03-02:50
+  Công cụ chỉ tải 2 đoạn đó (1 phút + 47 giây) rồi tự ghép thành 1 video 1:47.
+- Để trống ô cắt đoạn là tải cả video như cũ. Cắt được cả TikTok và YouTube,
+  cả khi chọn Chỉ tiếng MP3.
+- Trên trang GitHub (không cài máy): nhập đoạn cắt rồi làm theo khung hướng dẫn
+  chạy bộ tải trên GitHub Actions, hoặc dán link + đoạn cắt vào chat với Lucky.
+
 CHỌN CHẤT LƯỢNG
 - 720p: khuyên dùng cho bài dạy.
 - 1080p / Cao nhất: nét hơn nhưng file nặng, tải lâu hơn.

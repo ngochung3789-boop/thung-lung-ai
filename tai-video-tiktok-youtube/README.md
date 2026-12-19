@@ -22,6 +22,15 @@ mạng lúc dạy.
 4. Bấm nút xanh **TẢI VIDEO**. Xong bấm **Mở thư mục chứa video**
    (mặc định lưu ở `Downloads\Video_Tai_Ve`).
 
+## Cắt đoạn rồi tự ghép thành 1 video
+
+Nhập vào ô **Cắt đoạn** các đoạn muốn lấy, ví dụ `00:00-01:00, 02:03-02:50`:
+công cụ chỉ tải các đoạn đó rồi tự ghép thành 1 video duy nhất.
+Để trống là tải cả video. Trên trang GitHub
+https://ngochung3789-boop.github.io/thung-lung-ai/tai-video.html
+(có mật khẩu vào trang) cũng nhập đoạn cắt được; phần cắt ghép chạy trên
+GitHub Actions theo hướng dẫn hiện trên trang.
+
 ## Khi tải không được
 
 - Bấm nút **Cập nhật bộ tải** trong công cụ rồi thử lại

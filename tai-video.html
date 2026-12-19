@@ -75,6 +75,8 @@
         <option value="mp3">Chỉ tiếng MP3</option>
       </select>
     </div>
+    <label for="segments" style="margin-top:14px">Cắt đoạn (để trống = tải cả video)</label>
+    <input type="text" id="segments" placeholder="Ví dụ: 00:00-01:00, 02:03-02:50  (tải 2 đoạn này rồi tự ghép thành 1 video)" autocomplete="off">
     <div class="row">
       <button id="downloadBtn" class="primary" type="button">TẢI VIDEO</button>
     </div>
@@ -84,20 +86,20 @@
   </div>
 
   <div class="note" id="youtubeNote" style="display:none">
-    <b>Link YouTube:</b> trang GitHub này là trang tĩnh, YouTube chặn trang tĩnh lấy file trực tiếp.
+    <b><span id="noteKind">Link YouTube</span>:</b> <span id="noteWhy">trang GitHub này là trang tĩnh, YouTube chặn trang tĩnh lấy file trực tiếp.</span>
     Thầy có 2 cách, cả hai đều không cài đặt:<br>
     <b>Cách nhanh nhất:</b> dán link vào cuộc trò chuyện với Lucky, Lucky tải rồi gửi file MP4 cho thầy.<br>
     <b>Cách tự làm trên GitHub:</b>
     <span class="steps">
       1) Bấm nút dưới đây, GitHub mở trang chạy tải (cần đăng nhập GitHub của thầy).
-      2) Bấm <b>Run workflow</b>, dán link, chọn 720, bấm <b>Run workflow</b> màu xanh.
+      2) Bấm <b>Run workflow</b>, dán link, chọn chất lượng, dán đoạn cắt vào ô <b>segments</b> nếu có, bấm <b>Run workflow</b> màu xanh.
       3) Chờ vài phút tới khi hiện dấu tích xanh, bấm vào lần chạy đó.
       4) Ở cuối trang, bấm <b>video-tai-ve</b> để tải file video về (file giữ 1 ngày).
     </span>
     <div class="row">
-      <button id="copyBtn" type="button">Sao chép link YouTube</button>
+      <button id="copyBtn" type="button">Sao chép link + đoạn cắt</button>
       <a class="btn primary" target="_blank" rel="noopener"
-         href="https://github.com/ngochung3789-boop/thung-lung-ai/actions/workflows/tai-video.yml">Mở trang tải YouTube trên GitHub</a>
+         href="https://github.com/ngochung3789-boop/thung-lung-ai/actions/workflows/tai-video.yml">Mở trang tải + cắt ghép trên GitHub</a>
     </div>
   </div>
 
@@ -218,15 +220,51 @@ async function handleTikTok(url) {
   }
 }
 
+function parseSegments(text) {
+  const t = (text || "").trim();
+  if (!t) return [];
+  const toSec = (x) => {
+    const parts = x.trim().split(":").map(Number);
+    if (parts.some(isNaN) || parts.length > 3) throw new Error("Mốc thời gian chưa đúng: " + x);
+    return parts.reduce((a, b) => a * 60 + b, 0);
+  };
+  const segs = [];
+  for (const chunk of t.replace(/[–—]/g, "-").split(/[,;\n]+/)) {
+    const c = chunk.trim(); if (!c) continue;
+    const m = c.match(/^([0-9:]+)\s*-\s*([0-9:]+)$/);
+    if (!m) throw new Error("Đoạn chưa đúng dạng: " + c + ". Ví dụ: 00:00-01:00, 02:03-02:50");
+    const st = toSec(m[1]), en = toSec(m[2]);
+    if (en <= st) throw new Error("Đoạn " + c + ": mốc cuối phải lớn hơn mốc đầu.");
+    segs.push([st, en]);
+  }
+  return segs;
+}
+function fmtSec(sec) {
+  const m = Math.floor(sec / 60), ss = String(Math.floor(sec % 60)).padStart(2, "0");
+  return String(m).padStart(2, "0") + ":" + ss;
+}
+
 async function start() {
   const url = extractUrl(linkEl.value);
   linkEl.value = url;
   $("youtubeNote").style.display = "none";
   resultEl.style.display = "none"; setProgress(null);
   if (!url.startsWith("http")) { setStatus("Thầy dán link TikTok hoặc YouTube vào ô trên trước.", "err"); return; }
+  let segs;
+  try { segs = parseSegments($("segments").value); }
+  catch (e) { setStatus(e.message, "err"); return; }
   const kind = kindOf(url);
-  if (kind === "youtube") {
-    setStatus("Đây là link YouTube. Thầy xem 2 cách tải ngay ở khung vàng dưới đây, không cần cài đặt.");
+  if (kind === "youtube" || (kind === "tiktok" && segs.length)) {
+    const total = segs.reduce((a, [st, en]) => a + en - st, 0);
+    $("noteKind").textContent = segs.length
+      ? "Cắt " + segs.length + " đoạn (" + segs.map(([st, en]) => fmtSec(st) + "-" + fmtSec(en)).join(", ") + "), tổng " + fmtSec(total)
+      : "Link YouTube";
+    $("noteWhy").textContent = segs.length
+      ? "trang tĩnh này không cắt ghép trực tiếp được, bộ tải trên GitHub Actions sẽ chỉ tải các đoạn thầy chọn rồi tự ghép thành 1 video."
+      : "trang GitHub này là trang tĩnh, YouTube chặn trang tĩnh lấy file trực tiếp.";
+    setStatus(segs.length
+      ? "Đã nhận " + segs.length + " đoạn cắt, tổng " + fmtSec(total) + ". Thầy làm theo khung vàng dưới đây, hoặc dán link + đoạn cắt vào cuộc trò chuyện với Lucky để tải gửi file luôn."
+      : "Đây là link YouTube. Thầy xem 2 cách tải ngay ở khung vàng dưới đây, không cần cài đặt.");
     $("youtubeNote").style.display = "block";
     $("youtubeNote").scrollIntoView({ behavior: "smooth" });
     return;
@@ -254,7 +292,7 @@ $("pasteBtn").addEventListener("click", async () => {
   }
 });
 $("copyBtn").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText(extractUrl(linkEl.value)); setStatus("Đã sao chép link. Thầy mở trang GitHub rồi dán vào ô Run workflow.", "ok"); }
+  try { const seg = $("segments").value.trim(); await navigator.clipboard.writeText(extractUrl(linkEl.value) + (seg ? "\n" + seg : "")); setStatus("Đã sao chép link" + (seg ? " + đoạn cắt" : "") + ". Thầy mở trang GitHub, dán link vào ô url" + (seg ? ", đoạn cắt vào ô segments" : "") + ".", "ok"); }
   catch (e) { linkEl.select(); document.execCommand("copy"); }
 });
 // Mở trang kèm link sẵn: tai-video.html#<link> thì tự chạy
